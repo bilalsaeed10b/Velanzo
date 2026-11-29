@@ -22,7 +22,10 @@
   <meta name="twitter:image" content="https://velanzoclothing.com/assets/images/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" /></noscript>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ClothingStore", "@id": "https://velanzoclothing.com/#store", "name": "Velanzo", "url": "https://velanzoclothing.com/", "logo": "https://velanzoclothing.com/assets/images/velanzo-logo-color.png", "image": "https://velanzoclothing.com/assets/images/og-image.jpg", "description": "Modern clothing brand in Karachi offering men's essentials, custom designs, and bulk manufacturing and wholesale.", "slogan": "A Universe Made for Every Style", "telephone": "+92 314 1385681", "priceRange": "PKR 1,000 - PKR 10,000", "currenciesAccepted": "PKR", "paymentAccepted": "Cash on Delivery", "address": {"@type": "PostalAddress", "streetAddress": "Korangi 2. Market, Murshid Electronics Street, Sector 33-A, Korangi", "addressLocality": "Karachi", "addressRegion": "Sindh", "addressCountry": "PK", "postalCode": "74900"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "11:00", "closes": "23:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "15:00", "closes": "23:00"}], "sameAs": ["https://www.instagram.com/velanzoclothing", "https://www.facebook.com/velanzoclothing"], "hasMap": "https://www.google.com/maps/search/?api=1&query=Murshid+Electronics+Street+Sector+33-A+Korangi+Karachi", "areaServed": {"@type": "Country", "name": "Pakistan"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+92-314-1385681", "contactType": "customer service", "areaServed": "PK", "availableLanguage": ["English", "Urdu"]}}</script>
   <meta name="theme-color" content="#ffffff" />
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css" />
@@ -77,13 +80,13 @@
 
         <div class="ccards">
           <div class="ccard" data-feature="phone"><span data-ico></span>
-            <div><h4>Call or WhatsApp</h4><p>+92 314 1385681<br>Sat–Thu 11am–11pm, Fri 3pm–11pm</p></div>
+            <div><h3>Call or WhatsApp</h3><p>+92 314 1385681<br>Sat–Thu 11am–11pm, Fri 3pm–11pm</p></div>
           </div>
           <div class="ccard" data-feature="pin"><span data-ico></span>
-            <div><h4>Flagship Store</h4><p>Korangi 2. Market, Murshid Electronics Street<br>Sector 33-A, Korangi, Karachi</p></div>
+            <div><h3>Flagship Store</h3><p>Korangi 2. Market, Murshid Electronics Street<br>Sector 33-A, Korangi, Karachi</p></div>
           </div>
           <div class="ccard" data-feature="clock"><span data-ico></span>
-            <div><h4>Store Hours</h4><p>Sat–Thu: 11am–11pm<br>Fri: 3pm–11pm</p></div>
+            <div><h3>Store Hours</h3><p>Sat–Thu: 11am–11pm<br>Fri: 3pm–11pm</p></div>
           </div>
         </div>
       </div>
@@ -118,15 +121,15 @@
   <div data-slot="footer"></div>
 
   <script src="assets/js/loader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/js/supabase-config.js"></script>
-  <script src="assets/js/auth.js"></script>
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/store.js"></script>
-  <script src="assets/js/ui.js"></script>
-  <script src="assets/js/footer.js"></script>
-  <script src="assets/js/fx.js"></script>
-  <script src="assets/js/inquiry.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/store.js" defer></script>
+  <script src="assets/js/ui.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+  <script src="assets/js/inquiry.js" defer></script>
   <script>
     // FAQ accordion (reuses PDP accordion styles)
     document.addEventListener('DOMContentLoaded', function () {

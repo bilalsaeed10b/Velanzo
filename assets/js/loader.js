@@ -39,16 +39,4 @@
   // Start immediately - no font dependency for the crown image
   var fallback = setTimeout(startLoader, 0);
 
-  if (document.fonts && document.fonts.load) {
-    document.fonts.load('600 1em Fraunces').then(function () {
-      clearTimeout(fallback);
-      startLoader();
-    }).catch(function () {
-      clearTimeout(fallback);
-      startLoader();
-    });
-  } else {
-    clearTimeout(fallback);
-    startLoader();
-  }
 })();

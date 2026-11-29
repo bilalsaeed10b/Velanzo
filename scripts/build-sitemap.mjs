@@ -15,6 +15,7 @@ const STATIC = [
   ['about.html', '0.6', 'monthly'],
   ['why-choose-us.html', '0.6', 'monthly'],
   ['contact.html', '0.7', 'monthly'],
+  ['shipping.html', '0.5', 'yearly'],
   ['returns.html', '0.5', 'yearly'],
   ['terms.html', '0.3', 'yearly'],
   ['privacy.html', '0.3', 'yearly'],

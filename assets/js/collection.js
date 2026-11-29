@@ -28,7 +28,8 @@
   function currentLabel() {
     if (state.query) return `Search: “${state.query}”`;
     const c = categories.find((x) => x.slug === state.category);
-    const base = c && c.slug !== 'all' ? c.label : `${state.dept} View All Collection`;
+    const DEPT = { MEN: "Men's Clothing", WOMEN: "Women's Clothing", JUNIORS: "Juniors' Clothing" };
+    const base = c && c.slug !== 'all' ? c.label : (DEPT[String(state.dept).toUpperCase()] || `${state.dept} Collection`);
     return base;
   }
 
@@ -75,7 +76,7 @@
     const qs = new URLSearchParams(location.search);
     const keep = new URLSearchParams();
     ['c', 'dept', 'sale'].forEach((k) => { if (qs.get(k)) keep.set(k, qs.get(k)); });
-    const nice = label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+    const nice = label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label;
     window.LUNA.setSEO({
       title: `${nice} - Shop Online in Pakistan | Velanzo`,
       desc: `Shop ${nice.toLowerCase()} at Velanzo. Cash on Delivery across Pakistan, free delivery in Karachi, check before payment and free 3-day returns.`,

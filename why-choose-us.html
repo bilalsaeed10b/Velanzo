@@ -22,7 +22,9 @@
   <meta name="twitter:image" content="https://velanzoclothing.com/assets/images/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" /></noscript>
   <meta name="theme-color" content="#ffffff" />
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css" />
@@ -41,7 +43,7 @@
     .wcu-reason { background: var(--bg); padding: clamp(26px, 4vw, 44px); }
     .wcu-reason__num {
       font-family: var(--font-display); font-weight: 800; font-size: var(--fs-xs);
-      color: var(--ink-3); letter-spacing: var(--tracking-wide);
+      color: var(--ink-2); letter-spacing: var(--tracking-wide);
     }
     .wcu-reason h3 {
       font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
@@ -141,7 +143,7 @@
 
     <!-- CTA band -->
     <section class="lookbook wcu-cta">
-      <img src="assets/images/menswear_outfit_banner2.jpg" alt="Velanzo streetwear outfit" width="1264" height="848" loading="lazy" />
+      <picture><source type="image/webp" srcset="assets/images/menswear_outfit_banner2-640.webp 640w, assets/images/menswear_outfit_banner2.webp 1264w" sizes="100vw" /><img src="assets/images/menswear_outfit_banner2.jpg" alt="Velanzo streetwear outfit" width="1264" height="848" loading="lazy" /></picture>
       <div class="lookbook__content">
         <p class="eyebrow" style="color:rgba(255,255,255,.85)">See It For Yourself</p>
         <h2 class="lookbook__title">Wear the Difference</h2>
@@ -155,14 +157,14 @@
   <div data-slot="footer"></div>
 
   <script src="assets/js/loader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="assets/js/supabase-config.js"></script>
-  <script src="assets/js/auth.js"></script>
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/store.js"></script>
-  <script src="assets/js/ui.js"></script>
-  <script src="assets/js/footer.js"></script>
-  <script src="assets/js/inquiry.js"></script>
-  <script src="assets/js/fx.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/store.js" defer></script>
+  <script src="assets/js/ui.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/inquiry.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
 </body>
 </html>

@@ -41,9 +41,9 @@
   /* ---------- Velanzo logo ---------- */
   function logoHTML() {
     return `
-      <img src="assets/images/velanzo-logo-color.png" alt="Velanzo" class="logo__img logo__img--overlay">
-      <img src="assets/images/velanzo-logo-bw.jpg" alt="Velanzo" class="logo__img logo__img--default">
-      <img src="assets/images/velanzo-logo-dark.png" alt="Velanzo" class="logo__img logo__img--dark">
+      <img src="assets/images/velanzo-logo-color.png" width="400" height="400" alt="Velanzo" class="logo__img logo__img--overlay">
+      <img src="assets/images/velanzo-logo-bw.jpg" width="500" height="391" alt="Velanzo" class="logo__img logo__img--default">
+      <img src="assets/images/velanzo-logo-dark.png" width="400" height="309" alt="Velanzo" class="logo__img logo__img--dark">
     `;
   }
   window.LUNA.logoHTML = logoHTML;

@@ -503,7 +503,7 @@ ul { list-style: none; padding: 0; }
 .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .feature { display: flex; align-items: center; gap: 0.9rem; padding: 1.6rem 0.5rem; }
 .feature svg { width: 26px; height: 26px; flex: none; stroke: var(--ink); }
-.feature h4 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.03em; }
+.feature h4, .feature h3 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.03em; }
 .feature p { color: var(--ink-2); font-size: var(--fs-xs); }
 
 /* ---------- Footer ---------- */
@@ -519,7 +519,7 @@ ul { list-style: none; padding: 0; }
 .footer__social a { width: 40px; height: 40px; border: 1px solid var(--line-2); display: grid; place-items: center; transition: all var(--dur) var(--ease); }
 .footer__social a:hover { background: var(--ink); color: #fff; }
 .footer__social svg { width: 18px; height: 18px; }
-.footer__col h5 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: var(--tracking-wide); margin-bottom: 1.1rem; }
+.footer__col h5, .footer__col .footer__h { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: var(--tracking-wide); margin-bottom: 1.1rem; }
 .footer__col a { display: block; color: var(--ink-2); font-size: var(--fs-sm); padding: 0.35rem 0; transition: color var(--dur) var(--ease); }
 .footer__col a:hover { color: var(--ink); }
 .footer__bottom { border-top: 1px solid var(--line); padding-block: 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
@@ -1080,7 +1080,7 @@ html { overflow-x: clip; }
 }
 .ccard [data-ico] { flex: none; }
 .ccard [data-ico] svg { width: 24px; height: 24px; stroke: var(--ink); margin-top: 2px; }
-.ccard h4 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: var(--fs-sm); }
+.ccard h4, .ccard h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: var(--fs-sm); }
 .ccard p { color: var(--ink-2); font-size: var(--fs-sm); margin-top: 0.25rem; }
 
 @media (max-width: 900px) {
@@ -1327,3 +1327,21 @@ html { overflow-x: clip; }
 :root[data-theme="dark"] .acc-status--shipped   { background: rgba(139, 92, 246, 0.18); color: #b69cf8; }
 :root[data-theme="dark"] .acc-status--delivered { background: rgba(34, 197, 94, 0.16);  color: #5cc26b; }
 :root[data-theme="dark"] .acc-status--cancelled { background: rgba(239, 68, 68, 0.16);  color: #f2807d; }
+/* ---------- Layout stability (CLS) ---------- */
+/* Header is injected by JS: reserve its space so content doesn't jump. */
+[data-slot="header"]:empty { display: block; height: calc(var(--topbar-h) + var(--header-h)); }
+body[data-overlay-header="true"] [data-slot="header"]:empty { height: 0; }
+.logo__img { aspect-ratio: auto; }
+.prod__media, .fcard__media { aspect-ratio: 3 / 4; }
+[data-grid]:empty, [data-related]:empty, [data-new-in]:empty, [data-best]:empty { min-height: 60vh; }
+/* Visually hidden but readable by search engines and screen readers */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Larger tap targets for slider dots (visual size unchanged) */
+.hero__dot { position: relative; }
+.hero__dot::after { content: ""; position: absolute; inset: -8px; }
+.hero__dots { gap: 16px; }
+.footer__link-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.tabbar:empty { min-height: 53px; }
+[data-pdp]:empty { min-height: 100vh; }
+.footer__col .footer__link-btn { display: block; color: var(--ink-2); font-size: var(--fs-sm); padding: 0.35rem 0; min-height: 24px; }
+.footer__col .footer__link-btn:hover { color: var(--ink); }
