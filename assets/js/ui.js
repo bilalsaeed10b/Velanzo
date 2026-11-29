@@ -43,6 +43,7 @@
     return `
       <img src="assets/images/velanzo-logo-color.png" alt="Velanzo" class="logo__img logo__img--overlay">
       <img src="assets/images/velanzo-logo-bw.jpg" alt="Velanzo" class="logo__img logo__img--default">
+      <img src="assets/images/velanzo-logo-dark.png" alt="Velanzo" class="logo__img logo__img--dark">
     `;
   }
   window.LUNA.logoHTML = logoHTML;

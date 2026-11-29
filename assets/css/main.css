@@ -132,7 +132,7 @@ ul { list-style: none; padding: 0; }
   height: calc(var(--header-h) - 6px);
   margin-top: 0;
 }
-.logo__img--overlay { display: none; }
+.logo__img--overlay, .logo__img--dark { display: none; }
 .header--overlay .logo__img--default { display: none; }
 .header--overlay .logo__img--overlay { display: block; }
 .logo__word { display: inline-flex; align-items: center; letter-spacing: 0.03em; }
@@ -1269,6 +1269,9 @@ html { overflow-x: clip; }
 /* Logo: the cream badge version reads well on dark backgrounds. */
 :root[data-theme="dark"] .logo__img--default { display: none; }
 :root[data-theme="dark"] .logo__img--overlay { display: block; }
+/* Transparent navbar in dark mode: the white Velanzo logo. */
+:root[data-theme="dark"] .header--overlay .logo__img--overlay { display: none; }
+:root[data-theme="dark"] .header--overlay .logo__img--dark { display: block; }
 
 /* Hovers and filled (ink) controls */
 :root[data-theme="dark"] .iconbtn:hover { background: var(--hover); }

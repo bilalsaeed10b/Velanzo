@@ -8,10 +8,10 @@
   var el = document.getElementById('luno-loader');
   if (!el) return;
 
-  // Dark theme uses the cream badge logo (the B&W one has a white background).
+  // Dark theme uses the white-on-transparent logo (the B&W one has a white background).
   var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   el.innerHTML =
-    '<img class="loader__crown" src="assets/images/' + (dark ? 'velanzo-logo-color.png' : 'velanzo-logo-bw.jpg') + '" alt="Velanzo">';
+    '<img class="loader__crown" src="assets/images/' + (dark ? 'velanzo-logo-dark.png' : 'velanzo-logo-bw.jpg') + '" alt="Velanzo">';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var HOLD = reduce ? 500 : 2300;
