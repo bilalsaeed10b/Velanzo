@@ -1224,3 +1224,6 @@ html { overflow-x: clip; }
 .sc-note { color: #666; font-size: .8rem; margin-top: .8rem; }
 
 .pdp__stock { color: var(--sale); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-xs); margin: -.3rem 0 1rem; }
+
+.pdp__assure { display: flex; gap: .5rem; align-items: center; color: var(--ink-2); font-size: var(--fs-sm); margin: .9rem 0 0; }
+.pdp__assure svg, .co-secure svg { width: 16px; height: 16px; flex: none; }

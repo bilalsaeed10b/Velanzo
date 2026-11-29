@@ -48,7 +48,7 @@
   /* ---------- Header markup ---------- */
   function headerHTML(overlay) {
     const ig = '<a class="topbar__link" href="https://www.instagram.com/velanzoclothing" target="_blank" rel="noopener noreferrer" tabindex="-1">Visit our Instagram Page</a>';
-    const msgs = ['New Arrivals', 'We offer Bulk Orders and Manufacturing', ig];
+    const msgs = ['New Arrivals', 'Check before payment and Free 3 day Returns', 'We offer Bulk Orders and Manufacturing', ig];
     // 4 copies so the loop never shows a gap on wide screens (track scrolls by half).
     const ticker = [].concat(msgs, msgs, msgs, msgs).map((m) => `<span class="topbar__msg">${m}</span>`).join('');
     return `
@@ -299,7 +299,7 @@
     }).join('');
     foot.innerHTML = `
       <div class="drawer__row total"><span>Subtotal</span><span>${formatPrice(Store.subtotal())}</span></div>
-      <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-bottom:1rem">Shipping & taxes calculated at checkout.</p>
+      <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-bottom:1rem">Cash on Delivery · Check before payment and Free 3 day Returns<br>Free delivery in Karachi · PKR 100 elsewhere</p>
       <a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>`;
   }
 

@@ -54,7 +54,7 @@
       <div class="footer__bottom">
         <p>© ${new Date().getFullYear()} Velanzo. All rights reserved.</p>
         <div class="footer__pay">
-          <span>VISA</span><span>MASTERCARD</span><span>UNIONPAY</span><span>COD</span>
+          <span>CASH ON DELIVERY</span><span>CHECK BEFORE PAYMENT</span><span>FREE 3 DAY RETURNS</span>
         </div>
       </div>
     </div>
