@@ -970,7 +970,7 @@ html { overflow-x: clip; }
   position: fixed; inset: 0; z-index: 9999;
   background: #ffffff;
   display: grid; place-items: center;
-  transition: opacity 0.5s var(--ease), visibility 0.5s var(--ease);
+  transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
 }
 .loader.is-done { opacity: 0; visibility: hidden; }
 .loader__crown {

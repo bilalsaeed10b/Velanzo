@@ -38,7 +38,7 @@
   };
   window.LUNA.I = I;
 
-  /* ---------- Velanzo wordmark: the O is a round 3D rotating moon ---------- */
+  /* ---------- Velanzo logo ---------- */
   function logoHTML() {
     return `
       <img src="assets/images/velanzo-logo-color.png" alt="Velanzo" class="logo__img logo__img--overlay">

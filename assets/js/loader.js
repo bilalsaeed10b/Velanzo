@@ -14,7 +14,7 @@
     '<img class="loader__crown" src="assets/images/' + (dark ? 'velanzo-logo-dark.png' : 'velanzo-logo-bw.jpg') + '" alt="Velanzo">';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var HOLD = reduce ? 500 : 2300;
+  var HOLD = reduce ? 300 : 800;
 
   // Lock scroll while the loader is up.
   document.documentElement.style.overflow = 'hidden';
@@ -27,7 +27,7 @@
     el.classList.add('is-done');
     // Let page FX (scroll reveals etc.) know the curtain is lifting.
     try { window.dispatchEvent(new CustomEvent('luno:loader-done')); } catch (e) {}
-    setTimeout(remove, 600);
+    setTimeout(remove, 400);
   }
 
   function startLoader() {
@@ -37,7 +37,7 @@
   }
 
   // Start immediately - no font dependency for the crown image
-  var fallback = setTimeout(startLoader, 300);
+  var fallback = setTimeout(startLoader, 0);
 
   if (document.fonts && document.fonts.load) {
     document.fonts.load('600 1em Fraunces').then(function () {
