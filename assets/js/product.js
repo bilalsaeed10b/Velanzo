@@ -258,5 +258,56 @@ window.LUNA.onReady(function () {
     .slice(0, 4);
   root.querySelector('[data-related]').innerHTML = related.map(productCardHTML).join('');
 
-  document.title = `${p.name} - Velanzo`;
+  // SEO: title, description, canonical and Product structured data
+  const SITE = 'https://velanzoclothing.com/';
+  const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));
+  const pageUrl = `${SITE}product.html?id=${encodeURIComponent(p.id)}`;
+  const desc = (p.description || `${p.name} by Velanzo - ${p.fit} fit.`).replace(/\s+/g, ' ').slice(0, 120) +
+    ` PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns.`;
+  window.LUNA.setSEO({
+    title: `${p.name} | Velanzo`,
+    desc,
+    url: pageUrl,
+    image: p.images[0] ? abs(p.images[0]) : '',
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Product', name: p.name, sku: p.id, url: pageUrl,
+          image: p.images.map(abs), description: p.description || desc,
+          brand: { '@type': 'Brand', name: 'Velanzo' },
+          ...(p.colors && p.colors.length ? { color: p.colors.map((c) => c.name).join(', ') } : {}),
+          size: p.sizes.join(', '),
+          offers: {
+            '@type': 'Offer', url: pageUrl, priceCurrency: 'PKR', price: p.price,
+            itemCondition: 'https://schema.org/NewCondition',
+            availability: p.soldOut ? 'https://schema.org/OutOfStock' : (p.stock != null && p.stock < 6 ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'),
+            seller: { '@type': 'Organization', name: 'Velanzo' },
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingRate: { '@type': 'MonetaryAmount', value: 100, currency: 'PKR' },
+              shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PK' },
+              deliveryTime: {
+                '@type': 'ShippingDeliveryTime',
+                handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+                transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 4, unitCode: 'DAY' },
+              },
+            },
+            hasMerchantReturnPolicy: {
+              '@type': 'MerchantReturnPolicy', applicableCountry: 'PK',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+              merchantReturnDays: 3, returnFees: 'https://schema.org/FreeReturn', returnMethod: 'https://schema.org/ReturnByMail',
+            },
+          },
+        },
+        {
+          '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
+            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE}collection.html?c=all&dept=men` },
+            { '@type': 'ListItem', position: 3, name: p.name, item: pageUrl },
+          ],
+        },
+      ],
+    },
+  });
 });

@@ -347,6 +347,33 @@
   }
   window.LUNA.toast = toast;
 
+  /* ---------- SEO: per-page meta for JS-rendered pages ---------- */
+  function setSEO({ title, desc, url, image, jsonld }) {
+    const setMeta = (attr, key, val) => {
+      if (!val) return;
+      let m = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (!m) { m = document.createElement('meta'); m.setAttribute(attr, key); document.head.appendChild(m); }
+      m.setAttribute('content', val);
+    };
+    if (title) document.title = title;
+    setMeta('name', 'description', desc);
+    setMeta('property', 'og:title', title); setMeta('name', 'twitter:title', title);
+    setMeta('property', 'og:description', desc); setMeta('name', 'twitter:description', desc);
+    setMeta('property', 'og:url', url);
+    setMeta('property', 'og:image', image); setMeta('name', 'twitter:image', image);
+    if (url) {
+      let c = document.head.querySelector('link[rel="canonical"]');
+      if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
+      c.href = url;
+    }
+    if (jsonld) {
+      let s = document.getElementById('ld-page');
+      if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-page'; document.head.appendChild(s); }
+      s.textContent = JSON.stringify(jsonld);
+    }
+  }
+  window.LUNA.setSEO = setSEO;
+
   /* ---------- Public actions ---------- */
   window.LUNA.quickAdd = (id) => {
     const p = getProduct(id);

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /checkout.html
+Disallow: /track.html
+Disallow: /supabase/
+
+Sitemap: https://velanzoclothing.com/sitemap.xml
