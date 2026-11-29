@@ -8,6 +8,8 @@ window.LUNA.onReady(function () {
   const root = document.querySelector('[data-pdp]');
   if (!root) return;
   if (!p) {
+    const nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; document.head.appendChild(nr);
+    const old = document.head.querySelector('meta[name="robots"]:not([content="noindex"])'); if (old) old.remove();
     root.innerHTML = `<div class="empty-note" style="text-align:center;padding:4rem 1rem">
       <h1 class="sec-title">Product not found</h1>
       <p style="color:var(--ink-2);margin:1rem 0 2rem">It may have been removed or the store is still being set up.</p>
