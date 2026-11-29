@@ -72,7 +72,15 @@
     const label = currentLabel();
     if (els.title) els.title.textContent = label.toUpperCase();
     if (els.crumb) els.crumb.textContent = label.toUpperCase();
-    document.title = `${label} - Velanzo`;
+    const qs = new URLSearchParams(location.search);
+    const keep = new URLSearchParams();
+    ['c', 'dept', 'sale'].forEach((k) => { if (qs.get(k)) keep.set(k, qs.get(k)); });
+    const nice = label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+    window.LUNA.setSEO({
+      title: `${nice} - Shop Online in Pakistan | Velanzo`,
+      desc: `Shop ${nice.toLowerCase()} at Velanzo. Cash on Delivery across Pakistan, free delivery in Karachi, check before payment and free 3-day returns.`,
+      url: `https://velanzoclothing.com/collection.html${keep.toString() ? '?' + keep : ''}`,
+    });
   }
 
   function syncURL() {

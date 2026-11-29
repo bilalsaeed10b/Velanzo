@@ -132,7 +132,7 @@ ul { list-style: none; padding: 0; }
   height: calc(var(--header-h) - 6px);
   margin-top: 0;
 }
-.logo__img--overlay { display: none; }
+.logo__img--overlay, .logo__img--dark { display: none; }
 .header--overlay .logo__img--default { display: none; }
 .header--overlay .logo__img--overlay { display: block; }
 .logo__word { display: inline-flex; align-items: center; letter-spacing: 0.03em; }
@@ -970,7 +970,7 @@ html { overflow-x: clip; }
   position: fixed; inset: 0; z-index: 9999;
   background: #ffffff;
   display: grid; place-items: center;
-  transition: opacity 0.5s var(--ease), visibility 0.5s var(--ease);
+  transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
 }
 .loader.is-done { opacity: 0; visibility: hidden; }
 .loader__crown {
@@ -1266,10 +1266,12 @@ html { overflow-x: clip; }
   background-color: var(--surface); color: var(--ink);
 }
 
-/* Logo: colour badge while the header is transparent (unchanged rule above);
-   on solid dark backgrounds the B&W logo is inverted to white and its black
-   background blended away. */
-:root[data-theme="dark"] .logo__img--default { filter: invert(1); mix-blend-mode: screen; }
+/* Logo in dark mode: white Velanzo logo on solid dark backgrounds (scrolled
+   header, footer, menu); the colour badge while the header is transparent. */
+:root[data-theme="dark"] .logo__img--default { display: none; }
+:root[data-theme="dark"] .logo__img--dark { display: block; }
+:root[data-theme="dark"] .header--overlay .logo__img--dark { display: none; }
+:root[data-theme="dark"] .header--overlay .logo__img--overlay { display: block; }
 
 /* Hovers and filled (ink) controls */
 :root[data-theme="dark"] .iconbtn:hover { background: var(--hover); }
