@@ -14,6 +14,8 @@
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.5 2 5 5.2 5c2 0 3.3 1.1 4.1 2.3C10.1 6.1 11.4 5 13.4 5 16.6 5 18.2 8.5 16.6 11.7 14.1 16.1 12 21 12 21z"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    moon: '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    sun: '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
     arrowR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 6l-6 6 6 6"/></svg>',
     chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 6l6 6-6 6"/></svg>',
@@ -77,6 +79,7 @@
             <input type="search" name="q" placeholder="Search" aria-label="Search products" />
           </form>
           <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-label="Search">${I.search}</button>
+          <button class="iconbtn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">${I.moon}${I.sun}</button>
           <a class="iconbtn" href="account.html" aria-label="Account">${I.user}</a>
           <button class="iconbtn" data-open="wishlist" aria-label="Wishlist">
             ${I.heart.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.6"')}
@@ -121,6 +124,7 @@
         <a class="mmenu__link" href="track.html">Track Order ${I.chevR}</a>
         <a class="mmenu__link" href="about.html">About ${I.chevR}</a>
         <a class="mmenu__link" href="contact.html">Contact ${I.chevR}</a>
+        <button class="mmenu__link mmenu__theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">Dark mode <span class="switch" aria-hidden="true"></span></button>
       </div>
     </nav>
 
@@ -201,6 +205,7 @@
     const headerSlot = document.querySelector('[data-slot="header"]');
     if (headerSlot) headerSlot.innerHTML = headerHTML(overlay);
     document.body.insertAdjacentHTML('beforeend', chromeHTML());
+    if (window.VelanzoTheme) window.VelanzoTheme.sync(); // label the new theme toggles
 
     wireDrawers();
     wireHeaderScroll(overlay);

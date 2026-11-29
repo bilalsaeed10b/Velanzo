@@ -1119,7 +1119,9 @@ html { overflow-x: clip; }
   transition: width 380ms var(--ease), opacity 380ms var(--ease), box-shadow 260ms var(--ease);
 }
 /* Hide WhatsApp FAB when loader is active */
-.loader:not(.is-done) ~ .wa-fab {
+.loader:not(.is-done) ~ .wa-fab,
+.drawer.is-open ~ .wa-fab,
+.mmenu.is-open ~ .wa-fab {
   opacity: 0;
   pointer-events: none;
 }
@@ -1227,3 +1229,98 @@ html { overflow-x: clip; }
 
 .pdp__assure { display: flex; gap: .5rem; align-items: center; color: var(--ink-2); font-size: var(--fs-sm); margin: .9rem 0 0; }
 .pdp__assure svg, .co-secure svg { width: 16px; height: 16px; flex: none; }
+
+/* ============================================================
+   Theme toggle (header icon + mobile-menu switch)
+   ============================================================ */
+.theme-toggle .i-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+@media (max-width: 620px) { .header .theme-toggle { display: none; } }
+
+.mmenu__theme { width: 100%; text-align: left; color: var(--ink); }
+.switch {
+  position: relative; flex: none; width: 42px; height: 24px; border-radius: var(--radius-pill);
+  background: var(--line-2); transition: background var(--dur) var(--ease);
+}
+.switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform var(--dur) var(--ease);
+}
+[aria-pressed="true"] .switch { background: var(--ink); }
+[aria-pressed="true"] .switch::after { transform: translateX(18px); }
+
+/* Smooth colour change only while switching (never on page load). */
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease), fill 0.3s var(--ease) !important;
+}
+
+/* ============================================================
+   Dark theme overrides
+   Most colours come from tokens.css; these fix spots written as
+   fixed white/black, so light mode stays exactly as it was.
+   ============================================================ */
+/* Native fields: replace the browser's grey default (zero specificity,
+   so any field that sets its own background still wins). */
+:where(:root[data-theme="dark"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: var(--surface); color: var(--ink);
+}
+
+/* Logo: the cream badge version reads well on dark backgrounds. */
+:root[data-theme="dark"] .logo__img--default { display: none; }
+:root[data-theme="dark"] .logo__img--overlay { display: block; }
+
+/* Hovers and filled (ink) controls */
+:root[data-theme="dark"] .iconbtn:hover { background: var(--hover); }
+:root[data-theme="dark"] .prod__add:hover,
+:root[data-theme="dark"] .cbtn:hover,
+:root[data-theme="dark"] .footer__social a:hover,
+:root[data-theme="dark"] .size.is-active,
+:root[data-theme="dark"] .pill:hover,
+:root[data-theme="dark"] .soon__form button,
+:root[data-theme="dark"] .acc-tabs button.is-active { color: var(--on-ink); }
+
+/* White chips / buttons on photos or dark bands keep dark text */
+:root[data-theme="dark"] .btn--light,
+:root[data-theme="dark"] .news-form button,
+:root[data-theme="dark"] .header--overlay .iconbtn__badge { color: #16161a; }
+:root[data-theme="dark"] .btn--light:hover { color: #fff; }
+
+/* Floating surfaces */
+:root[data-theme="dark"] .prod__add,
+:root[data-theme="dark"] .fcard__sold,
+:root[data-theme="dark"] .btn--google,
+:root[data-theme="dark"] .acc-section,
+:root[data-theme="dark"] .co-field select,
+:root[data-theme="dark"] .co-field input,
+:root[data-theme="dark"] .co-field textarea { background: var(--surface); }
+:root[data-theme="dark"] .prod__wish { background: var(--glass); }
+:root[data-theme="dark"] .soon__bg::after { background: var(--veil); }
+:root[data-theme="dark"] .loader { background: var(--bg); }
+:root[data-theme="dark"] .overlay { background: rgba(0, 0, 0, 0.62); }
+
+/* Dark bands get a hairline so they separate from the dark page */
+:root[data-theme="dark"] .strip,
+:root[data-theme="dark"] .newsletter { border-block: 1px solid var(--line); }
+
+/* Quotation + size-chart dialogs */
+:root[data-theme="dark"] .quote,
+:root[data-theme="dark"] .sc-dialog { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+:root[data-theme="dark"] .quote::backdrop,
+:root[data-theme="dark"] .sc-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+:root[data-theme="dark"] .quote__sub,
+:root[data-theme="dark"] .sc-note { color: var(--ink-2); }
+:root[data-theme="dark"] .quote__err { color: var(--sale); }
+:root[data-theme="dark"] .sc-dialog__head { border-bottom-color: var(--line); }
+:root[data-theme="dark"] .sc-dialog__head button { background: transparent; border-color: var(--line-2); color: var(--ink); }
+:root[data-theme="dark"] .sc-table th,
+:root[data-theme="dark"] .sc-table td { border-color: var(--line-2); }
+
+/* Account order statuses */
+:root[data-theme="dark"] .acc-ok { color: #5cc26b; }
+:root[data-theme="dark"] .acc-status { background: var(--bg-muted-2); }
+:root[data-theme="dark"] .acc-status--pending   { background: rgba(234, 179, 8, 0.16);  color: #f2c94c; }
+:root[data-theme="dark"] .acc-status--confirmed { background: rgba(59, 130, 246, 0.16); color: #7cb3f7; }
+:root[data-theme="dark"] .acc-status--shipped   { background: rgba(139, 92, 246, 0.18); color: #b69cf8; }
+:root[data-theme="dark"] .acc-status--delivered { background: rgba(34, 197, 94, 0.16);  color: #5cc26b; }
+:root[data-theme="dark"] .acc-status--cancelled { background: rgba(239, 68, 68, 0.16);  color: #f2807d; }
