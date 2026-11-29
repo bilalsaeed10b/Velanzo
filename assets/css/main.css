@@ -1266,9 +1266,10 @@ html { overflow-x: clip; }
   background-color: var(--surface); color: var(--ink);
 }
 
-/* Logo: the cream badge version reads well on dark backgrounds. */
-:root[data-theme="dark"] .logo__img--default { display: none; }
-:root[data-theme="dark"] .logo__img--overlay { display: block; }
+/* Logo: colour badge while the header is transparent (unchanged rule above);
+   on solid dark backgrounds the B&W logo is inverted to white and its black
+   background blended away. */
+:root[data-theme="dark"] .logo__img--default { filter: invert(1); mix-blend-mode: screen; }
 
 /* Hovers and filled (ink) controls */
 :root[data-theme="dark"] .iconbtn:hover { background: var(--hover); }
