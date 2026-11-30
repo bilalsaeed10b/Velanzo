@@ -378,7 +378,15 @@
   window.LUNA.quickAdd = (id) => {
     const p = getProduct(id);
     if (p.soldOut) { toast('Sorry - this item is sold out'); return; }
-    Store.addToCart(id, { size: p.sizes[0], color: p.colors[0].name, qty: 1 });
+    const sizes = p.sizes || [], colors = p.colors || [];
+    // Never guess the customer's size/colour: if there is a choice to make,
+    // send them to the product page to pick it.
+    if (sizes.length > 1 || colors.length > 1) {
+      toast('Please choose your size and color');
+      location.href = window.LUNA.productPath(p);
+      return;
+    }
+    Store.addToCart(id, { size: sizes[0] || null, color: colors[0] ? colors[0].name : null, qty: 1 });
     toast('Added to bag');
     openDrawer('cart');
   };
