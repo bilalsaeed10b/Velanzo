@@ -256,7 +256,7 @@ window.LUNA.onReady(function () {
   root.querySelector('[data-add]').addEventListener('click', () => {
     if (hasSizes && !sel.size) { window.LUNA.toast('Please select a size'); return; }
     if (p.hasColors && !sel.color) { window.LUNA.toast('Please select a color'); return; }
-    Store.addToCart(p.id, { size: sel.size, color: p.hasColors ? sel.color : null, qty: 1 });
+    if (!Store.addToCart(p.id, { size: sel.size, color: p.hasColors ? sel.color : null, qty: 1 })) return;
     window.LUNA.toast('Added to bag');
     window.LUNA.openDrawer('cart');
   });

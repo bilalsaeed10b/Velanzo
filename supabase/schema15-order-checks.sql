@@ -3,7 +3,7 @@
 --   * Out-of-city shipping is PKR 200 (Karachi stays free).
 --   * place_order only accepts a size / colour the product really offers.
 --   * Clear errors naming the product (sold out / not enough stock).
---   * Per-IP order limit raised to 30/hour (mobile networks share IPs).
+--   * Per-IP limits raised (mobile networks share IPs): orders 30/hour, inquiries 20/hour.
 -- Run ONCE in Supabase SQL Editor (after migration 13).
 -- ============================================================
 
@@ -130,3 +130,29 @@ begin
   return new;
 end
 $fn$;
+
+-- Inquiries: per-IP limit 5 -> 20/hour (many mobile customers share one IP).
+create or replace function submit_inquiry(
+  p_kind text, p_name text, p_email text, p_phone text,
+  p_company text, p_quantity text, p_subject text, p_message text
+) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  if p_name is null or length(trim(p_name)) < 2 then raise exception 'Please enter your name.'; end if;
+  if p_email is null or p_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Please enter a valid email.'; end if;
+  if p_message is null or length(trim(p_message)) < 5 then raise exception 'Please write a message.'; end if;
+
+  perform hit_rate_limit('inquiry:ip:' || client_ip(), 20, interval '1 hour');
+  perform hit_rate_limit('inquiry:email:' || lower(trim(p_email)), 3, interval '1 hour');
+  perform hit_rate_limit('inquiry:global', 200, interval '1 hour');
+
+  insert into inquiries (kind, name, email, phone, company, quantity, subject, message)
+  values (case when p_kind = 'quotation' then 'quotation' else 'contact' end,
+          left(trim(p_name), 120), lower(left(trim(p_email), 200)),
+          coalesce(left(trim(p_phone), 40), ''), coalesce(left(trim(p_company), 120), ''),
+          coalesce(left(trim(p_quantity), 60), ''), coalesce(left(trim(p_subject), 120), ''),
+          left(trim(p_message), 4000))
+  returning id into v_id;
+  return jsonb_build_object('ok', true);
+end $$;

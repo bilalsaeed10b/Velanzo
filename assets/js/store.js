@@ -18,6 +18,17 @@
   };
 
   const emit = () => window.dispatchEvent(new CustomEvent('luna:change'));
+  // Most units of one product the bag may hold (server allows 20 per line, and stock).
+  const maxQty = (id) => {
+    const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
+    return p && p.stock != null ? Math.min(20, p.stock) : 20;
+  };
+  const qtyOf = (id, except) => state.cart.reduce((n, i) => n + (i.id === id && i !== except ? i.qty : 0), 0);
+  const capMsg = (id) => {
+    const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
+    const m = maxQty(id);
+    if (window.LUNA.toast) window.LUNA.toast(p && p.stock != null && p.stock < 20 ? `Only ${m} left in stock` : `Maximum ${m} per order`);
+  };
 
   const Store = {
     get cart() { return state.cart; },
@@ -37,17 +48,20 @@
       const key = (x) => `${x.id}|${x.size}|${x.color}`;
       const line = { id, size, color, qty };
       const existing = state.cart.find((i) => key(i) === key(line));
+      if (qtyOf(id) + qty > maxQty(id)) { capMsg(id); return false; }
       if (existing) existing.qty += qty;
       else state.cart.push(line);
       write(CART_KEY, state.cart);
       emit();
       const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
       if (p && window.LUNA.track) window.LUNA.track('AddToCart', { content_ids: [id], content_name: p.name, content_type: 'product', value: p.price * qty, currency: 'PKR' });
+      return true;
     },
 
     updateQty(index, delta) {
       const item = state.cart[index];
       if (!item) return;
+      if (delta > 0 && qtyOf(item.id, item) + item.qty + delta > maxQty(item.id)) { capMsg(item.id); return; }
       item.qty += delta;
       if (item.qty <= 0) state.cart.splice(index, 1);
       write(CART_KEY, state.cart);

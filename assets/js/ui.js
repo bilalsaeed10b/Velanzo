@@ -386,7 +386,7 @@
       location.href = window.LUNA.productPath(p);
       return;
     }
-    Store.addToCart(id, { size: sizes[0] || null, color: colors[0] ? colors[0].name : null, qty: 1 });
+    if (!Store.addToCart(id, { size: sizes[0] || null, color: colors[0] ? colors[0].name : null, qty: 1 })) return;
     toast('Added to bag');
     openDrawer('cart');
   };

@@ -13,15 +13,18 @@
   function markSent() { try { localStorage.setItem(KEY, String(Date.now())); } catch {} }
 
   async function send(payload) {
-    const sb = window.LUNA && window.LUNA.sb;
-    if (!sb) throw new Error('Messaging is unavailable right now. Please email or WhatsApp us.');
+    const L = window.LUNA || {};
+    if (!L.live || !L.api) throw new Error('Messaging is unavailable right now. Please email or WhatsApp us.');
     if (recentlySent()) throw new Error('Please wait a few seconds before sending another message.');
-    const { error } = await sb.rpc('submit_inquiry', {
-      p_kind: payload.kind, p_name: payload.name || '', p_email: payload.email || '',
-      p_phone: payload.phone || '', p_company: payload.company || '', p_quantity: payload.quantity || '',
-      p_subject: payload.subject || '', p_message: payload.message || '',
+    // Direct REST call (same path as checkout) - doesn't depend on the supabase-js CDN loading.
+    await L.api('/rest/v1/rpc/submit_inquiry', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_kind: payload.kind, p_name: payload.name || '', p_email: payload.email || '',
+        p_phone: payload.phone || '', p_company: payload.company || '', p_quantity: payload.quantity || '',
+        p_subject: payload.subject || '', p_message: payload.message || '',
+      }),
     });
-    if (error) throw new Error(error.message);
     markSent();
   }
 
