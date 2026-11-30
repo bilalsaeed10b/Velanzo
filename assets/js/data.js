@@ -15,7 +15,9 @@
 
   // Minimal REST client (anon key only - safe to expose; RLS guards writes).
   async function api(path, opts = {}) {
-    const res = await fetch(cfg.url + path, {
+    let res;
+    try {
+      res = await fetch(cfg.url + path, {
       ...opts,
       headers: {
         apikey: cfg.anonKey,
@@ -23,7 +25,10 @@
         'Content-Type': 'application/json',
         ...(opts.headers || {}),
       },
-    });
+      });
+    } catch (e) {
+      throw new Error('Connection problem - please check your internet and try again.');
+    }
     const text = await res.text();
     if (!res.ok) {
       let msg = text;
@@ -91,6 +96,7 @@
       // Discount shown relative to the current price: savings ÷ current price.
       discount: row.compare_at && row.price ? Math.round((row.compare_at - row.price) / row.price * 100) : 0,
       colors, // [{id, name, hex}]
+      hasColors: Array.isArray(row.colors) && row.colors.length > 0, // false -> 'Default' placeholder only
       sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['One Size'],
       sizeChart: row.size_chart && Array.isArray(row.size_chart.rows) && row.size_chart.rows.length ? row.size_chart : null,
       badge: row.badge || null,

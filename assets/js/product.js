@@ -59,8 +59,8 @@ window.LUNA.onReady(function () {
         <p class="pdp__sub">${esc(p.subtitle)}</p>
         <div class="pdp__price">${priceHTML()}</div>
 
-        <span class="pdp__label">Color: <span data-color-name></span></span>
-        <div class="swatches" data-swatches></div>
+        <span class="pdp__label" ${p.hasColors ? '' : 'style="display:none"'}>Color: <span data-color-name></span></span>
+        <div class="swatches" data-swatches ${p.hasColors ? '' : 'style="display:none"'}></div>
 
         ${hasSizes ? `<span class="pdp__label pdp__sizehead">Select Size${p.sizeChart ? '<button type="button" class="pdp__sclink" data-sc-open>Size Chart</button>' : ''}</span>
         <div class="sizes" data-sizes>
@@ -126,9 +126,12 @@ window.LUNA.onReady(function () {
   const nextBtn = root.querySelector('[data-thumb-next]');
   const swatchEl = root.querySelector('[data-swatches]');
   const nameEl = root.querySelector('[data-color-name]');
-  const groups = (p.mainGroups && p.mainGroups.length)
+  const allColorIds = p.hasColors ? p.colors.map((c) => c.id) : [];
+  // Photos not tagged with a colour still let the customer pick any of the product's colours.
+  const groups = ((p.mainGroups && p.mainGroups.length)
     ? p.mainGroups
-    : [{ url: p.images[0], mainColorId: null, byColor: {}, colorIds: [] }];
+    : [{ url: p.images[0], mainColorId: null, byColor: {}, colorIds: [] }])
+    .map((g) => (g.colorIds.length ? g : { ...g, colorIds: allColorIds }));
   const set = groups; // one carousel slide per slot (drag code reads set.length)
   let cur = 0;
 
@@ -252,7 +255,8 @@ window.LUNA.onReady(function () {
   // Add to basket
   root.querySelector('[data-add]').addEventListener('click', () => {
     if (hasSizes && !sel.size) { window.LUNA.toast('Please select a size'); return; }
-    Store.addToCart(p.id, { size: sel.size, color: sel.color, qty: 1 });
+    if (p.hasColors && !sel.color) { window.LUNA.toast('Please select a color'); return; }
+    Store.addToCart(p.id, { size: sel.size, color: p.hasColors ? sel.color : null, qty: 1 });
     window.LUNA.toast('Added to bag');
     window.LUNA.openDrawer('cart');
   });

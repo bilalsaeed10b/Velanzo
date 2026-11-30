@@ -378,7 +378,7 @@
   window.LUNA.quickAdd = (id) => {
     const p = getProduct(id);
     if (p.soldOut) { toast('Sorry - this item is sold out'); return; }
-    const sizes = p.sizes || [], colors = p.colors || [];
+    const sizes = p.sizes || [], colors = p.hasColors ? p.colors : [];
     // Never guess the customer's size/colour: if there is a choice to make,
     // send them to the product page to pick it.
     if (sizes.length > 1 || colors.length > 1) {

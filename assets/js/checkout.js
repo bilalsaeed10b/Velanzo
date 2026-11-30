@@ -88,6 +88,7 @@ window.LUNA.onReady(function () {
   function showError(msg) {
     errEl.textContent = msg;
     errEl.style.display = 'block';
+    errEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   form.addEventListener('submit', async (e) => {
@@ -109,6 +110,16 @@ window.LUNA.onReady(function () {
     if (phone.replace(/\D/g, '').length < 10) return showError('Please enter a valid phone number.');
     if (address.length < 5) return showError('Please enter a delivery address.');
     if (city.length < 2) return showError('Please enter your city.');
+
+    // Bag lines that can't be ordered any more (sold out / not enough stock).
+    const qtyById = {};
+    Store.cart.forEach((i) => { qtyById[i.id] = (qtyById[i.id] || 0) + i.qty; });
+    for (const id of Object.keys(qtyById)) {
+      const p = getProduct(id);
+      if (!p) continue;
+      if (p.soldOut) return showError(`"${p.name}" is sold out. Please remove it from your bag.`);
+      if (p.stock != null && qtyById[id] > p.stock) return showError(`Only ${p.stock} of "${p.name}" left. Please reduce the quantity in your bag.`);
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Placing order…';
@@ -151,6 +162,7 @@ window.LUNA.onReady(function () {
     } catch (err) {
       showError(err.message || 'Could not place order. Please try again.');
       submitBtn.disabled = false;
+      submitBtn.textContent = 'Place Order';
       renderSummary();
     }
   });
