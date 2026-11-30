@@ -53,6 +53,10 @@ window.LUNA.onReady(function () {
   }
 
   if (!renderSummary()) return;
+  window.LUNA.track('InitiateCheckout', {
+    content_ids: Store.cart.map((i) => i.id), content_type: 'product',
+    num_items: Store.cart.reduce((n, i) => n + i.qty, 0), value: Store.subtotal(), currency: 'PKR',
+  });
   window.addEventListener('luna:change', () => { if (Store.cart.length && document.contains(form)) renderSummary(); });
   citySel.addEventListener('change', () => {
     otherWrap.hidden = citySel.value !== '__other';
@@ -117,7 +121,12 @@ window.LUNA.onReady(function () {
           p_payment: 'cod',
         }),
       });
+      const bought = Store.cart.map((i) => ({ id: i.id, quantity: i.qty }));
       Store.clearCart();
+      window.LUNA.track('Purchase', {
+        content_ids: bought.map((i) => i.id), contents: bought, content_type: 'product',
+        num_items: bought.reduce((n, i) => n + i.quantity, 0), value: result.total, currency: 'PKR', order_id: result.order_number,
+      });
 
 
       root.innerHTML = `<div class="co-done">

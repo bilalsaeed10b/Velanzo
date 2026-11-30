@@ -41,6 +41,8 @@
       else state.cart.push(line);
       write(CART_KEY, state.cart);
       emit();
+      const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
+      if (p && window.LUNA.track) window.LUNA.track('AddToCart', { content_ids: [id], content_name: p.name, content_type: 'product', value: p.price * qty, currency: 'PKR' });
     },
 
     updateQty(index, delta) {

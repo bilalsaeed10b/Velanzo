@@ -70,6 +70,7 @@
         await send({ ...fd, kind: 'quotation', subject: 'Quotation request' });
         form.reset(); dlg.close();
         toast('Request sent - we\'ll reply within 24 hours');
+        if (window.LUNA && window.LUNA.track) window.LUNA.track('Lead', { content_name: 'Quotation request' });
       } catch (ex) {
         err.textContent = ex.message; err.hidden = false;
       } finally {
@@ -95,6 +96,7 @@
         });
         form.reset();
         toast('Message sent - we\'ll reply within 24 hours');
+        if (window.LUNA && window.LUNA.track) window.LUNA.track('Contact');
       } catch (ex) {
         toast(ex.message);
       } finally {

@@ -260,6 +260,8 @@ window.LUNA.onReady(function () {
     .slice(0, 4);
   root.querySelector('[data-related]').innerHTML = related.map(productCardHTML).join('');
 
+  window.LUNA.track('ViewContent', { content_ids: [p.id], content_name: p.name, content_type: 'product', value: p.price, currency: 'PKR' });
+
   // SEO: title, description, canonical and Product structured data
   const SITE = 'https://velanzoclothing.com/';
   const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));

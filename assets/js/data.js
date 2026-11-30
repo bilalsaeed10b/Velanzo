@@ -137,4 +137,6 @@
   window.LUNA.api = api;
   window.LUNA.ready = Promise.all([domReady, dataReady]);
   window.LUNA.onReady = (fn) => window.LUNA.ready.then(fn);
+  // Meta Pixel events (no-op if the pixel is blocked)
+  window.LUNA.track = (event, data) => { try { if (window.fbq) window.fbq('track', event, data || {}); } catch (e) {} };
 })();
