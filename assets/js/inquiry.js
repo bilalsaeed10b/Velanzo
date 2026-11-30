@@ -52,12 +52,29 @@
     const form = dlg.querySelector('[data-quote-form]');
     const err = dlg.querySelector('[data-quote-err]');
     const btn = dlg.querySelector('[data-quote-send]');
+    const title = dlg.querySelector('.quote__head h3');
+    let inquiry = false;
+    const label = () => (inquiry ? 'Send Inquiry' : 'Send Request');
+    function open(isInquiry) {
+      inquiry = isInquiry;
+      title.textContent = inquiry ? 'Send an Inquiry' : 'Get a Quotation';
+      btn.textContent = label();
+      err.hidden = true; dlg.showModal();
+    }
     // Delegated: works for buttons rendered later (e.g. the footer link).
     document.addEventListener('click', (e) => {
       const opener = e.target.closest('[data-quote-open]');
       if (!opener) return;
       e.preventDefault();
-      err.hidden = true; dlg.showModal();
+      open(opener.getAttribute('data-quote-open') === 'inquiry');
+    });
+    // Home "Inquiry" section: email box opens the same dialog, prefilled.
+    const inq = document.querySelector('[data-inquiry-form]');
+    if (inq) inq.addEventListener('submit', (e) => {
+      e.preventDefault();
+      open(true);
+      form.querySelector('#q-email').value = inq.email.value;
+      form.querySelector('#q-name').focus();
     });
     dlg.querySelector('[data-quote-close]').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
@@ -67,14 +84,14 @@
       if (fd.website) return dlg.close(); // honeypot: bots fill hidden field
       err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
       try {
-        await send({ ...fd, kind: 'quotation', subject: 'Quotation request' });
+        await send({ ...fd, kind: 'quotation', subject: inquiry ? 'Inquiry' : 'Quotation request' });
         form.reset(); dlg.close();
-        toast('Request sent - we\'ll reply within 24 hours');
-        if (window.LUNA && window.LUNA.track) window.LUNA.track('Lead', { content_name: 'Quotation request' });
+        toast((inquiry ? 'Inquiry' : 'Request') + ' sent - we\'ll reply within 24 hours');
+        if (window.LUNA && window.LUNA.track) window.LUNA.track('Lead', { content_name: inquiry ? 'Inquiry' : 'Quotation request' });
       } catch (ex) {
         err.textContent = ex.message; err.hidden = false;
       } finally {
-        btn.disabled = false; btn.textContent = 'Send Request';
+        btn.disabled = false; btn.textContent = label();
       }
     });
   }
