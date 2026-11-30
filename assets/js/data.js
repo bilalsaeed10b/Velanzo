@@ -143,5 +143,5 @@
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
   window.LUNA.productPath = (p) => `p/${window.LUNA.productSlug(p)}.html`;
   // Meta Pixel events (no-op if the pixel is blocked)
-  window.LUNA.track = (event, data) => { try { if (window.fbq) window.fbq('track', event, data || {}); } catch (e) {} };
+  window.LUNA.track = (event, data, opts) => { try { if (window.fbq) window.fbq('track', event, data || {}, opts || {}); } catch (e) {} };
 })();

@@ -129,3 +129,21 @@ Customers check their order on `track.html` with their order number + email.
   [Attack Protection / CAPTCHA] and we can wire it into checkout.
 - **Emails**: order-confirmation emails can be added later with a Supabase
   Edge Function + Resend (free tier).
+
+## 3j. Meta Conversions API (migration 13)
+
+Sends every order to Meta from the server as a `Purchase` (with hashed email/phone/name/city,
+IP, browser, and the `_fbp`/`_fbc` cookies). The browser pixel sends the same `event_id`, so
+Meta counts each order once.
+
+1. **SQL Editor** -> run [`supabase/schema13-meta-capi.sql`](supabase/schema13-meta-capi.sql).
+2. **Meta Events Manager** -> your pixel -> **Settings** -> **Conversions API** -> **Generate access token**.
+3. **Events Manager** -> **Test events** -> copy the test code (e.g. `TEST12345`).
+4. **SQL Editor** -> run (token only goes here, never in chat or code):
+   ```sql
+   insert into meta_capi_settings (id, pixel_id, access_token, test_event_code)
+   values (1, '1481007437569774', 'PASTE_TOKEN', 'TEST12345')
+   on conflict (id) do update set access_token = excluded.access_token, test_event_code = excluded.test_event_code;
+   ```
+5. Place a test order -> it appears under **Test events** as *Server* (and *Browser*), deduplicated.
+6. Go live: `update meta_capi_settings set test_event_code = null where id = 1;`

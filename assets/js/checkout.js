@@ -112,21 +112,31 @@ window.LUNA.onReady(function () {
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Placing order…';
+    // Meta Conversions API: same event_id for the browser pixel and the server event (deduplication)
+    const cookie = (n) => (document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')) || [])[1] || '';
+    const eventId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    const tracking = { event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
     try {
-      const result = await window.LUNA.api('/rest/v1/rpc/place_order', {
-        method: 'POST',
-        body: JSON.stringify({
-          p_name: name, p_email: email, p_phone: phone, p_address: address, p_city: city,
-          p_items: Store.cart.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
-          p_payment: 'cod',
-        }),
-      });
+      const order = {
+        p_name: name, p_email: email, p_phone: phone, p_address: address, p_city: city,
+        p_items: Store.cart.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
+        p_payment: 'cod',
+      };
+      const place = (body) => window.LUNA.api('/rest/v1/rpc/place_order', { method: 'POST', body: JSON.stringify(body) });
+      let result;
+      try {
+        result = await place({ ...order, p_tracking: tracking });
+      } catch (err) {
+        // Database not yet updated for the Conversions API (schema13): place the order without it.
+        if (!/p_tracking|PGRST202|Could not find the function/i.test(err.message || '')) throw err;
+        result = await place(order);
+      }
       const bought = Store.cart.map((i) => ({ id: i.id, quantity: i.qty }));
       Store.clearCart();
       window.LUNA.track('Purchase', {
         content_ids: bought.map((i) => i.id), contents: bought, content_type: 'product',
         num_items: bought.reduce((n, i) => n + i.quantity, 0), value: result.total, currency: 'PKR', order_id: result.order_number,
-      });
+      }, { eventID: eventId });
 
 
       root.innerHTML = `<div class="co-done">
