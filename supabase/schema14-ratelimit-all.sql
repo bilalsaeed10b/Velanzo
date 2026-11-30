@@ -37,7 +37,9 @@ declare
   m text := upper(coalesce(current_setting('request.method', true), ''));
   ip text := client_ip();
 begin
-  if m in ('', 'GET', 'HEAD', 'OPTIONS') then return; end if;  -- read-only transaction
+  -- GETs and POSTs to stable/immutable RPCs (e.g. is_admin) run read-only: can't record hits.
+  if m in ('', 'GET', 'HEAD', 'OPTIONS')
+     or current_setting('transaction_read_only', true) = 'on' then return; end if;
   perform hit_rate_limit('api:ip:' || ip, 120, interval '1 minute');
   perform hit_rate_limit('api:ip-hour:' || ip, 1500, interval '1 hour');
 end $$;
