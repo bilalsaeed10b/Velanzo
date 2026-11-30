@@ -1,10 +1,12 @@
-﻿/* ============================================================
+/* ============================================================
    Luna - Product detail page
    ============================================================ */
 window.LUNA.onReady(function () {
   const { products, getProduct, formatPrice, productCardHTML, Store, I, esc } = window.LUNA;
-  const id = new URLSearchParams(location.search).get('id');
-  const p = getProduct(id) || products[0];
+  const qs = new URLSearchParams(location.search);
+  const ref = (qs.get('ref') || (location.pathname.match(/-([0-9a-f]{8})\.html$/) || [])[1] || '').toLowerCase();
+  const id = qs.get('id') || window.VZ_PRODUCT_ID || '';
+  const p = getProduct(id) || (ref ? products.find((x) => String(x.id).toLowerCase().startsWith(ref)) : null);
   const root = document.querySelector('[data-pdp]');
   if (!root) return;
   if (!p) {
@@ -265,7 +267,7 @@ window.LUNA.onReady(function () {
   // SEO: title, description, canonical and Product structured data
   const SITE = 'https://velanzoclothing.com/';
   const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));
-  const pageUrl = `${SITE}product.html?id=${encodeURIComponent(p.id)}`;
+  const pageUrl = SITE + window.LUNA.productPath(p);
   const desc = (p.description || `${p.name} by Velanzo - ${p.fit} fit.`).replace(/\s+/g, ' ').slice(0, 120) +
     ` PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns.`;
   window.LUNA.setSEO({

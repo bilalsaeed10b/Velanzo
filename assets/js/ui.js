@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    Velanzo - Shared UI: icons, logo, header, drawers, product cards, toast
    Injected into every page via <script>. Reads window.LUNA.
    (Internal namespace stays window.LUNA for stability.)
@@ -84,11 +84,11 @@
           <a class="iconbtn" href="account.html" aria-label="Account">${I.user}</a>
           <button class="iconbtn" data-open="wishlist" aria-label="Wishlist">
             ${I.heart.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.6"')}
-            <span class="iconbtn__badge" data-wish-badge hidden></span>
+            <span class="iconbtn__badge" data-wish-badge aria-hidden="true" hidden></span>
           </button>
           <button class="iconbtn" data-open="cart" aria-label="Cart">
             ${I.bag}
-            <span class="iconbtn__badge" data-cart-badge hidden></span>
+            <span class="iconbtn__badge" data-cart-badge aria-hidden="true" hidden></span>
           </button>
         </div>
       </div>
@@ -152,14 +152,14 @@
     const id = esc(p.id);
     return `
     <article class="prod" data-id="${id}">
-      <a class="prod__media" href="product.html?id=${encodeURIComponent(p.id)}">
+      <a class="prod__media" href="${window.LUNA.productPath(p)}">
         ${badge}
-        <img class="prod__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" />
-        <img class="prod__img prod__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" loading="lazy" />
+        <img class="prod__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
+        <img class="prod__img prod__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" width="600" height="800" loading="lazy" />
         <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
         <button class="prod__add" onclick="event.preventDefault();LUNA.quickAdd('${id}')">${I.bag}<span>Add to Basket</span></button>
       </a>
-      <a class="prod__info" href="product.html?id=${encodeURIComponent(p.id)}">
+      <a class="prod__info" href="${window.LUNA.productPath(p)}">
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
@@ -184,15 +184,15 @@
     const id = esc(p.id);
     return `
     <article class="fcard ${p.soldOut ? 'is-sold' : ''}" data-id="${id}">
-      <a class="fcard__media" href="product.html?id=${encodeURIComponent(p.id)}">
+      <a class="fcard__media" href="${window.LUNA.productPath(p)}">
         ${corner}
-        <img class="fcard__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" />
-        <img class="fcard__img fcard__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" loading="lazy" />
+        <img class="fcard__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
+        <img class="fcard__img fcard__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" width="600" height="800" loading="lazy" />
         <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
         <div class="fcard__dots">${dots}</div>
       </a>
       <div class="fcard__info">
-        <a class="fcard__name" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
+        <a class="fcard__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
         <div class="fcard__price">${priceHTML}</div>
       </div>
     </article>`;
@@ -289,9 +289,9 @@
       const p = getProduct(item.id);
       if (!p) return '';
       return `<div class="cart-item">
-        <a class="cart-item__img" href="product.html?id=${encodeURIComponent(p.id)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a>
+        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a>
         <div>
-          <a class="cart-item__name" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
+          <a class="cart-item__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
           <div class="cart-item__meta">${esc([item.size, item.color].filter(Boolean).join(' · ') || p.subtitle)}</div>
           <div class="cart-item__price">${formatPrice(p.price)}</div>
           <div class="qty">
@@ -323,9 +323,9 @@
       if (!p) return '';
       const pid = esc(p.id);
       return `<div class="cart-item">
-        <a class="cart-item__img" href="product.html?id=${encodeURIComponent(p.id)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a>
+        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a>
         <div>
-          <a class="cart-item__name" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
+          <a class="cart-item__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
           <div class="cart-item__meta">${esc(p.subtitle)}</div>
           <div class="cart-item__price">${formatPrice(p.price)}</div>
           <button class="btn btn--outline" style="margin-top:.6rem;padding:.5rem 1rem;font-size:var(--fs-xs)" onclick="LUNA.quickAdd('${pid}')">Add to Bag</button>

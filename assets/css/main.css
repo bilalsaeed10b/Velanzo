@@ -1345,3 +1345,5 @@ body[data-overlay-header="true"] [data-slot="header"]:empty { height: 0; }
 [data-pdp]:empty { min-height: 100vh; }
 .footer__col .footer__link-btn { display: block; color: var(--ink-2); font-size: var(--fs-sm); padding: 0.35rem 0; min-height: 24px; }
 .footer__col .footer__link-btn:hover { color: var(--ink); }
+.cat-nav:empty { min-height: 2.5rem; }
+[data-pdp] { min-height: 60vh; }

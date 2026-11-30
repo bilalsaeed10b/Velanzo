@@ -1,46 +1,121 @@
-// Builds sitemap.xml: static pages + every active product from Supabase.
+// Builds sitemap.xml and a static page per product (p/<slug>.html) with
+// real title / description / Open Graph / Product data, so Google, WhatsApp
+// and Facebook see the product without running JavaScript.
 // Run: node scripts/build-sitemap.mjs   (GitHub Action runs it daily)
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 
+const ROOT = new URL('../', import.meta.url);
 const BASE = 'https://velanzoclothing.com/';
-const cfg = readFileSync(new URL('../assets/js/supabase-config.js', import.meta.url), 'utf8');
+const cfg = readFileSync(new URL('assets/js/supabase-config.js', ROOT), 'utf8');
 const url = cfg.match(/url:\s*'([^']+)'/)[1];
 const key = cfg.match(/anonKey:\s*'([^']+)'/)[1];
 
+// [path, priority, changefreq, source file for lastmod]
 const STATIC = [
-  ['', '1.0', 'daily'],
-  ['collection.html?c=all&dept=men', '0.9', 'daily'],
-  ['collection.html?c=footwear&dept=men', '0.8', 'weekly'],
-  ['collection.html?c=all&sale=1', '0.8', 'daily'],
-  ['about.html', '0.6', 'monthly'],
-  ['why-choose-us.html', '0.6', 'monthly'],
-  ['contact.html', '0.7', 'monthly'],
-  ['shipping.html', '0.5', 'yearly'],
-  ['returns.html', '0.5', 'yearly'],
-  ['terms.html', '0.3', 'yearly'],
-  ['privacy.html', '0.3', 'yearly'],
+  ['', '1.0', 'daily', 'index.html'],
+  ['collection.html?c=all&dept=men', '0.9', 'daily', 'collection.html'],
+  ['collection.html?c=footwear&dept=men', '0.8', 'weekly', 'collection.html'],
+  ['collection.html?c=all&sale=1', '0.8', 'daily', 'collection.html'],
+  ['about.html', '0.6', 'monthly', 'about.html'],
+  ['why-choose-us.html', '0.6', 'monthly', 'why-choose-us.html'],
+  ['contact.html', '0.7', 'monthly', 'contact.html'],
+  ['shipping.html', '0.5', 'yearly', 'shipping.html'],
+  ['returns.html', '0.5', 'yearly', 'returns.html'],
+  ['terms.html', '0.3', 'yearly', 'terms.html'],
+  ['privacy.html', '0.3', 'yearly', 'privacy.html'],
 ];
 
-const res = await fetch(`${url}/rest/v1/products?active=is.true&select=id,updated_at,created_at,images,name&order=position.asc`, {
+const today = new Date().toISOString().slice(0, 10);
+const gitDate = (file) => {
+  try { return execSync(`git log -1 --format=%cs -- "${file}"`, { cwd: ROOT }).toString().trim() || today; }
+  catch { return today; }
+};
+
+const res = await fetch(`${url}/rest/v1/products?active=is.true&select=*&order=position.asc`, {
   headers: { apikey: key, authorization: `Bearer ${key}` },
 });
 if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
 const products = await res.json();
 
-const x = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const x = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (u) => (/^https?:/.test(u) ? u : BASE + String(u).replace(/^\/+/, ''));
-const today = new Date().toISOString().slice(0, 10);
+// Same rule as LUNA.productSlug in assets/js/data.js
+const slug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
 
+// ---------- static product pages ----------
+const template = readFileSync(new URL('product.html', ROOT), 'utf8').replace(/^\uFEFF/, '');
+const PDIR = new URL('p/', ROOT);
+rmSync(PDIR, { recursive: true, force: true });
+mkdirSync(PDIR, { recursive: true });
+
+for (const p of products) {
+  const pageUrl = `${BASE}p/${slug(p)}.html`;
+  const images = (Array.isArray(p.images) ? p.images : []).map(abs);
+  const soldOut = p.sold_out || p.stock === 0;
+  const desc = (String(p.description || `${p.name} by Velanzo - ${p.fit || 'Regular'} fit.`).replace(/\s+/g, ' ').slice(0, 120)
+    + ` PKR ${Number(p.price).toLocaleString('en-US')}. Cash on Delivery, free 3-day returns.`);
+  const title = `${p.name} | Velanzo`;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [{
+      '@type': 'Product', name: p.name, sku: p.id, url: pageUrl, image: images, description: p.description || desc,
+      brand: { '@type': 'Brand', name: 'Velanzo' },
+      offers: {
+        '@type': 'Offer', url: pageUrl, priceCurrency: 'PKR', price: p.price,
+        itemCondition: 'https://schema.org/NewCondition',
+        availability: soldOut ? 'https://schema.org/OutOfStock' : (p.stock != null && p.stock < 6 ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'),
+        seller: { '@type': 'Organization', name: 'Velanzo' },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy', applicableCountry: 'PK',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 3, returnFees: 'https://schema.org/FreeReturn', returnMethod: 'https://schema.org/ReturnByMail',
+        },
+      },
+    }, {
+      '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: BASE },
+        { '@type': 'ListItem', position: 2, name: 'Shop', item: `${BASE}collection.html?c=all&dept=men` },
+        { '@type': 'ListItem', position: 3, name: p.name, item: pageUrl },
+      ],
+    }],
+  };
+  let html = template
+    .replace(/<meta charset="UTF-8" \/>/, '<meta charset="UTF-8" />\n  <base href="/" />')
+    .replace(/<title>.*?<\/title>/, `<title>${x(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*/, `$1${x(desc)}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${pageUrl}`)
+    .replace(/(<meta property="og:type" content=")[^"]*/, '$1product')
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${x(title)}`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${x(title)}`)
+    .replace(/(<meta property="og:description" content=")[^"]*/, `$1${x(desc)}`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${x(desc)}`)
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${pageUrl}`);
+  if (images[0]) {
+    html = html
+      .replace(/(<meta property="og:image" content=")[^"]*/, `$1${x(images[0])}`)
+      .replace(/(<meta name="twitter:image" content=")[^"]*/, `$1${x(images[0])}`)
+      .replace(/\s*<meta property="og:image:width"[^>]*>\s*<meta property="og:image:height"[^>]*>/, '');
+  }
+  html = html.replace('</head>',
+    `  <meta property="product:price:amount" content="${p.price}" />\n  <meta property="product:price:currency" content="PKR" />\n` +
+    `  <script>window.VZ_PRODUCT_ID = ${JSON.stringify(p.id)};</script>\n` +
+    `  <script type="application/ld+json" id="ld-page">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
+  writeFileSync(new URL(`${slug(p)}.html`, PDIR), html);
+}
+
+// ---------- sitemap ----------
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
-for (const [p, pr, cf] of STATIC) {
-  xml += `  <url><loc>${x(BASE + p)}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>\n`;
+for (const [p, pr, cf, file] of STATIC) {
+  xml += `  <url><loc>${x(BASE + p)}</loc><lastmod>${gitDate(file)}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>\n`;
 }
 for (const p of products) {
   const lastmod = String(p.updated_at || p.created_at || today).slice(0, 10);
   const img = Array.isArray(p.images) && p.images[0]
     ? `<image:image><image:loc>${x(abs(p.images[0]))}</image:loc><image:title>${x(p.name)}</image:title></image:image>` : '';
-  xml += `  <url><loc>${x(`${BASE}product.html?id=${p.id}`)}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${img}</url>\n`;
+  xml += `  <url><loc>${x(`${BASE}p/${slug(p)}.html`)}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${img}</url>\n`;
 }
 xml += '</urlset>\n';
-writeFileSync(new URL('../sitemap.xml', import.meta.url), xml);
-console.log(`sitemap.xml: ${STATIC.length} pages + ${products.length} products`);
+writeFileSync(new URL('sitemap.xml', ROOT), xml);
+console.log(`sitemap.xml: ${STATIC.length} pages + ${products.length} products; wrote ${products.length} product pages to p/`);

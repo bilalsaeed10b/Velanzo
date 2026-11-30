@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    Luna - Collection/listing page: tabs, sort, filter, layout
    ============================================================ */
 (function () {
@@ -30,7 +30,7 @@
     const c = categories.find((x) => x.slug === state.category);
     const DEPT = { MEN: "Men's Clothing", WOMEN: "Women's Clothing", JUNIORS: "Juniors' Clothing" };
     const base = c && c.slug !== 'all' ? c.label : (DEPT[String(state.dept).toUpperCase()] || `${state.dept} Collection`);
-    return base;
+    return state.saleOnly ? (c && c.slug !== 'all' ? `${c.label} Sale` : 'Sale') : base;
   }
 
   function filtered() {
@@ -75,7 +75,9 @@
     if (els.crumb) els.crumb.textContent = label.toUpperCase();
     const qs = new URLSearchParams(location.search);
     const keep = new URLSearchParams();
-    ['c', 'dept', 'sale'].forEach((k) => { if (qs.get(k)) keep.set(k, qs.get(k)); });
+    keep.set('c', qs.get('c') || state.category || 'all');
+    if (qs.get('dept') || !qs.get('sale')) keep.set('dept', qs.get('dept') || state.dept || 'men');
+    if (qs.get('sale')) keep.set('sale', qs.get('sale'));
     const nice = label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label;
     window.LUNA.setSEO({
       title: `${nice} - Shop Online in Pakistan | Velanzo`,

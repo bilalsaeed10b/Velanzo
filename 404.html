@@ -30,6 +30,12 @@
   <!-- End Meta Pixel Code -->
 </head>
 <body>
+  <script>
+    (function () {
+      var m = location.pathname.match(/^\/p\/.*-([0-9a-f]{8})\.html$/i);
+      if (m) location.replace('/product.html?ref=' + m[1].toLowerCase());
+    })();
+  </script>
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
