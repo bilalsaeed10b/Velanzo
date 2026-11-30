@@ -304,3 +304,32 @@ input, select, textarea { font: inherit; }
 .adm-stepper input::-webkit-outer-spin-button, .adm-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .adm-stepper button { width: 30px; height: 32px; border: 1px solid #d5d8dc; background: #f6f7f8; cursor: pointer; font-size: 1rem; }
 .adm-stepper button:hover { background: #e9ebee; }
+
+/* ---------- mobile (phones / small tablets) ---------- */
+@media (max-width: 760px) {
+  /* Top bar: logo + actions on one row, tabs as a swipeable strip below. */
+  .adm-top { padding: .6rem 1rem 0; gap: .6rem 1rem; justify-content: space-between; }
+  .adm-top__right { gap: .7rem; }
+  .adm-nav {
+    order: 3; flex: 1 1 100%; min-width: 0;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    margin: 0 -1rem; padding: 0 .4rem;
+  }
+  .adm-nav::-webkit-scrollbar { display: none; }
+  .adm-nav button { flex: none; white-space: nowrap; padding: .7rem .8rem; }
+
+  .adm-main { padding: 1.1rem .8rem; }
+  .adm-panel-head > div { flex-wrap: wrap; width: 100%; }
+  .adm-search, .adm-inline-form input { width: 100% !important; min-width: 0; }
+  .adm-inline-form { flex-wrap: wrap; width: 100%; }
+  .adm-select { max-width: 100%; }
+
+  .adm-table th, .adm-table td { padding: .55rem .6rem; }
+  .adm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-tile__value { font-size: 1.25rem; }
+
+  .adm-editor__head, .adm-editor__foot { padding: .8rem 1rem; }
+  .adm-editor__grid { padding: 1rem; }
+  .adm-imgrow { flex-wrap: wrap; }
+  .adm-variants { padding-left: 0; border-left: none; }
+}
