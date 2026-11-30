@@ -703,7 +703,7 @@
 
   /* ================= ORDERS ================= */
 
-  const STATUSES = ['pending', 'delivered', 'cancelled'];
+  const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
   function renderOrders() {
     const list = state.orders.filter((o) => !state.orderFilter || o.status === state.orderFilter);
@@ -888,7 +888,7 @@
       <div class="adm-tiles">
         ${tile('Received', money(revenue), `${money(rev30)} last 30 days · ${money(unpaid)} unpaid`)}
         ${tile('Orders', orders.length, `${orders.filter(since(7)).length} in last 7 days`)}
-        ${tile('Pending orders', byStatus.pending, `${byStatus.delivered} delivered`)}
+        ${tile('Pending orders', byStatus.pending, `${byStatus.confirmed + byStatus.shipped} confirmed or shipped · ${byStatus.delivered} delivered`)}
         ${tile('Avg. order value', money(paidOrders.length ? Math.round(revenue / paidOrders.length) : 0), `${byStatus.cancelled} cancelled`)}
         ${tile('New inquiries', newInq, `${quotes30} quotation requests in 30 days`)}
         ${tile('Products live', activeProducts, `${soldOut} sold out`)}
