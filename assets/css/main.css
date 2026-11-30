@@ -495,6 +495,7 @@ ul { list-style: none; padding: 0; }
 .newsletter__inner > * { min-width: 0; }
 .newsletter h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-2xl); text-transform: uppercase; line-height: 1; overflow-wrap: break-word; }
 .newsletter p { color: rgba(245,245,244,0.7); margin-top: 0.8rem; }
+.newsletter__cta { justify-self: end; }
 .news-form { display: flex; gap: 0; border: 1px solid rgba(255,255,255,0.3); }
 /* min-width:0 lets the input shrink below its intrinsic ~20ch size so the
    form never forces its grid track wider than the viewport on small screens. */
@@ -687,6 +688,7 @@ html { overflow-x: clip; }
   .header__left { gap: 0.5rem; }
   .logo { font-size: 1.85rem; }
   .newsletter__inner { grid-template-columns: 1fr; }
+  .newsletter__cta { justify-self: start; }
   .footer__top { grid-template-columns: 1fr 1fr; }
   .pdp { grid-template-columns: 1fr; }
   .pdp__gallery { grid-template-columns: 64px 1fr; }
