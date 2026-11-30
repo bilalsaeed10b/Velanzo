@@ -122,7 +122,7 @@
     else resolve();
   });
   const dataReady = live
-    ? loadLive().catch((e) => console.warn('Luna: catalog unavailable.', e))
+    ? loadLive().catch((e) => { window.LUNA_LOAD_FAILED = true; console.warn('Luna: catalog unavailable.', e); })
     : Promise.resolve(console.warn('Luna: Supabase not configured - catalog is empty. See SETUP.md.'));
 
   window.LUNA = window.LUNA || {};
@@ -140,7 +140,7 @@
   // Clean product URLs: p/<name-slug>-<first 8 of id>.html (static pages built daily;
   // until built, 404.html forwards to product.html?ref=<8 chars>).
   window.LUNA.productSlug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
+    .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
   window.LUNA.productPath = (p) => `p/${window.LUNA.productSlug(p)}.html`;
   // Meta Pixel events (no-op if the pixel is blocked)
   window.LUNA.track = (event, data, opts) => { try { if (window.fbq) window.fbq('track', event, data || {}, opts || {}); } catch (e) {} };

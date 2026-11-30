@@ -9,6 +9,14 @@ window.LUNA.onReady(function () {
   const p = getProduct(id) || (ref ? products.find((x) => String(x.id).toLowerCase().startsWith(ref)) : null);
   const root = document.querySelector('[data-pdp]');
   if (!root) return;
+  if (!p && window.LUNA_LOAD_FAILED) {
+    // Temporary outage: keep the page indexable, ask the visitor to retry.
+    root.innerHTML = `<div class="empty-note" style="text-align:center;padding:4rem 1rem">
+      <h1 class="sec-title">${esc(window.VZ_PRODUCT_NAME || 'Loading product')}</h1>
+      <p style="color:var(--ink-2);margin:1rem 0 2rem">We couldn't load this product right now. Please refresh the page.</p>
+      <button class="btn btn--lg" onclick="location.reload()">Refresh</button></div>`;
+    return;
+  }
   if (!p) {
     const nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; document.head.appendChild(nr);
     const old = document.head.querySelector('meta[name="robots"]:not([content="noindex"])'); if (old) old.remove();
@@ -129,9 +137,9 @@ window.LUNA.onReady(function () {
   const slotImage = (i) => groups[i].byColor[pick[i]] || groups[i].url;
 
   track.innerHTML = groups.map((g, i) =>
-    `<div class="pdp__slide"><img src="${esc(slotImage(i))}" alt="${esc(p.name)} view ${i + 1}" draggable="false"></div>`).join('');
+    `<div class="pdp__slide"><img src="${esc(slotImage(i))}" alt="${esc(p.name)} view ${i + 1}" width="600" height="800" draggable="false"></div>`).join('');
   thumbsEl.innerHTML = groups.map((g, i) =>
-    `<button type="button" class="pdp__thumb" data-thumb="${i}"><img src="${esc(slotImage(i))}" alt="${esc(p.name)} view ${i + 1}"></button>`).join('');
+    `<button type="button" class="pdp__thumb" data-thumb="${i}"><img src="${esc(slotImage(i))}" alt="${esc(p.name)} view ${i + 1}" width="600" height="800"></button>`).join('');
   [...thumbsEl.children].forEach((btn) => btn.addEventListener('click', () => goTo(+btn.dataset.thumb, true)));
 
   function refreshSlot(i) {
@@ -268,8 +276,9 @@ window.LUNA.onReady(function () {
   const SITE = 'https://velanzoclothing.com/';
   const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));
   const pageUrl = SITE + window.LUNA.productPath(p);
-  const desc = (p.description || `${p.name} by Velanzo - ${p.fit} fit.`).replace(/\s+/g, ' ').slice(0, 120) +
-    ` PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns.`;
+  const blurb = String(p.description || `${p.fit} fit by Velanzo.`).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const cut = blurb.length > 70 ? blurb.slice(0, 70).replace(/\s+\S*$/, '') + '…' : blurb;
+  const desc = `${p.name} - PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns. ${cut}`.trim();
   window.LUNA.setSEO({
     title: `${p.name} | Velanzo`,
     desc,

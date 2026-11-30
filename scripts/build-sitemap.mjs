@@ -42,7 +42,7 @@ const x = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const abs = (u) => (/^https?:/.test(u) ? u : BASE + String(u).replace(/^\/+/, ''));
 // Same rule as LUNA.productSlug in assets/js/data.js
 const slug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
+  .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
 
 // ---------- static product pages ----------
 const template = readFileSync(new URL('product.html', ROOT), 'utf8').replace(/^\uFEFF/, '');
@@ -54,8 +54,9 @@ for (const p of products) {
   const pageUrl = `${BASE}p/${slug(p)}.html`;
   const images = (Array.isArray(p.images) ? p.images : []).map(abs);
   const soldOut = p.sold_out || p.stock === 0;
-  const desc = (String(p.description || `${p.name} by Velanzo - ${p.fit || 'Regular'} fit.`).replace(/\s+/g, ' ').slice(0, 120)
-    + ` PKR ${Number(p.price).toLocaleString('en-US')}. Cash on Delivery, free 3-day returns.`);
+  const blurb = String(p.description || `${p.fit || 'Regular'} fit by Velanzo.`).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const cut = blurb.length > 70 ? blurb.slice(0, 70).replace(/\s+\S*$/, '') + '…' : blurb;
+  const desc = `${p.name} - PKR ${Number(p.price).toLocaleString('en-US')}. Cash on Delivery, free 3-day returns. ${cut}`.trim();
   const title = `${p.name} | Velanzo`;
   const ld = {
     '@context': 'https://schema.org',
@@ -67,6 +68,16 @@ for (const p of products) {
         itemCondition: 'https://schema.org/NewCondition',
         availability: soldOut ? 'https://schema.org/OutOfStock' : (p.stock != null && p.stock < 6 ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'),
         seller: { '@type': 'Organization', name: 'Velanzo' },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: { '@type': 'MonetaryAmount', value: 100, currency: 'PKR' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PK' },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 4, unitCode: 'DAY' },
+          },
+        },
         hasMerchantReturnPolicy: {
           '@type': 'MerchantReturnPolicy', applicableCountry: 'PK',
           returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
@@ -100,7 +111,8 @@ for (const p of products) {
   }
   html = html.replace('</head>',
     `  <meta property="product:price:amount" content="${p.price}" />\n  <meta property="product:price:currency" content="PKR" />\n` +
-    `  <script>window.VZ_PRODUCT_ID = ${JSON.stringify(p.id)};</script>\n` +
+    (images[0] ? `  <link rel="preload" as="image" href="${x(images[0])}" fetchpriority="high" />\n` : '') +
+    `  <script>window.VZ_PRODUCT_ID = ${JSON.stringify(p.id)}; window.VZ_PRODUCT_NAME = ${JSON.stringify(p.name).replace(/</g, '\\u003c')};</script>\n` +
     `  <script type="application/ld+json" id="ld-page">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
   writeFileSync(new URL(`${slug(p)}.html`, PDIR), html);
 }
