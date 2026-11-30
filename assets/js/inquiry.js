@@ -30,16 +30,16 @@
   const DIALOG_HTML = `<dialog class="quote" data-quote>
     <form class="quote__form" data-quote-form>
       <div class="quote__head">
-        <h3>Send an Inquiry</h3>
+        <h3>Get a Quotation</h3>
         <button type="button" class="iconbtn" data-quote-close aria-label="Close">&times;</button>
       </div>
-      <p class="quote__sub">Ask us anything - products, orders, sizing, or a quote for bulk and manufacturing orders. We'll get back to you within 24 hours.</p>
+      <p class="quote__sub">Tell us about your manufacturing or bulk order and we'll get back to you within 24 hours.</p>
       <div class="field"><label class="pdp__label" for="q-name">Name *</label><input class="input" id="q-name" name="name" required maxlength="120" /></div>
       <div class="field"><label class="pdp__label" for="q-email">Email *</label><input class="input" id="q-email" name="email" type="email" required maxlength="200" /></div>
       <div class="field"><label class="pdp__label" for="q-phone">Phone</label><input class="input" id="q-phone" name="phone" maxlength="40" /></div>
-      <div class="field"><label class="pdp__label" for="q-company">Company</label><input class="input" id="q-company" name="company" maxlength="120" /></div>
-      <div class="field"><label class="pdp__label" for="q-qty">Estimated Quantity (for quotes)</label><input class="input" id="q-qty" name="quantity" maxlength="60" placeholder="e.g. 500 pieces" /></div>
-      <div class="field"><label class="pdp__label" for="q-msg">Message *</label><textarea class="textarea" id="q-msg" name="message" required maxlength="4000" placeholder="Your question. For quotes: product type, fabric, sizes, timeline…"></textarea></div>
+      <div class="field" data-quote-only><label class="pdp__label" for="q-company">Company</label><input class="input" id="q-company" name="company" maxlength="120" /></div>
+      <div class="field" data-quote-only><label class="pdp__label" for="q-qty">Estimated Quantity</label><input class="input" id="q-qty" name="quantity" maxlength="60" placeholder="e.g. 500 pieces" /></div>
+      <div class="field"><label class="pdp__label" for="q-msg">Message *</label><textarea class="textarea" id="q-msg" name="message" required maxlength="4000" placeholder="Product type, fabric, sizes, timeline…"></textarea></div>
       <input type="text" name="website" tabindex="-1" autocomplete="off" class="quote__hp" aria-hidden="true" />
       <p class="quote__err" data-quote-err hidden></p>
       <button class="btn btn--block btn--lg" type="submit" data-quote-send>Send Request</button>
@@ -52,12 +52,28 @@
     const form = dlg.querySelector('[data-quote-form]');
     const err = dlg.querySelector('[data-quote-err]');
     const btn = dlg.querySelector('[data-quote-send]');
+    const title = dlg.querySelector('.quote__head h3');
+    const sub = dlg.querySelector('.quote__sub');
+    const msg = dlg.querySelector('#q-msg');
+    let inquiry = false; // false = quotation (default), true = general inquiry
+    const label = () => (inquiry ? 'Send Inquiry' : 'Send Request');
+    function open(isInquiry) {
+      inquiry = isInquiry;
+      title.textContent = inquiry ? 'Send an Inquiry' : 'Get a Quotation';
+      sub.textContent = inquiry
+        ? 'Ask us anything - products, orders, sizing or delivery. We\'ll get back to you within 24 hours.'
+        : 'Tell us about your manufacturing or bulk order and we\'ll get back to you within 24 hours.';
+      msg.placeholder = inquiry ? 'How can we help?' : 'Product type, fabric, sizes, timeline…';
+      dlg.querySelectorAll('[data-quote-only]').forEach((f) => { f.hidden = inquiry; });
+      btn.textContent = label();
+      err.hidden = true; dlg.showModal();
+    }
     // Delegated: works for buttons rendered later (e.g. the footer link).
     document.addEventListener('click', (e) => {
       const opener = e.target.closest('[data-quote-open]');
       if (!opener) return;
       e.preventDefault();
-      err.hidden = true; dlg.showModal();
+      open(opener.getAttribute('data-quote-open') === 'inquiry');
     });
     dlg.querySelector('[data-quote-close]').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
@@ -67,14 +83,16 @@
       if (fd.website) return dlg.close(); // honeypot: bots fill hidden field
       err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
       try {
-        await send({ ...fd, kind: 'quotation', subject: 'Inquiry' });
+        await send(inquiry
+          ? { ...fd, company: '', quantity: '', kind: 'contact', subject: 'Inquiry' }
+          : { ...fd, kind: 'quotation', subject: 'Quotation request' });
         form.reset(); dlg.close();
-        toast('Inquiry sent - we\'ll reply within 24 hours');
-        if (window.LUNA && window.LUNA.track) window.LUNA.track('Lead', { content_name: 'Inquiry' });
+        toast((inquiry ? 'Inquiry' : 'Request') + ' sent - we\'ll reply within 24 hours');
+        if (window.LUNA && window.LUNA.track) window.LUNA.track('Lead', { content_name: inquiry ? 'Inquiry' : 'Quotation request' });
       } catch (ex) {
         err.textContent = ex.message; err.hidden = false;
       } finally {
-        btn.disabled = false; btn.textContent = 'Send Request';
+        btn.disabled = false; btn.textContent = label();
       }
     });
   }
