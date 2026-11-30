@@ -277,8 +277,10 @@ window.LUNA.onReady(function () {
   const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));
   const pageUrl = SITE + window.LUNA.productPath(p);
   const blurb = String(p.description || `${p.fit} fit by Velanzo.`).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  const cut = blurb.length > 70 ? blurb.slice(0, 70).replace(/\s+\S*$/, '') + '…' : blurb;
-  const desc = `${p.name} - PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns. ${cut}`.trim();
+  const prefix = `${p.name} - PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns. `;
+  const room = Math.max(0, 155 - prefix.length);
+  const cut = blurb.length > room ? blurb.slice(0, room).replace(/\s+\S*$/, '') + (room ? '…' : '') : blurb;
+  const desc = (prefix + cut).trim();
   window.LUNA.setSEO({
     title: `${p.name} | Velanzo`,
     desc,
