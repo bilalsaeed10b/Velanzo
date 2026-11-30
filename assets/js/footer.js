@@ -53,7 +53,7 @@
       <div class="footer__bottom">
         <p>© ${new Date().getFullYear()} Velanzo. All rights reserved.</p>
         <div class="footer__pay">
-          <span>CASH ON DELIVERY</span><span>CHECK BEFORE PAYMENT</span><span>FREE 3 DAY RETURNS</span>
+          <span>CASH ON DELIVERY</span><span>CHECK BEFORE PAYMENT</span><span>FREE 7 DAY RETURNS</span>
         </div>
       </div>
     </div>

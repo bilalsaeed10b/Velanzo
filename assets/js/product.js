@@ -28,6 +28,7 @@ window.LUNA.onReady(function () {
   }
 
   const sel = { color: '', colorId: null, size: null }; // color set once the gallery inits
+  const hasSizes = (p.sizes || []).length > 0;
   const hasDiscount = p.compareAt && p.compareAt > p.price;
 
   function priceHTML() {
@@ -61,10 +62,10 @@ window.LUNA.onReady(function () {
         <span class="pdp__label">Color: <span data-color-name></span></span>
         <div class="swatches" data-swatches></div>
 
-        <span class="pdp__label pdp__sizehead">Select Size${p.sizeChart ? '<button type="button" class="pdp__sclink" data-sc-open>Size Chart</button>' : ''}</span>
+        ${hasSizes ? `<span class="pdp__label pdp__sizehead">Select Size${p.sizeChart ? '<button type="button" class="pdp__sclink" data-sc-open>Size Chart</button>' : ''}</span>
         <div class="sizes" data-sizes>
           ${p.sizes.map((s) => `<button class="size" data-size="${esc(s)}">${esc(s)}</button>`).join('')}
-        </div>
+        </div>` : ''}
 
         ${!p.soldOut && p.stock != null && p.stock < 6 ? `<p class="pdp__stock">Only ${p.stock} left in stock</p>` : ''}
         <div class="pdp__actions">
@@ -72,12 +73,12 @@ window.LUNA.onReady(function () {
           <button class="iconbtn iconbtn--square ${Store.isWished(p.id) ? 'is-active' : ''}" data-wish-btn aria-label="Wishlist">${I.heart.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.6"')}</button>
         </div>
 
-        <p class="pdp__assure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Check before payment and Free 3 day Returns</p>
+        <p class="pdp__assure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Check before payment and Free 7 day Returns</p>
 
         <div class="accordion">
           ${accordion('Description', esc(p.description || `A wardrobe staple reimagined. The ${p.name.toLowerCase()} is cut for a ${p.fit.toLowerCase()} and finished with premium, durable fabrication for everyday wear.`))}
           ${accordion('Material & Care', 'Premium cotton-blend. Machine wash cold, tumble dry low, do not bleach. Iron on reverse if needed.')}
-          ${accordion('Delivery & Returns', 'Cash on Delivery - check your order before you pay. Free delivery in Karachi, PKR 100 to other cities. Free 3-day returns on unworn items with tags attached.')}
+          ${accordion('Delivery & Returns', 'Cash on Delivery - check your order before you pay. Free delivery in Karachi, PKR 200 to other cities. Free 7-day returns on unworn items with tags attached.')}
         </div>
       </div>
     </div>
@@ -244,10 +245,13 @@ window.LUNA.onReady(function () {
     btn.classList.add('is-active');
     sel.size = btn.dataset.size;
   }));
+  // Only one size (e.g. "One Size"): pick it for the customer.
+  const sizeBtns = root.querySelectorAll('[data-size]');
+  if (sizeBtns.length === 1) sizeBtns[0].click();
 
   // Add to basket
   root.querySelector('[data-add]').addEventListener('click', () => {
-    if (!sel.size) { window.LUNA.toast('Please select a size'); return; }
+    if (hasSizes && !sel.size) { window.LUNA.toast('Please select a size'); return; }
     Store.addToCart(p.id, { size: sel.size, color: sel.color, qty: 1 });
     window.LUNA.toast('Added to bag');
     window.LUNA.openDrawer('cart');
@@ -277,7 +281,7 @@ window.LUNA.onReady(function () {
   const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));
   const pageUrl = SITE + window.LUNA.productPath(p);
   const blurb = String(p.description || `${p.fit} fit by Velanzo.`).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  const prefix = `${p.name} - PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 3-day returns. `;
+  const prefix = `${p.name} - PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 7-day returns. `;
   const room = Math.max(0, 155 - prefix.length);
   const cut = blurb.length > room ? blurb.slice(0, room).replace(/\s+\S*$/, '') + (room ? '…' : '') : blurb;
   const desc = (prefix + cut).trim();

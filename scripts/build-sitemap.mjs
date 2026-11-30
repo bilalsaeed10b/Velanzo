@@ -55,7 +55,7 @@ for (const p of products) {
   const images = (Array.isArray(p.images) ? p.images : []).map(abs);
   const soldOut = p.sold_out || p.stock === 0;
   const blurb = String(p.description || `${p.fit || 'Regular'} fit by Velanzo.`).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  const prefix = `${p.name} - PKR ${Number(p.price).toLocaleString('en-US')}. Cash on Delivery, free 3-day returns. `;
+  const prefix = `${p.name} - PKR ${Number(p.price).toLocaleString('en-US')}. Cash on Delivery, free 7-day returns. `;
   const room = Math.max(0, 155 - prefix.length);
   const cut = blurb.length > room ? blurb.slice(0, room).replace(/\s+\S*$/, '') + (room ? '…' : '') : blurb;
   const desc = (prefix + cut).trim();

@@ -9,7 +9,7 @@ window.LUNA.onReady(function () {
   if (!root) return;
   const cfg = window.LUNA_SUPABASE || {};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const SHIPPING_OUT_OF_CITY = 100; // display only - the server applies the real fee
+  const SHIPPING_OUT_OF_CITY = 200; // display only - the server applies the real fee
   const shippingFor = (city) => (/karachi/i.test(city || '') ? 0 : SHIPPING_OUT_OF_CITY);
 
   const trackLink = (o, e) => `track.html?o=${encodeURIComponent(o)}&e=${encodeURIComponent(e)}`;
@@ -144,7 +144,7 @@ window.LUNA.onReady(function () {
         <p style="color:var(--ink-2);margin-top:1rem">Thank you, ${esc(name)}. A confirmation has been emailed to you. Save your order number:</p>
         <div class="co-num">${esc(result.order_number)}</div>
         <p style="color:var(--ink-2)">Total: <b>${formatPrice(result.total)}</b>${result.shipping ? ` (incl. ${formatPrice(result.shipping)} shipping)` : ''} - Cash on Delivery</p>
-        <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check before payment and Free 3 day Returns.</p>
+        <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check before payment and Free 7 day Returns.</p>
         <a class="btn btn--lg" style="margin-top:1.5rem" href="${trackLink(result.order_number, email)}">Track Your Order</a>
       </div>`;
       window.scrollTo({ top: 0 });

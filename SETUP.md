@@ -86,7 +86,7 @@ Follow the steps at the top of [`supabase/schema9-email-alerts.sql`](supabase/sc
 ## 3i. Checkout: shipping + order emails (migration 10)
 
 **SQL Editor** -> run [`supabase/schema10-checkout.sql`](supabase/schema10-checkout.sql)
-(needs migrations 5, 7 and 9 first). Adds shipping (free in Karachi, PKR 100 elsewhere)
+(needs migrations 5, 7 and 9 first). Adds shipping (free in Karachi, PKR 200 elsewhere)
 and order confirmation emails. Payment is Cash on Delivery only.
 
 ## 4. Connect the website
@@ -147,3 +147,9 @@ Meta counts each order once.
    ```
 5. Place a test order -> it appears under **Test events** as *Server* (and *Browser*), deduplicated.
 6. Go live: `update meta_capi_settings set test_event_code = null where id = 1;`
+
+## 3k. Order checks + shipping fee (migration 15)
+
+**SQL Editor** -> run [`supabase/schema15-order-checks.sql`](supabase/schema15-order-checks.sql).
+Sets out-of-city shipping to PKR 200 (Karachi free) and makes checkout reject a size or
+colour the product doesn't offer.

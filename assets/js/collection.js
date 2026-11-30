@@ -81,7 +81,7 @@
     const nice = label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label;
     window.LUNA.setSEO({
       title: `${nice} - Shop Online in Pakistan | Velanzo`,
-      desc: `Shop ${nice.toLowerCase()} at Velanzo. Cash on Delivery across Pakistan, free delivery in Karachi, check before payment and free 3-day returns.`,
+      desc: `Shop ${nice.toLowerCase()} at Velanzo. Cash on Delivery across Pakistan, free delivery in Karachi, check before payment and free 7-day returns.`,
       url: `https://velanzoclothing.com/collection.html${keep.toString() ? '?' + keep : ''}`,
     });
   }
