@@ -72,7 +72,7 @@ for (const p of products) {
         seller: { '@type': 'Organization', name: 'Velanzo' },
         shippingDetails: {
           '@type': 'OfferShippingDetails',
-          shippingRate: { '@type': 'MonetaryAmount', value: 100, currency: 'PKR' },
+          shippingRate: { '@type': 'MonetaryAmount', value: 200, currency: 'PKR' },
           shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PK' },
           deliveryTime: {
             '@type': 'ShippingDeliveryTime',
@@ -83,7 +83,7 @@ for (const p of products) {
         hasMerchantReturnPolicy: {
           '@type': 'MerchantReturnPolicy', applicableCountry: 'PK',
           returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-          merchantReturnDays: 3, returnFees: 'https://schema.org/FreeReturn', returnMethod: 'https://schema.org/ReturnByMail',
+          merchantReturnDays: 7, returnFees: 'https://schema.org/FreeReturn', returnMethod: 'https://schema.org/ReturnByMail',
         },
       },
     }, {

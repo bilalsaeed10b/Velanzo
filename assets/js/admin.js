@@ -69,6 +69,7 @@
       return show('login');
     }
     $('[data-admin-email]').textContent = session.user.email;
+    try { localStorage.setItem('vz:notrack', '1'); } catch (e) {} // don't count staff in Analytics
     show('app');
     await loadAll();
     renderTab();
@@ -138,6 +139,7 @@
   function renderTab() {
     $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== state.tab; });
     if (state.tab === 'dashboard') renderDashboard();
+    if (state.tab === 'analytics') renderAnalytics();
     if (state.tab === 'inquiries') renderInquiries();
     if (state.tab === 'products') renderProducts();
     if (state.tab === 'stocks') renderStocks();
@@ -926,6 +928,123 @@
   }
 
   $('[data-refresh]').addEventListener('click', async () => { await loadAll(); renderTab(); toast('Refreshed'); });
+
+  /* ================= ANALYTICS ================= */
+
+  const COUNTRY = (cc) => { try { return cc === '??' ? 'Unknown' : new Intl.DisplayNames(['en'], { type: 'region' }).of(cc); } catch (e) { return cc; } };
+  const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+  const SOURCE_NAMES = { direct: 'Direct / typed', facebook: 'Facebook', 'facebook.com': 'Facebook', instagram: 'Instagram', 'instagram.com': 'Instagram', google: 'Google', 'google.com': 'Google', 'google.com.pk': 'Google', ig: 'Instagram', fb: 'Facebook' };
+  const srcName = (s) => SOURCE_NAMES[s] || s;
+  function pageName(path) {
+    if (path === '/' || path === '/index.html') return 'Home';
+    const m = path.match(/^\/p\/.*-([0-9a-f]{8})\.html$/);
+    if (m) {
+      const prod = state.products.find((x) => String(x.id).startsWith(m[1]));
+      return 'Product: ' + (prod ? prod.name : path.slice(3, -14).replace(/-/g, ' '));
+    }
+    if (path === '/product.html') return 'Product page';
+    const n = path.replace(/^\//, '').replace(/\.html$/, '').replace(/-/g, ' ');
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
+  async function renderAnalytics(force) {
+    const box = $('[data-ana]');
+    const days = +$('[data-ana-range]').value;
+    if (!force && state.ana && state.ana.days === days) return drawAnalytics(state.ana);
+    box.innerHTML = '<p class="adm-hint">Loading…</p>';
+    const { data, error } = await sb.rpc('analytics_summary', { p_days: days });
+    if (error) {
+      box.innerHTML = `<div class="adm-setup">${/analytics_summary|function/i.test(error.message)
+        ? 'Analytics isn\'t set up yet - run <code>supabase/schema16-analytics.sql</code> in the Supabase SQL Editor.'
+        : esc(error.message)}</div>`;
+      return;
+    }
+    state.ana = data;
+    drawAnalytics(data);
+  }
+
+  function drawAnalytics(a) {
+    const t = a.totals || {};
+    const tile = (label, value, sub) => `<div class="adm-tile"><span class="adm-tile__label">${label}</span><span class="adm-tile__value">${value}</span>${sub ? `<span class="adm-tile__sub">${sub}</span>` : ''}</div>`;
+    const daily = a.daily || [];
+    const max = Math.max(1, ...daily.map((d) => d.visitors));
+    const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const funnel = [
+      ['Visited the site', t.visitors],
+      ['Viewed a product', t.s_view],
+      ['Added to bag', t.s_cart],
+      ['Started checkout', t.s_checkout],
+      ['Placed an order', t.s_purchase],
+    ];
+    const bar = (n, of) => `<span class="adm-meter"><span style="width:${of ? Math.max(2, (n / of) * 100) : 0}%"></span></span>`;
+    const list = (rows, empty) => rows.length ? rows.join('') : `<p class="adm-hint">${empty}</p>`;
+    const totalV = t.visitors || 0;
+
+    $('[data-ana]').innerHTML = `
+      <div class="adm-tiles">
+        ${tile('Visitors', (t.visitors || 0).toLocaleString(), `${(t.page_views || 0).toLocaleString()} page views`)}
+        ${tile('Product views', (t.product_views || 0).toLocaleString(), `${t.s_view || 0} visitors looked at a product`)}
+        ${tile('Added to bag', t.s_cart || 0, `${pct(t.s_cart, totalV)}% of visitors`)}
+        ${tile('Orders', t.purchases || 0, `${pct(t.s_purchase, totalV)}% conversion · ${money(t.revenue)}`)}
+        ${tile('Inquiries sent', t.inquiries || 0, 'Inquire + Get Quotation')}
+      </div>
+
+      <div class="adm-dash-grid">
+        <div class="adm-card adm-card--wide">
+          <h3>Visitors per day</h3>
+          <div class="adm-bars" role="img" aria-label="Visitors per day">
+            ${daily.map((d) => `<div class="adm-bar" tabindex="0" data-tip="${fmt(d.day)}: ${d.visitors} visitor${d.visitors === 1 ? '' : 's'} · ${d.views} views · ${d.orders} order${d.orders === 1 ? '' : 's'}">
+              <span class="adm-bar__fill" style="height:${(d.visitors / max) * 100}%"></span></div>`).join('')}
+          </div>
+          <div class="adm-bars__axis"><span>${daily.length ? fmt(daily[0].day) : ''}</span><span>${daily.length ? fmt(daily[daily.length - 1].day) : ''}</span></div>
+          <details class="adm-hint"><summary>Show as table</summary>
+            <table class="adm-table adm-table--mini"><tr><th>Day</th><th>Visitors</th><th>Views</th><th>Orders</th></tr>
+            ${daily.slice().reverse().map((d) => `<tr><td>${fmt(d.day)}</td><td>${d.visitors}</td><td>${d.views}</td><td>${d.orders}</td></tr>`).join('')}</table>
+          </details>
+        </div>
+
+        <div class="adm-card adm-card--wide">
+          <h3>Shopping funnel <span class="adm-hint">visitors who reached each step</span></h3>
+          ${funnel.map(([label, n], i) => `<div class="adm-funnel">
+            <span>${label}</span>${bar(n || 0, totalV)}
+            <b>${(n || 0).toLocaleString()}</b>
+            <span class="adm-hint">${i ? pct(n, funnel[i - 1][1]) + '% of previous' : ''}</span>
+          </div>`).join('')}
+        </div>
+
+        <div class="adm-card">
+          <h3>Where visitors come from</h3>
+          ${list((a.sources || []).map((s) => `<div class="adm-row"><span>${esc(srcName(s.source))}</span><b>${s.visitors} <span class="adm-hint">· ${s.buyers} ordered</span></b></div>`), 'No visits yet.')}
+        </div>
+
+        <div class="adm-card">
+          <h3>Ad campaigns <span class="adm-hint">utm_campaign</span></h3>
+          ${list((a.campaigns || []).map((c) => `<div class="adm-row"><span>${esc(c.campaign)} <span class="adm-hint">${esc(srcName(c.source || ''))}</span></span><b>${c.visitors}</b></div>`), 'No tagged ad visits yet. Add <code>?utm_source=facebook&amp;utm_campaign=NAME</code> to your ad links.')}
+        </div>
+
+        <div class="adm-card adm-card--wide">
+          <h3>Products</h3>
+          ${(a.products || []).length ? `<table class="adm-table adm-table--mini"><tr><th>Product</th><th>Views</th><th>Added to bag</th><th>Add rate</th></tr>
+            ${a.products.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.views}</td><td>${p.carts}</td><td>${pct(p.carts, p.views)}%</td></tr>`).join('')}</table>`
+            : '<p class="adm-hint">No product views yet.</p>'}
+        </div>
+
+        <div class="adm-card">
+          <h3>Top pages</h3>
+          ${list((a.pages || []).map((p) => `<div class="adm-row"><span>${esc(pageName(p.path))}</span><b>${p.views}</b></div>`), 'No page views yet.')}
+        </div>
+
+        <div class="adm-card">
+          <h3>Countries &amp; devices</h3>
+          ${list((a.countries || []).map((c) => `<div class="adm-row"><span>${esc(COUNTRY(c.country))}</span><b>${c.visitors}</b></div>`), 'No visits yet.')}
+          <div style="margin-top:.8rem">${(a.devices || []).map((d) => `<div class="adm-row"><span>${esc(d.device[0].toUpperCase() + d.device.slice(1))}</span><b>${pct(d.visitors, totalV)}%</b></div>`).join('')}</div>
+        </div>
+      </div>
+      <p class="adm-hint" style="margin-top:1rem">A visitor = one browser tab session. Staff signed in to Admin and search-engine bots aren't counted. No names, emails or IP addresses are stored.</p>`;
+  }
+
+  $('[data-ana-range]').addEventListener('change', () => renderAnalytics(true));
+  $('[data-ana-refresh]').addEventListener('click', () => renderAnalytics(true));
 
   /* ================= INQUIRIES ================= */
 

@@ -38,6 +38,7 @@
       <h1 class="adm-logo">VELANZO <span>ADMIN</span></h1>
       <nav class="adm-nav">
         <button data-tab="dashboard" class="is-active">Dashboard</button>
+        <button data-tab="analytics">Analytics</button>
         <button data-tab="products">Products</button>
         <button data-tab="stocks">Stocks</button>
         <button data-tab="categories">Categories</button>
@@ -56,6 +57,24 @@
       <section data-panel="dashboard">
         <div class="adm-panel-head"><h2>Dashboard</h2><button class="adm-btn adm-btn--ghost" data-refresh>Refresh</button></div>
         <div data-dash></div>
+      </section>
+
+      <!-- Analytics -->
+      <section data-panel="analytics" hidden>
+        <div class="adm-panel-head">
+          <h2>Analytics <span class="adm-hint">anonymous visits · Pakistan time</span></h2>
+          <div>
+            <select class="adm-select" data-ana-range aria-label="Date range">
+              <option value="1">Today</option>
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="365">Last 12 months</option>
+            </select>
+            <button class="adm-btn adm-btn--ghost" data-ana-refresh>Refresh</button>
+          </div>
+        </div>
+        <div data-ana></div>
       </section>
 
       <!-- Products -->

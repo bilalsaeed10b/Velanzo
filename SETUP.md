@@ -153,3 +153,10 @@ Meta counts each order once.
 **SQL Editor** -> run [`supabase/schema15-order-checks.sql`](supabase/schema15-order-checks.sql).
 Sets out-of-city shipping to PKR 200 (Karachi free) and makes checkout reject a size or
 colour the product doesn't offer.
+
+## 3l. Visitor analytics (migration 16)
+
+**SQL Editor** -> run [`supabase/schema16-analytics.sql`](supabase/schema16-analytics.sql).
+Then open **Admin -> Analytics**. Visits are anonymous (no cookies, names, emails or IPs).
+Tag ad links so campaigns show up, e.g. `?utm_source=facebook&utm_campaign=winter-sale`.
+Visitors outside Pakistan see a banner saying we only deliver within Pakistan.

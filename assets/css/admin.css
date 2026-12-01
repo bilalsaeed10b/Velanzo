@@ -273,6 +273,11 @@ input, select, textarea { font: inherit; }
 .adm-unread td { font-weight: 600; background: #fffdf3; }
 .adm-msg { white-space: pre-wrap; margin: .2rem 0; line-height: 1.5; }
 @media (max-width: 720px) { .adm-dash-grid { grid-template-columns: 1fr; } }
+.adm-funnel { display: grid; grid-template-columns: 150px 1fr 60px 120px; align-items: center; gap: .8rem; padding: .45rem 0; font-size: .88rem; }
+.adm-funnel b { text-align: right; }
+.adm-meter { display: block; height: 10px; background: #f0f1f3; border-radius: 5px; overflow: hidden; }
+.adm-meter > span { display: block; height: 100%; background: #111; border-radius: 5px; }
+@media (max-width: 720px) { .adm-funnel { grid-template-columns: 1fr 50px; } .adm-funnel .adm-meter { grid-column: 1 / -1; grid-row: 2; } .adm-funnel .adm-hint { display: none; } }
 
 /* ---------- delete-order confirm ---------- */
 .adm-confirm { width: min(440px, 94vw); }

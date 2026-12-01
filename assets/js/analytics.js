@@ -1,0 +1,134 @@
+/* ============================================================
+   Velanzo - anonymous visitor analytics + "we don't ship here" banner.
+   No cookies, no names/emails/IPs: a random id per browser tab
+   (sessionStorage) groups one visit. Events go to the log_events RPC
+   and show up in Admin -> Analytics.
+   ============================================================ */
+(function () {
+  const cfg = window.LUNA_SUPABASE || {};
+  const ss = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+  };
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+
+  const ua = navigator.userAgent || '';
+  const isBot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i.test(ua);
+  const isStaff = ls.get('vz:notrack') === '1'; // set when an admin signs in
+  const enabled = !!(cfg.url && cfg.anonKey) && !isBot && !isStaff && !/\/admin\.html$/.test(location.pathname);
+
+  /* ---------- Visit context (computed once per tab) ---------- */
+  let sid = ss.get('vz:sid');
+  if (!sid) {
+    sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 's' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    ss.set('vz:sid', sid);
+    // Where this visit came from: ad tags first, then the referring site.
+    const q = new URLSearchParams(location.search);
+    let source = q.get('utm_source') || (q.get('fbclid') ? 'facebook' : '') || (q.get('gclid') ? 'google' : '');
+    if (!source && document.referrer) {
+      try {
+        const h = new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, '');
+        if (h && h !== location.hostname.replace(/^www\./, '')) source = h;
+      } catch (e) {}
+    }
+    ss.set('vz:src', (source || '').toLowerCase().slice(0, 60));
+    ss.set('vz:cmp', (q.get('utm_campaign') || '').slice(0, 100));
+  }
+  const w = Math.min(window.innerWidth || 0, screen.width || 9999);
+  const device = /iPad|Tablet/i.test(ua) || (w >= 600 && w < 1024 && /Mobi|Android/i.test(ua)) ? 'tablet'
+    : (/Mobi|Android|iPhone/i.test(ua) || w < 600 ? 'mobile' : 'desktop');
+
+  /* ---------- Country (Cloudflare tells us; no third party) ---------- */
+  const countryReady = (async () => {
+    const cached = ss.get('vz:cc');
+    if (cached !== null) return cached;
+    let cc = '';
+    try {
+      const res = await fetch('/cdn-cgi/trace', { cache: 'no-store' });
+      if (res.ok) cc = ((await res.text()).match(/^loc=([A-Z]{2})$/m) || [])[1] || '';
+    } catch (e) {}
+    if (cc === 'XX' || cc === 'T1') cc = '';
+    ss.set('vz:cc', cc);
+    return cc;
+  })();
+
+  /* ---------- Sending (small batches, survives page close) ---------- */
+  const queue = [];
+  let timer = null;
+  function flush() {
+    timer = null;
+    if (!queue.length) return;
+    const batch = queue.splice(0, 20);
+    try {
+      fetch(cfg.url + '/rest/v1/rpc/log_events', {
+        method: 'POST',
+        keepalive: true,
+        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_events: batch }),
+      }).catch(() => {});
+    } catch (e) {}
+    if (queue.length) flush();
+  }
+  async function log(event, extra) {
+    if (!enabled) return;
+    const country = await countryReady;
+    queue.push(Object.assign({
+      sid, event, path: location.pathname, device, country,
+      source: ss.get('vz:src') || '', campaign: ss.get('vz:cmp') || '',
+    }, extra || {}));
+    if (!timer) timer = setTimeout(flush, 1500);
+  }
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+  /* ---------- Hook the existing Meta-pixel events ---------- */
+  const MAP = { ViewContent: 'product_view', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase', Lead: 'quote_request', Contact: 'contact' };
+  function hook() {
+    const L = window.LUNA;
+    if (!L || L._vzHooked) return;
+    const orig = L.track || function () {};
+    L.track = function (name, data, opts) {
+      try {
+        const ev = MAP[name];
+        if (ev) {
+          const d = data || {};
+          const id = Array.isArray(d.content_ids) && d.content_ids.length === 1 ? d.content_ids[0] : null;
+          log(ev, { product_id: id, value: Math.round(Number(d.value) || 0) || null });
+        }
+      } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    L._vzHooked = true;
+  }
+  hook();
+  log('page_view');
+
+  /* ---------- Outside Pakistan: "we only ship within Pakistan" ---------- */
+  countryReady.then((cc) => {
+    if (!cc || cc === 'PK' || ls.get('vz:geoBannerClosed') === '1') return;
+    let name = cc;
+    try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) {}
+    const show = () => {
+      if (document.querySelector('.geo-banner')) return;
+      const st = document.createElement('style');
+      st.textContent = '.geo-banner{position:relative;z-index:60;display:flex;align-items:center;gap:12px;' +
+        'padding:10px 48px 10px 16px;background:#b3261e;color:#fff;font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;justify-content:center}' +
+        '.geo-banner p{margin:0;max-width:900px}.geo-banner b{font-weight:700}' +
+        '.geo-banner button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;' +
+        'background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer}';
+      document.head.appendChild(st);
+      const el = document.createElement('div');
+      el.className = 'geo-banner';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<p>We currently deliver only within <b>Pakistan</b>, so we can\'t ship to ' +
+        name.replace(/[<>&"]/g, '') + '. You can still order for delivery to an address in Pakistan.</p>' +
+        '<button type="button" aria-label="Close">&times;</button>';
+      el.querySelector('button').addEventListener('click', () => { el.remove(); ls.set('vz:geoBannerClosed', '1'); });
+      document.body.prepend(el);
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  });
+})();
