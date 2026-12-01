@@ -109,8 +109,6 @@
   /* ---------- Outside Pakistan: "we only ship within Pakistan" ---------- */
   countryReady.then((cc) => {
     if (!cc || cc === 'PK' || ls.get('vz:geoBannerClosed') === '1') return;
-    let name = cc;
-    try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) {}
     const show = () => {
       if (document.querySelector('.geo-banner')) return;
       const st = document.createElement('style');
@@ -123,8 +121,7 @@
       const el = document.createElement('div');
       el.className = 'geo-banner';
       el.setAttribute('role', 'status');
-      el.innerHTML = '<p>We currently deliver only within <b>Pakistan</b>, so we can\'t ship to ' +
-        name.replace(/[<>&"]/g, '') + '. You can still order for delivery to an address in Pakistan.</p>' +
+      el.innerHTML = '<p>We currently deliver only within <b>Pakistan</b>.</p>' +
         '<button type="button" aria-label="Close">&times;</button>';
       el.querySelector('button').addEventListener('click', () => { el.remove(); ls.set('vz:geoBannerClosed', '1'); });
       document.body.prepend(el);
