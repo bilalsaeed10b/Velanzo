@@ -1394,3 +1394,14 @@ dialog [autofocus]:focus { outline: none; }
   .footer__pay { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; align-items: stretch; }
   .footer__pay span { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0.5rem 0.35rem; line-height: 1.35; }
 }
+
+/* Hero slide whose photo has its own text in the middle (custom tee):
+   copy sits at the bottom on phones and on the empty left wall on wide screens. */
+.hero__slide--aside::after { background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.05) 52%, rgba(0,0,0,0.7) 72%, rgba(0,0,0,0.82) 100%); }
+.hero__slide--aside .hero__content { place-items: end center; padding-bottom: clamp(56px, 9vh, 96px); }
+@media (min-width: 900px) {
+  .hero__slide--aside::after { background: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.25) 32%, rgba(0,0,0,0) 48%); }
+  .hero__slide--aside .hero__content { place-items: center start; text-align: left; padding: 0 0 0 clamp(32px, 6vw, 96px); }
+  .hero__slide--aside .hero__content > div { max-width: 30%; }
+  .hero__slide--aside .hero__title { font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
+}
