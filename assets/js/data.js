@@ -117,7 +117,9 @@
     prows.forEach((r) => products.push(fromRow(r)));
     categories.length = 0;
     categories.push({ slug: 'all', label: 'All' });
-    crows.forEach((c) => categories.push({ slug: c.slug, label: c.name }));
+    // Only categories that actually have products (no empty tabs/pages).
+    const used = new Set(products.map((p) => p.category));
+    crows.forEach((c) => { if (used.has(c.slug)) categories.push({ slug: c.slug, label: c.name }); });
     // Re-render badges/drawers that may have rendered before data arrived.
     window.dispatchEvent(new CustomEvent('luna:change'));
   }
@@ -143,6 +145,15 @@
   window.LUNA.api = api;
   window.LUNA.ready = Promise.all([domReady, dataReady]);
   window.LUNA.onReady = (fn) => window.LUNA.ready.then(fn);
+  // Hide menu/footer links to categories with no products yet (e.g. Footwear).
+  const hideEmptyCatLinks = () => {
+    if (!products.length) return;
+    document.querySelectorAll('[data-cat-link]').forEach((a) => {
+      a.hidden = !products.some((p) => p.category === a.dataset.catLink);
+    });
+  };
+  window.LUNA.ready.then(() => setTimeout(hideEmptyCatLinks, 0)); // after header/footer render
+  window.addEventListener('luna:change', () => setTimeout(hideEmptyCatLinks, 0));
   // Clean product URLs: p/<name-slug>-<first 8 of id>.html (static pages built daily;
   // until built, 404.html forwards to product.html?ref=<8 chars>).
   window.LUNA.productSlug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')

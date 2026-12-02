@@ -11,7 +11,7 @@
       <div class="footer__top">
         <div class="footer__brand">
           <span class="logo">${logo}</span>
-          <p>Modern essentials and seasonal apparel, designed in a refined monochrome palette for everyday wear.</p>
+          <p>Modern men's clothing from Karachi - everyday essentials, custom designs and bulk manufacturing.</p>
           <div class="footer__social">
             <a href="https://www.instagram.com/velanzoclothing" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${I.ig}</a>
             <a href="https://www.facebook.com/velanzoclothing" target="_blank" rel="noopener noreferrer" aria-label="Facebook">${I.fb}</a>
@@ -24,7 +24,7 @@
           <a href="coming-soon.html?dept=juniors">Juniors <span class="soon-tag">Soon</span></a>
           <a href="coming-soon.html?dept=custom">Custom Designs <span class="soon-tag">Soon</span></a>
           <a href="collection.html?c=all&sale=1">Sale</a>
-          <a href="collection.html?c=footwear&dept=men">Footwear</a>
+          <a href="collection.html?c=footwear&dept=men" data-cat-link="footwear">Footwear</a>
         </div>
         <div class="footer__col">
           <h2 class="footer__h">Help</h2>

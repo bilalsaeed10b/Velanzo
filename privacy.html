@@ -22,7 +22,15 @@
   <meta name="twitter:description" content="How Velanzo collects, uses and protects your personal information when you shop or contact us." />
   <meta name="twitter:image" content="https://velanzoclothing.com/assets/images/og-image.jpg" />
 <script src="assets/js/theme.js"></script>
-<style>body{background:#fff;color:#000;margin:0;padding:16px;}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0e0f11;color:#ededeb}html[data-theme="dark"] a{color:#9cc3ff}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" /></noscript>
+  <meta name="theme-color" content="#ffffff" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/main.css" />
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
 <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
@@ -45,23 +53,56 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
-<h1 style="font:inherit;margin:1em 0">Privacy Policy</h1>
-<p>Last updated: 1 December 2026</p>
-<p>This policy explains how Velanzo ("we", "us") collects, uses, shares and protects your personal information when you visit velanzoclothing.com, place an order, create an account or contact us. By using the website you agree to this policy.</p>
-<p>1. Information We Collect. (a) Details you give us: your name, email address, phone number, delivery address and city when you place an order or create an account; and your name, email, phone, company, quantity and message when you request a quotation or contact us. (b) Order information: the products, sizes, colours, quantities, prices, order number and order status. (c) Technical information collected automatically: your IP address, browser and device type, pages viewed, products viewed or added to your bag, the website that referred you, and cookie identifiers. We do not collect card numbers; all orders are Cash on Delivery.</p>
-<p>2. How We Use Your Information. We use your information to: process, confirm, deliver and track your orders; send order emails and, where needed, call or WhatsApp you about your order; handle returns, exchanges and refunds; manage your account and saved bag; respond to inquiries and quotation requests; prevent fraud, spam, fake orders and abuse of the website (including limiting repeated requests from the same IP address); measure and improve our ads, website and products; and meet our legal and accounting obligations.</p>
-<p>3. Advertising and Measurement (Meta). We use the Meta Pixel and the Meta Conversions API to measure our Facebook and Instagram ads. When you browse, view a product, add to your bag, start checkout or place an order, these events are sent to Meta from your browser and from a server. For orders, Meta may receive your email, phone number, name and city in hashed (encrypted) form, together with your IP address, browser details, Meta cookie identifiers and order value, so it can match the event to an ad. Meta processes this under its own <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Privacy Policy</a>. You can control ad personalisation in your Facebook or Instagram Ad Preferences.</p>
-<p>4. Who We Share Your Information With. We do not sell your personal information. We share it only as needed to run the business: courier companies (your name, phone, address and order to deliver it); our website, database and security providers (hosting, database, content delivery and protection services); our email provider (to send order confirmations); Meta (as described above); and authorities when required by law or to protect our rights, customers or the website. Some of these providers store data on servers outside Pakistan; we use reputable providers that protect data with industry-standard security.</p>
-<p>5. Cookies and Browser Storage. We use: (a) essential storage to remember your shopping bag, wishlist, sign-in session and light or dark theme, and to keep the site secure; and (b) advertising cookies set by Meta (such as _fbp and _fbc) to measure ads; and (c) anonymous visit statistics: a random ID kept only for your current browser tab (not a cookie) lets us count visits, pages and products viewed, items added to the bag and orders, along with your country, device type and the site or ad that referred you. These statistics contain no name, email, phone number or IP address, and are kept for up to 13 months. You can block or delete cookies in your browser settings; the shop will still work, but your bag may be cleared and ad measurement will be limited.</p>
-<p>6. Data Security. We protect your information with encrypted (HTTPS) connections, database access controls so customers can only see their own data, admin-only access to orders, and rate limits on repeated requests. No method of transmission or storage is completely secure, so we cannot guarantee absolute security.</p>
-<p>7. Data Retention. We keep order and invoice records for as long as needed for delivery, returns, customer service and accounting and tax purposes. Account details are kept until you ask us to delete your account. Inquiries are kept for as long as needed to respond and follow up. Security logs of repeated requests are deleted automatically within a day.</p>
-<p>8. Your Rights. You can view and update your account details at any time on your Account page. You can ask us to access, correct or delete your personal information, or to stop contacting you for marketing, by contacting us. We may need to keep some information where the law requires it or to complete an order, return or refund.</p>
-<p>9. Children. The website is not intended for children under 13 to use on their own. Purchases for children should be made by a parent or guardian.</p>
-<p>10. Changes to This Policy. We may update this policy from time to time. The latest version is always published on this page with its date.</p>
-<p>11. Contact. For questions about this policy or your information, contact us through the <a href="contact.html">Contact page</a> or on WhatsApp at +92 314 1385681.</p>
-<p>See also our <a href="terms.html">Terms &amp; Conditions</a>, <a href="shipping.html">Shipping &amp; Delivery</a> and <a href="returns.html">Returns &amp; Exchanges</a> policies.</p>
-<p><a href="index.html">Velanzo home</a> · <a href="collection.html?c=all&amp;dept=men">Shop</a> · <a href="shipping.html">Shipping</a> · <a href="returns.html">Returns</a> · <a href="contact.html">Contact</a></p>
+  <div class="loader" id="luno-loader"></div>
+  <div data-slot="header"></div>
+
+  <main class="legal">
+    <div class="legal__inner">
+      <p class="eyebrow">Policies</p>
+      <h1 class="legal__title">Privacy Policy</h1>
+      <p class="legal__date">Last updated: 2 December 2026</p>
+      <div class="legal__body">
+        <p>This policy explains how Velanzo ("we", "us"), a clothing business based at Korangi 2. Market, Murshid Electronics Street, Sector 33-A, Korangi, Karachi, Pakistan, collects, uses, shares and protects your personal information when you visit velanzoclothing.com, place an order, create an account or contact us. By using the website you agree to this policy.</p>
+        <h2>1. Information We Collect</h2>
+        <p>(a) Details you give us: your name, email address, phone number, delivery address and city when you place an order or create an account; and your name, email, phone, company, quantity and message when you request a quotation or contact us. (b) Order information: the products, sizes, colours, quantities, prices, order number and order status. (c) Technical information collected automatically: your IP address, browser and device type, pages viewed, products viewed or added to your bag, the website that referred you, and cookie identifiers. We do not collect card numbers; all orders are Cash on Delivery.</p>
+        <h2>2. How We Use Your Information</h2>
+        <p>We use your information to: process, confirm, deliver and track your orders; send order emails and, where needed, call or WhatsApp you about your order; handle returns, exchanges and refunds; manage your account and saved bag; respond to inquiries and quotation requests; prevent fraud, spam, fake orders and abuse of the website (including limiting repeated requests from the same IP address); measure and improve our ads, website and products; and meet our legal and accounting obligations.</p>
+        <h2>3. Advertising and Measurement (Meta)</h2>
+        <p>We use the Meta Pixel and the Meta Conversions API to measure our Facebook and Instagram ads. When you browse, view a product, add to your bag, start checkout or place an order, these events are sent to Meta from your browser and from a server. For orders, Meta may receive your email, phone number, name and city in hashed (encrypted) form, together with your IP address, browser details, Meta cookie identifiers and order value, so it can match the event to an ad. Meta processes this under its own <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Privacy Policy</a>. You can control ad personalisation in your Facebook or Instagram Ad Preferences.</p>
+        <h2>4. Who We Share Your Information With</h2>
+        <p>We do not sell your personal information. We share it only as needed to run the business: courier companies (your name, phone, address and order to deliver it); our website, database and security providers (hosting, database, content delivery and protection services); our email provider (to send order confirmations); Google, if you choose “Continue with Google” to sign in (Google shares your name and email with us); WhatsApp, if you message us there; Meta (as described above); and authorities when required by law or to protect our rights, customers or the website. Some of these providers store data on servers outside Pakistan; we use reputable providers that protect data with industry-standard security.</p>
+        <h2>5. Cookies and Browser Storage</h2>
+        <p>We use: (a) essential storage to remember your shopping bag, wishlist, sign-in session and light or dark theme, and to keep the site secure; and (b) advertising cookies set by Meta (such as _fbp and _fbc) to measure ads; and (c) anonymous visit statistics: a random ID kept only for your current browser tab (not a cookie) lets us count visits, pages and products viewed, items added to the bag and orders, along with your country, device type and the site or ad that referred you. These statistics contain no name, email, phone number or IP address, and are kept for up to 13 months. You can block or delete cookies in your browser settings; the shop will still work, but your bag may be cleared and ad measurement will be limited.</p>
+        <h2>6. Data Security</h2>
+        <p>We protect your information with encrypted (HTTPS) connections, database access controls so customers can only see their own data, admin-only access to orders, and rate limits on repeated requests. No method of transmission or storage is completely secure, so we cannot guarantee absolute security.</p>
+        <h2>7. Data Retention</h2>
+        <p>We keep order and invoice records for as long as needed for delivery, returns, customer service and accounting and tax purposes. Account details are kept until you ask us to delete your account. Inquiries are kept for as long as needed to respond and follow up. Security logs of repeated requests are deleted automatically within a day.</p>
+        <h2>8. Your Rights</h2>
+        <p>You can view and update your account details at any time on your Account page. You can ask us to access, correct or delete your personal information, or to stop contacting you for marketing, by contacting us. We may need to keep some information where the law requires it or to complete an order, return or refund.</p>
+        <h2>9. Children</h2>
+        <p>The website is not intended for children under 13 to use on their own. Purchases for children should be made by a parent or guardian.</p>
+        <h2>10. Changes to This Policy</h2>
+        <p>We may update this policy from time to time. The latest version is always published on this page with its date.</p>
+        <h2>11. Contact</h2>
+        <p>For questions about this policy or your information, contact us through the <a href="contact.html">Contact page</a> or on WhatsApp at +92 314 1385681.</p>
+        <p>See also our <a href="terms.html">Terms &amp; Conditions</a>, <a href="shipping.html">Shipping &amp; Delivery</a> and <a href="returns.html">Returns &amp; Exchanges</a> policies.</p>
+      </div>
+      <nav class="legal__nav" aria-label="Policies"><a href="shipping.html">Shipping &amp; Delivery</a><a href="returns.html">Returns &amp; Exchanges</a><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </div>
+  </main>
+
+  <div data-slot="footer"></div>
+
+  <script src="assets/js/loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
+  <script src="assets/js/store.js" defer></script>
+  <script src="assets/js/ui.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/inquiry.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
 </body>
 </html>

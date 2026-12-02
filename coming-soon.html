@@ -47,8 +47,8 @@
         <h1 class="soon__title">Coming Soon</h1>
         <p class="soon__text">We're putting the finishing touches on the <span data-dept-lower>women's</span> collection.
           Join the list and we'll let you know when it drops.</p>
-        <form class="soon__form" onsubmit="LUNA.toast('Thanks - we\\'ll keep you posted');return false;">
-          <input type="email" placeholder="Enter your email" required aria-label="Email" />
+        <form class="soon__form" data-soon-form>
+          <input type="email" name="email" placeholder="Enter your email" required maxlength="200" aria-label="Email" />
           <button type="submit">Notify Me</button>
         </form>
         <a class="btn btn--outline btn--lg" style="margin-top:1.4rem" href="collection.html?c=all&dept=men">Shop Men Instead</a>
@@ -78,6 +78,21 @@
         document.querySelectorAll('[data-dept]').forEach(function (e) { e.textContent = label; });
         document.querySelectorAll('[data-dept-lower]').forEach(function (e) { e.textContent = lower; });
         document.title = label + ' - Coming Soon - Velanzo';
+        // "Notify me": saved as an inquiry so it shows up in Admin -> Inquiries.
+        var form = document.querySelector('[data-soon-form]');
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var L = window.LUNA || {}, btn = form.querySelector('button'), email = form.email.value.trim();
+          if (!L.api || !L.live) { L.toast && L.toast('Please try again in a moment.'); return; }
+          btn.disabled = true;
+          L.api('/rest/v1/rpc/submit_inquiry', { method: 'POST', body: JSON.stringify({
+            p_kind: 'contact', p_name: 'Launch list', p_email: email, p_phone: '', p_company: '', p_quantity: '',
+            p_subject: 'Notify me: ' + label + ' launch',
+            p_message: 'Please let me know when the ' + label + ' collection launches.' }) })
+            .then(function () { form.reset(); L.toast("You're on the list - we'll email you when it launches."); })
+            .catch(function (err) { L.toast(err.message || 'Could not save - please try again.'); })
+            .then(function () { btn.disabled = false; });
+        });
       });
     })();
   </script>

@@ -338,3 +338,8 @@ input, select, textarea { font: inherit; }
   .adm-imgrow { flex-wrap: wrap; }
   .adm-variants { padding-left: 0; border-left: none; }
 }
+
+/* iOS Safari zooms into any field under 16px - keep form text at 16px on touch screens */
+@media (pointer: coarse), (max-width: 820px) {
+  input, select, textarea { font-size: 16px !important; }
+}

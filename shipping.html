@@ -22,7 +22,15 @@
   <meta name="twitter:description" content="Velanzo shipping and delivery: free delivery in Karachi, PKR 200 to other cities in Pakistan, 2-4 day delivery and Cash on Delivery with check before payment." />
   <meta name="twitter:image" content="https://velanzoclothing.com/assets/images/og-image.jpg" />
 <script src="assets/js/theme.js"></script>
-<style>body{background:#fff;color:#000;margin:0;padding:16px;}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0e0f11;color:#ededeb}html[data-theme="dark"] a{color:#9cc3ff}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" /></noscript>
+  <meta name="theme-color" content="#ffffff" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/main.css" />
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
 <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
@@ -45,17 +53,48 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
-<h1 style="font:inherit;margin:1em 0">Shipping &amp; Delivery</h1>
-<p>1. Delivery Areas. We deliver across Pakistan.</p>
-<p>2. Delivery Charges. Delivery is free within Karachi. Orders to other cities are charged PKR 200.</p>
-<p>3. Delivery Time. Orders are usually delivered within 2 to 4 working days after confirmation. Remote areas may take longer.</p>
-<p>4. Payment. All orders are Cash on Delivery. You can check your order before payment, and pay the courier in full once you are satisfied.</p>
-<p>5. Order Confirmation. After you place an order you will receive a confirmation email. We may call or WhatsApp you to confirm your order before dispatch.</p>
-<p>6. Tracking. You can track your order anytime on the <a href="track.html">Track Your Order</a> page using your order number and email.</p>
-<p>7. Returns. Free 7-day returns apply. See our <a href="returns.html">Returns &amp; Exchanges</a> policy.</p>
-<p>8. Contact. For delivery questions, <a href="contact.html">contact us</a> or WhatsApp +92 314 1385681.</p>
-<p><a href="index.html">Velanzo home</a> · <a href="collection.html?c=all&amp;dept=men">Shop</a> · <a href="contact.html">Contact</a></p>
+  <div class="loader" id="luno-loader"></div>
+  <div data-slot="header"></div>
+
+  <main class="legal">
+    <div class="legal__inner">
+      <p class="eyebrow">Policies</p>
+      <h1 class="legal__title">Shipping &amp; Delivery</h1>
+      <p class="legal__date">Last updated: 2 December 2026</p>
+      <div class="legal__body">
+        <h2>1. Delivery Areas</h2>
+        <p>We deliver across Pakistan.</p>
+        <h2>2. Delivery Charges</h2>
+        <p>Delivery is free within Karachi. Orders to other cities are charged PKR 200.</p>
+        <h2>3. Delivery Time</h2>
+        <p>Orders are usually delivered within 2 to 4 working days after confirmation. Remote areas may take longer.</p>
+        <h2>4. Payment</h2>
+        <p>All orders are Cash on Delivery. You can check your order before payment, and pay the courier in full once you are satisfied.</p>
+        <h2>5. Order Confirmation</h2>
+        <p>After you place an order you will receive a confirmation email. We may call or WhatsApp you to confirm your order before dispatch.</p>
+        <h2>6. Tracking</h2>
+        <p>You can track your order anytime on the <a href="track.html">Track Your Order</a> page using your order number and email.</p>
+        <h2>7. Returns</h2>
+        <p>Free 7-day returns apply. See our <a href="returns.html">Returns &amp; Exchanges</a> policy.</p>
+        <h2>8. Contact</h2>
+        <p>For delivery questions, <a href="contact.html">contact us</a> or WhatsApp +92 314 1385681.</p>
+      </div>
+      <nav class="legal__nav" aria-label="Policies"><a href="shipping.html">Shipping &amp; Delivery</a><a href="returns.html">Returns &amp; Exchanges</a><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </div>
+  </main>
+
+  <div data-slot="footer"></div>
+
+  <script src="assets/js/loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
+  <script src="assets/js/store.js" defer></script>
+  <script src="assets/js/ui.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/inquiry.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
 </body>
 </html>

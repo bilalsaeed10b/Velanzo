@@ -22,7 +22,15 @@
   <meta name="twitter:description" content="Velanzo returns and exchanges policy: free 7-day returns on unworn items with tags attached, and you can check your order before payment." />
   <meta name="twitter:image" content="https://velanzoclothing.com/assets/images/og-image.jpg" />
 <script src="assets/js/theme.js"></script>
-<style>body{background:#fff;color:#000;margin:0;padding:16px;}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0e0f11;color:#ededeb}html[data-theme="dark"] a{color:#9cc3ff}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" /></noscript>
+  <meta name="theme-color" content="#ffffff" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/main.css" />
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
 <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
@@ -45,20 +53,53 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
-<h1 style="font:inherit;margin:1em 0">Returns &amp; Exchanges</h1>
-<p>We want you to be happy with your purchase. If something is not right, you can return or exchange it under the terms below.</p>
-<p>1. Return Window. You can request a return or exchange within 7 days of receiving your order. Requests made after 7 days cannot be accepted.</p>
-<p>2. Condition of Items. Items must be unworn, unwashed and undamaged, with all original tags and packaging attached. Items that show signs of use, wear, washing, perfume or alteration will not be accepted.</p>
-<p>3. Items That Cannot Be Returned. Sale or discounted items, underwear, socks, and custom, personalised, made-to-order, manufacturing and bulk order products cannot be returned or exchanged unless they arrive faulty or incorrect.</p>
-<p>4. How to Request a Return. Contact us within 7 days of delivery through the <a href="contact.html">Contact page</a> or on WhatsApp at +92 314 1385681 with your order number, the item you want to return or exchange, and the reason. We will confirm whether the item is eligible and share the return instructions.</p>
-<p>5. Exchanges. Exchanges are subject to stock availability. If the size or colour you want is not available, we will offer a different item or a refund.</p>
-<p>6. Refunds. Once we receive and inspect the returned item, we will let you know whether the refund is approved. Approved refunds are issued to your original payment method, or by bank transfer, Easypaisa or JazzCash for Cash on Delivery orders, usually within 7 working days of approval.</p>
-<p>7. Free Returns. Returns within 7 days are free. We arrange the pickup or cover the return delivery cost, so you pay nothing to send an eligible item back.</p>
-<p>8. Faulty or Incorrect Items. If you receive a faulty, damaged or incorrect item, contact us within 7 days of delivery with your order number and photos of the item. We will arrange a replacement or full refund, including delivery charges.</p>
-<p>9. Refused or Undelivered Orders. Cash on Delivery orders that are refused at the door or cannot be delivered because of incorrect details are not eligible for returns, and we may decline future Cash on Delivery orders.</p>
-<p>10. Contact. For any questions about returns or exchanges, contact us through the <a href="contact.html">Contact page</a> or on WhatsApp at +92 314 1385681.</p>
-<p><a href="index.html">Velanzo home</a> · <a href="collection.html?c=all&amp;dept=men">Shop</a> · <a href="shipping.html">Shipping</a> · <a href="returns.html">Returns</a> · <a href="contact.html">Contact</a></p>
+  <div class="loader" id="luno-loader"></div>
+  <div data-slot="header"></div>
+
+  <main class="legal">
+    <div class="legal__inner">
+      <p class="eyebrow">Policies</p>
+      <h1 class="legal__title">Returns &amp; Exchanges</h1>
+      <p class="legal__date">Last updated: 2 December 2026</p>
+      <div class="legal__body">
+        <p>We want you to be happy with your purchase. If something is not right, you can return or exchange it under the terms below.</p>
+        <h2>1. Return Window</h2>
+        <p>You can request a return or exchange within 7 days of receiving your order. Requests made after 7 days cannot be accepted.</p>
+        <h2>2. Condition of Items</h2>
+        <p>Items must be unworn, unwashed and undamaged, with all original tags and packaging attached. Items that show signs of use, wear, washing, perfume or alteration will not be accepted.</p>
+        <h2>3. Items That Cannot Be Returned</h2>
+        <p>Items marked “Final Sale”, underwear, socks, and custom, personalised, made-to-order, manufacturing and bulk order products cannot be returned or exchanged unless they arrive faulty or incorrect.</p>
+        <h2>4. How to Request a Return</h2>
+        <p>Contact us within 7 days of delivery through the <a href="contact.html">Contact page</a> or on WhatsApp at +92 314 1385681 with your order number, the item you want to return or exchange, and the reason. We will confirm whether the item is eligible and share the return instructions.</p>
+        <h2>5. Exchanges</h2>
+        <p>Exchanges are subject to stock availability. If the size or colour you want is not available, we will offer a different item or a refund.</p>
+        <h2>6. Refunds</h2>
+        <p>Once we receive and inspect the returned item, we will let you know whether the refund is approved. Approved refunds are issued to your original payment method, or by bank transfer, Easypaisa or JazzCash for Cash on Delivery orders, usually within 7 working days of approval.</p>
+        <h2>7. Free Returns</h2>
+        <p>Returns within 7 days are free. We arrange the pickup or cover the return delivery cost, so you pay nothing to send an eligible item back.</p>
+        <h2>8. Faulty or Incorrect Items</h2>
+        <p>If you receive a faulty, damaged or incorrect item, contact us within 7 days of delivery with your order number and photos of the item. We will arrange a replacement or full refund, including delivery charges.</p>
+        <h2>9. Refused or Undelivered Orders</h2>
+        <p>Cash on Delivery orders that are refused at the door or cannot be delivered because of incorrect details are not eligible for returns, and we may decline future Cash on Delivery orders.</p>
+        <h2>10. Contact</h2>
+        <p>For any questions about returns or exchanges, contact us through the <a href="contact.html">Contact page</a> or on WhatsApp at +92 314 1385681.</p>
+      </div>
+      <nav class="legal__nav" aria-label="Policies"><a href="shipping.html">Shipping &amp; Delivery</a><a href="returns.html">Returns &amp; Exchanges</a><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </div>
+  </main>
+
+  <div data-slot="footer"></div>
+
+  <script src="assets/js/loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
+  <script src="assets/js/store.js" defer></script>
+  <script src="assets/js/ui.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/inquiry.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
 </body>
 </html>

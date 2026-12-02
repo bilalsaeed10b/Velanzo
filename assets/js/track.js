@@ -76,7 +76,7 @@ window.LUNA.onReady(function () {
     lookup(String(fd.get('order') || '').trim(), String(fd.get('email') || '').trim());
   });
 
-  // Prefill from ?o=LW-XXXX&e=email (link from checkout confirmation).
+  // Prefill from ?o=VZ-XXXX&e=email (link from checkout confirmation).
   const params = new URLSearchParams(location.search);
   if (params.get('o')) form.order.value = params.get('o');
   if (params.get('e')) form.email.value = params.get('e');

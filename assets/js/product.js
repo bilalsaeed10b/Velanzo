@@ -94,7 +94,7 @@ window.LUNA.onReady(function () {
     const sc = p.sizeChart;
     const dlg = document.createElement('dialog');
     dlg.className = 'sc-dialog';
-    dlg.innerHTML = `<div class="sc-dialog__head"><span>Size Chart</span><button type="button" aria-label="Close" data-sc-close>✕</button></div>
+    dlg.innerHTML = `<div class="sc-dialog__head"><span tabindex="-1" autofocus>Size Chart</span><button type="button" aria-label="Close" data-sc-close>✕</button></div>
       <div class="sc-dialog__body"><h3>${esc(p.name)}</h3><div class="sc-scroll"><table class="sc-table">
         <tr>${sc.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>
         ${sc.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}

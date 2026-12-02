@@ -72,10 +72,10 @@
     <h1 class="sec-title" style="margin-bottom:2rem">Checkout</h1>
     <div class="co-grid">
       <form data-co-form novalidate>
-        <div class="co-field"><label class="pdp__label">Full Name *</label><input name="name" required maxlength="80" placeholder="Your name" /></div>
-        <div class="co-field"><label class="pdp__label">Email *</label><input name="email" type="email" required maxlength="120" placeholder="you@example.com" /></div>
-        <div class="co-field"><label class="pdp__label">Phone *</label><input name="phone" type="tel" required maxlength="40" placeholder="03xx-xxxxxxx" /></div>
-        <div class="co-field"><label class="pdp__label">Delivery Address *</label><textarea name="address" required rows="3" maxlength="500" placeholder="House, street, area"></textarea></div>
+        <div class="co-field"><label class="pdp__label">Full Name *</label><input name="name" required maxlength="80" autocomplete="name" autocapitalize="words" placeholder="Your name" /></div>
+        <div class="co-field"><label class="pdp__label">Email *</label><input name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" /></div>
+        <div class="co-field"><label class="pdp__label">Phone *</label><input name="phone" type="tel" required maxlength="40" autocomplete="tel" inputmode="tel" placeholder="03xx-xxxxxxx" /></div>
+        <div class="co-field"><label class="pdp__label">Delivery Address *</label><textarea name="address" required rows="3" autocomplete="street-address" maxlength="500" placeholder="House, street, area"></textarea></div>
         <div class="co-row">
           <div class="co-field"><label class="pdp__label">City *</label>
             <select name="city_select" data-co-city required>
@@ -86,7 +86,7 @@
               <option>Gujranwala</option><option value="__other">Other city…</option>
             </select>
           </div>
-          <div class="co-field" data-co-other hidden><label class="pdp__label">Your City *</label><input name="city_other" maxlength="100" placeholder="City name" /></div>
+          <div class="co-field" data-co-other hidden><label class="pdp__label">Your City *</label><input name="city_other" maxlength="100" autocomplete="address-level2" placeholder="City name" /></div>
         </div>
 
         <span class="pdp__label">Payment Method *</span>

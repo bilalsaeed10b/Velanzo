@@ -121,7 +121,7 @@
         <a class="mmenu__link mmenu__link--sub" href="coming-soon.html?dept=juniors&cat=girls">Girls</a>
         <a class="mmenu__link" href="coming-soon.html?dept=custom">Custom Designs <span class="soon-tag">Soon</span></a>
         <a class="mmenu__link" href="collection.html?c=all&sale=1">Sale ${I.chevR}</a>
-        <a class="mmenu__link" href="collection.html?c=footwear&dept=men">Footwear ${I.chevR}</a>
+        <a class="mmenu__link" data-cat-link="footwear" href="collection.html?c=footwear&dept=men">Footwear ${I.chevR}</a>
         <a class="mmenu__link" href="track.html">Track Order ${I.chevR}</a>
         <a class="mmenu__link" href="about.html">About ${I.chevR}</a>
         <a class="mmenu__link" href="contact.html">Contact ${I.chevR}</a>
@@ -189,7 +189,7 @@
         <img class="fcard__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
         <img class="fcard__img fcard__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" width="600" height="800" loading="lazy" />
         <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
-        <div class="fcard__dots">${dots}</div>
+        ${p.images.length > 1 ? `<div class="fcard__dots">${dots}</div>` : ''}
       </a>
       <div class="fcard__info">
         <a class="fcard__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>

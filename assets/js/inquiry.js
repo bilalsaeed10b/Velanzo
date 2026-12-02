@@ -33,14 +33,14 @@
   const DIALOG_HTML = `<dialog class="quote" data-quote>
     <form class="quote__form" data-quote-form>
       <div class="quote__head">
-        <h3>Get a Quotation</h3>
+        <h3 tabindex="-1" autofocus>Get a Quotation</h3>
         <button type="button" class="iconbtn" data-quote-close aria-label="Close">&times;</button>
       </div>
       <p class="quote__sub">Tell us about your manufacturing or bulk order and we'll get back to you within 24 hours.</p>
-      <div class="field"><label class="pdp__label" for="q-name">Name *</label><input class="input" id="q-name" name="name" required maxlength="120" /></div>
-      <div class="field"><label class="pdp__label" for="q-email">Email *</label><input class="input" id="q-email" name="email" type="email" required maxlength="200" /></div>
-      <div class="field"><label class="pdp__label" for="q-phone">Phone</label><input class="input" id="q-phone" name="phone" maxlength="40" /></div>
-      <div class="field" data-quote-only><label class="pdp__label" for="q-company">Company</label><input class="input" id="q-company" name="company" maxlength="120" /></div>
+      <div class="field"><label class="pdp__label" for="q-name">Name *</label><input class="input" id="q-name" name="name" autocomplete="name" required maxlength="120" /></div>
+      <div class="field"><label class="pdp__label" for="q-email">Email *</label><input class="input" id="q-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="200" /></div>
+      <div class="field"><label class="pdp__label" for="q-phone">Phone</label><input class="input" id="q-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" /></div>
+      <div class="field" data-quote-only><label class="pdp__label" for="q-company">Company</label><input class="input" id="q-company" name="company" autocomplete="organization" maxlength="120" /></div>
       <div class="field" data-quote-only><label class="pdp__label" for="q-qty">Estimated Quantity</label><input class="input" id="q-qty" name="quantity" maxlength="60" placeholder="e.g. 500 pieces" /></div>
       <div class="field"><label class="pdp__label" for="q-msg">Message *</label><textarea class="textarea" id="q-msg" name="message" required maxlength="4000" placeholder="Product type, fabric, sizes, timeline…"></textarea></div>
       <input type="text" name="website" tabindex="-1" autocomplete="off" class="quote__hp" aria-hidden="true" />
