@@ -44,6 +44,7 @@
         <button data-tab="categories">Categories</button>
         <button data-tab="orders">Orders</button>
         <button data-tab="inquiries">Inquiries <span class="adm-badge" data-inq-badge hidden></span></button>
+        <button data-tab="reviews">Reviews <span class="adm-badge" data-rev-badge hidden></span></button>
       </nav>
       <div class="adm-top__right">
         <a href="index.html">← Back to Store</a>
@@ -145,6 +146,23 @@
           </div>
         </div>
         <div class="adm-table-wrap"><table class="adm-table" data-inq-table></table></div>
+      </section>
+
+      <!-- Reviews -->
+      <section data-panel="reviews" hidden>
+        <div class="adm-panel-head">
+          <h2>Reviews <span class="adm-count" data-rev-count></span></h2>
+          <div>
+            <select class="adm-select" data-rev-filter>
+              <option value="">All</option>
+              <option value="pending" selected>Waiting for approval</option>
+              <option value="published">Published</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </div>
+        </div>
+        <p class="adm-hint" style="margin:0 0 1rem">Only customers with a delivered order can review. Publish every genuine review, including low ratings; hide only spam, abuse or personal details. Hiding honest negative reviews can mislead shoppers and breaks Google's review rules.</p>
+        <div class="adm-table-wrap"><table class="adm-table" data-rev-table></table></div>
       </section>
     </main>
   </div>

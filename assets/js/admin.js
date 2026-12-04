@@ -212,7 +212,55 @@
     state.inquiries = q.error ? [] : q.data;
     state.inqError = q.error ? 'Inquiries table not found - run supabase/schema5-inquiries-ratelimit.sql.' : '';
     updateInqBadge();
+    const r = await sb.from('reviews').select('*, products(name), orders(order_number)').order('created_at', { ascending: false }).limit(1000);
+    state.reviews = r.error ? [] : r.data;
+    state.revError = r.error ? 'Reviews table not found - run supabase/schema17-reviews.sql.' : '';
+    updateRevBadge();
   }
+
+  function updateRevBadge() {
+    const n = (state.reviews || []).filter((x) => x.status === 'pending').length;
+    const b = $('[data-rev-badge]');
+    b.textContent = n; b.hidden = !n;
+  }
+
+  function renderReviews() {
+    const filter = $('[data-rev-filter]').value;
+    const list = (state.reviews || []).filter((x) => !filter || x.status === filter);
+    $('[data-rev-count]').textContent = `(${list.length})`;
+    if (!list.length) {
+      $('[data-rev-table]').innerHTML = `<tr><td class="adm-hint" style="padding:1.4rem">${esc(state.revError || 'No reviews here.')}</td></tr>`;
+      return;
+    }
+    const label = { pending: 'Waiting', published: 'Published', hidden: 'Hidden' };
+    $('[data-rev-table]').innerHTML = `<tr><th>Date</th><th>Product</th><th>Rating</th><th>Review</th><th>Status</th><th></th></tr>` +
+      list.map((x) => `<tr${x.status === 'pending' ? ' class="adm-unread"' : ''}>
+        <td>${new Date(x.created_at).toLocaleDateString()}</td>
+        <td>${esc(x.products ? x.products.name : 'Deleted product')}${x.orders ? `<br><span class="adm-hint">${esc(x.orders.order_number)}</span>` : ''}</td>
+        <td style="white-space:nowrap;color:#e0a100">${'★'.repeat(x.rating)}<span style="color:#ccc">${'★'.repeat(5 - x.rating)}</span></td>
+        <td style="max-width:420px"><b>${esc(x.author)}</b><p class="adm-msg" style="margin:.3rem 0 0">${esc(x.body)}</p></td>
+        <td><span class="adm-tag ${x.status === 'pending' ? 'adm-tag--new' : ''}">${label[x.status]}</span></td>
+        <td><div class="adm-actions">
+          ${x.status !== 'published' ? `<button class="adm-btn" data-rev-set="published" data-id="${x.id}">Publish</button>` : ''}
+          ${x.status !== 'hidden' ? `<button class="adm-btn adm-btn--ghost" data-rev-set="hidden" data-id="${x.id}">Hide</button>` : ''}
+          <button class="adm-btn adm-btn--danger" data-rev-del="${x.id}">Delete</button>
+        </div></td></tr>`).join('');
+    $$('[data-rev-set]').forEach((b) => b.addEventListener('click', async () => {
+      const { data, error } = await sb.from('reviews').update({ status: b.dataset.revSet }).eq('id', b.dataset.id).select('id');
+      if (error || !data.length) return toast('Update failed: ' + (error ? error.message : 'no permission'));
+      state.reviews.find((x) => x.id === b.dataset.id).status = b.dataset.revSet;
+      updateRevBadge(); renderReviews();
+      toast(b.dataset.revSet === 'published' ? 'Published - live on the product page now.' : 'Hidden from the store.');
+    }));
+    $$('[data-rev-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('Delete this review permanently? The customer could then submit it again.')) return;
+      const { error } = await sb.from('reviews').delete().eq('id', b.dataset.revDel);
+      if (error) return toast('Delete failed: ' + error.message);
+      state.reviews = state.reviews.filter((x) => x.id !== b.dataset.revDel);
+      updateRevBadge(); renderReviews();
+    }));
+  }
+  $('[data-rev-filter]').addEventListener('change', () => renderReviews());
 
   function updateInqBadge() {
     const n = state.inquiries.filter((i) => i.status === 'new').length;
@@ -233,6 +281,7 @@
     if (state.tab === 'dashboard') renderDashboard();
     if (state.tab === 'analytics') renderAnalytics();
     if (state.tab === 'inquiries') renderInquiries();
+    if (state.tab === 'reviews') renderReviews();
     if (state.tab === 'products') renderProducts();
     if (state.tab === 'stocks') renderStocks();
     if (state.tab === 'categories') renderCategories();

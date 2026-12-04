@@ -44,6 +44,22 @@ const abs = (u) => (/^https?:/.test(u) ? u : BASE + String(u).replace(/^\/+/, ''
 const slug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')
   .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
 
+// Published reviews (migration 17). Missing function -> no ratings, build continues.
+const rpc = async (fn, body) => {
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      method: 'POST', headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify(body || {}),
+    });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+};
+const reviewSummary = (await rpc('review_summary')) || {};
+const reviewsFor = {};
+for (const id of Object.keys(reviewSummary)) {
+  const d = await rpc('product_reviews', { p_product_id: id, p_limit: 10 });
+  if (d && d.count) reviewsFor[id] = d;
+}
+
 // ---------- static product pages ----------
 const template = readFileSync(new URL('product.html', ROOT), 'utf8').replace(/^\uFEFF/, '');
 const PDIR = new URL('p/', ROOT);
@@ -86,6 +102,13 @@ for (const p of products) {
           merchantReturnDays: 7, returnFees: 'https://schema.org/FreeReturn', returnMethod: 'https://schema.org/ReturnByMail',
         },
       },
+      ...(reviewsFor[p.id] ? {
+        aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(reviewsFor[p.id].average), reviewCount: reviewsFor[p.id].count, bestRating: 5, worstRating: 1 },
+        review: reviewsFor[p.id].reviews.map((r) => ({
+          '@type': 'Review', author: { '@type': 'Person', name: r.author }, datePublished: String(r.created_at).slice(0, 10),
+          reviewBody: r.body, reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+        })),
+      } : {}),
     }, {
       '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: BASE },

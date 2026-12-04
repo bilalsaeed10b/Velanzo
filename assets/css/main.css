@@ -1405,3 +1405,33 @@ dialog [autofocus]:focus { outline: none; }
   .hero__slide--aside .hero__content > div { max-width: 30%; }
   .hero__slide--aside .hero__title { font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
 }
+
+/* ---------- Reviews ---------- */
+.stars { position: relative; display: inline-flex; line-height: 0; vertical-align: middle; }
+.stars > span { display: inline-flex; gap: 2px; }
+.stars svg { width: 15px; height: 15px; fill: var(--line-2); }
+.stars__fill { position: absolute; inset: 0 auto 0 0; width: var(--r); overflow: hidden; }
+.stars__fill svg { fill: #e0a100; flex: none; }
+.pdp__rating { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: var(--fs-sm); color: var(--ink-2); text-decoration: none; }
+.pdp__rating:hover span:last-child { text-decoration: underline; }
+.reviews { scroll-margin-top: 90px; }
+.reviews__head { align-items: center; margin-bottom: 1.4rem; }
+.reviews__write { min-height: 44px; }
+.reviews__empty { color: var(--ink-2); margin: 0; }
+.reviews__avg { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1.2rem; color: var(--ink-2); font-size: var(--fs-sm); }
+.reviews__avg b { font-family: var(--font-display); font-size: 2rem; color: var(--ink); line-height: 1; }
+.reviews__avg .stars svg { width: 20px; height: 20px; }
+.reviews__list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.review { border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.3rem; background: var(--bg); min-width: 0; }
+.review__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .82rem; color: var(--ink-2); }
+.review__body { margin: .7rem 0; white-space: pre-line; overflow-wrap: anywhere; }
+.review__by { margin: 0; font-weight: 600; font-size: var(--fs-sm); }
+.review__by span { font-weight: 500; color: #1e7b3c; font-size: .78rem; margin-left: 6px; }
+.reviews__note { display: block; margin-top: 4px; color: #666; font-size: .8rem; }
+.rate-pick { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+.rate-pick label { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; }
+.rate-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.rate-pick svg { width: 32px; height: 32px; fill: #d6d6d6; transition: fill .15s; }
+.rate-pick label:hover svg, .rate-pick label:hover ~ label svg,
+.rate-pick input:checked + span svg, .rate-pick label:has(input:checked) ~ label svg { fill: #e0a100; }
+.rate-pick input:focus-visible + span svg { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }

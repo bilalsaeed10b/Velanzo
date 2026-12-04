@@ -160,3 +160,9 @@ colour the product doesn't offer.
 Then open **Admin -> Analytics**. Visits are anonymous (no cookies, names, emails or IPs).
 Tag ad links so campaigns show up, e.g. `?utm_source=facebook&utm_campaign=winter-sale`.
 Visitors outside Pakistan see a banner saying we only deliver within Pakistan.
+
+### 3m. Product reviews (migration 17)
+Run `supabase/schema17-reviews.sql` once in the SQL Editor. Customers review from the product page
+with their order number + checkout phone/email; only **Delivered** orders qualify. New reviews wait in
+**Admin → Reviews** - publish every genuine one (low ratings too). Star ratings reach Google via the
+daily sitemap/product-page build.
