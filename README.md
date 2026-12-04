@@ -1,4 +1,9 @@
-# Luno — Storefront
+# Velanzo Clothing
+
+**Shop: [velanzoclothing.com](https://velanzoclothing.com)** - Velanzo is a men's clothing brand from Karachi, Pakistan
+(sweatshirts, hoodies, shirts, high necks, jeans; Cash on Delivery nationwide).
+
+This repository holds the website's source code.
 
 A modern, responsive fashion e-commerce storefront. The layout, architecture,
 color system, and interaction patterns follow a premium monochrome apparel
