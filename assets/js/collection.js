@@ -69,6 +69,21 @@
     els.count.textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
   }
 
+  // Search-friendly names + one-line intros per category (what people type into Google).
+  const SEO_COPY = {
+    all: { name: "Men's Clothing Online", text: "Shop men's clothing online from Velanzo, Karachi: sweatshirts, hoodies, shirts, high necks and jeans." },
+    sweatshirt: { name: "Men's Sweatshirts & Hoodies", text: "Men's sweatshirts, hoodies and half-zip pullovers from Velanzo - soft premium fabric, relaxed modern fits." },
+    shirts: { name: "Men's Shirts", text: "Men's casual and long-sleeve shirts from Velanzo - clean cuts and comfortable fabric for every day." },
+    tops: { name: "Men's High Necks & Half Necks", text: "Men's high neck and half neck tops from Velanzo - warm, stretchy layers for winter." },
+    jeans: { name: "Men's Jeans", text: "Men's wide-leg and denim jeans from Velanzo - relaxed fits in durable denim." },
+    activewear: { name: "Men's Activewear", text: "Men's activewear and sports sweatshirts from Velanzo." },
+    tshirts: { name: "Men's T-Shirts", text: "Men's t-shirts from Velanzo - everyday essentials in soft cotton." },
+    polos: { name: "Men's Polo Shirts", text: "Men's polo shirts from Velanzo." },
+    trousers: { name: "Men's Trousers", text: "Men's trousers from Velanzo." },
+    shorts: { name: "Men's Shorts", text: "Men's shorts from Velanzo." },
+    sale: { name: 'Sale - Men\'s Clothing', text: "Men's clothing on sale at Velanzo - discounted sweatshirts, shirts and more." },
+  };
+
   function renderHeadings() {
     const label = currentLabel();
     if (els.title) els.title.textContent = label.toUpperCase();
@@ -79,9 +94,13 @@
     if (qs.get('dept') || !qs.get('sale')) keep.set('dept', qs.get('dept') || state.dept || 'men');
     if (qs.get('sale')) keep.set('sale', qs.get('sale'));
     const nice = label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label;
+    const cat = qs.get('sale') ? 'sale' : (qs.get('c') || state.category || 'all');
+    const kw = SEO_COPY[cat] || { name: `Men's ${nice}`, text: `Shop men's ${nice.toLowerCase()} online from Velanzo, Karachi.` };
+    const intro = document.querySelector('[data-intro]');
+    if (intro) intro.textContent = `${kw.text} Cash on Delivery across Pakistan, free delivery in Karachi and free 7-day returns.`;
     window.LUNA.setSEO({
-      title: `${nice} - Shop Online in Pakistan | Velanzo`,
-      desc: `Shop ${nice.toLowerCase()} at Velanzo. Cash on Delivery across Pakistan, free delivery in Karachi, check before payment and free 7-day returns.`,
+      title: `${kw.name} in Pakistan | Velanzo`,
+      desc: `${kw.text} Cash on Delivery across Pakistan, free delivery in Karachi, check before payment, free 7-day returns.`.slice(0, 160),
       url: `https://velanzoclothing.com/collection.html${keep.toString() ? '?' + keep : ''}`,
     });
   }

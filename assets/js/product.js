@@ -300,7 +300,7 @@ window.LUNA.onReady(function () {
   const cut = blurb.length > room ? blurb.slice(0, room).replace(/\s+\S*$/, '') + (room ? '…' : '') : blurb;
   const desc = (prefix + cut).trim();
   const seo = {
-    title: `${p.name} | Velanzo`,
+    title: ((n) => { const t = String(n).replace(/(^|[\s(\/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()); return (t + ' - Buy Online in Pakistan | Velanzo').length <= 65 ? t + ' - Buy Online in Pakistan | Velanzo' : (t + ' in Pakistan | Velanzo').length <= 65 ? t + ' in Pakistan | Velanzo' : t + ' | Velanzo'; })(p.name),
     desc,
     url: pageUrl,
     image: p.images[0] ? abs(p.images[0]) : '',

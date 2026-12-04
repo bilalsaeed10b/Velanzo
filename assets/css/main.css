@@ -1435,3 +1435,10 @@ dialog [autofocus]:focus { outline: none; }
 .rate-pick label:hover svg, .rate-pick label:hover ~ label svg,
 .rate-pick input:checked + span svg, .rate-pick label:has(input:checked) ~ label svg { fill: #e0a100; }
 .rate-pick input:focus-visible + span svg { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+/* SEO intro copy (collection + homepage brand block) */
+.coll-intro { max-width: 720px; margin: 0 0 1.4rem; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+.brand-intro { max-width: 860px; }
+.brand-intro__title { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.25rem, 3.2vw, 1.7rem); line-height: 1.15; margin-bottom: 1rem; }
+.brand-intro p { color: var(--ink-2); line-height: 1.7; margin: 0 0 .8rem; }
+.brand-intro a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

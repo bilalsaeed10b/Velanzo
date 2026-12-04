@@ -24,3 +24,10 @@ jobs:
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update sitemap and product pages"
           git push
+      - name: Tell Bing/IndexNow about the pages
+        run: |
+          sleep 90   # let GitHub Pages publish the new sitemap first
+          URLS=$(grep -o '<loc>[^<]*' sitemap.xml | sed 's/<loc>//; s/&amp;/\&/g' | python3 -c "import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))")
+          curl -s -o /dev/null -w "IndexNow HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data "{\"host\":\"velanzoclothing.com\",\"key\":\"959562c571a68472ac0a3e488c641d07\",\"keyLocation\":\"https://velanzoclothing.com/959562c571a68472ac0a3e488c641d07.txt\",\"urlList\":$URLS}"

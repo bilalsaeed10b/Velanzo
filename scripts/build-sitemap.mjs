@@ -75,7 +75,7 @@ for (const p of products) {
   const room = Math.max(0, 155 - prefix.length);
   const cut = blurb.length > room ? blurb.slice(0, room).replace(/\s+\S*$/, '') + (room ? '…' : '') : blurb;
   const desc = (prefix + cut).trim();
-  const title = `${p.name} | Velanzo`;
+  const title = ((n) => { const t = String(n).replace(/(^|[\s(\/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()); return (t + ' - Buy Online in Pakistan | Velanzo').length <= 65 ? t + ' - Buy Online in Pakistan | Velanzo' : (t + ' in Pakistan | Velanzo').length <= 65 ? t + ' in Pakistan | Velanzo' : t + ' | Velanzo'; })(p.name);
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [{
@@ -152,6 +152,10 @@ for (const [p, pr, cf, file] of STATIC) {
   if (p.includes('c=footwear') && !hasCat('footwear')) continue;
   if (p.includes('sale=1') && !hasSale) continue;
   xml += `  <url><loc>${x(BASE + p)}</loc><lastmod>${gitDate(file)}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>\n`;
+}
+for (const c of [...new Set(products.map((p) => p.category_slug).filter(Boolean))].sort()) {
+  if (c === 'footwear' || /^sale/.test(c)) continue; // footwear is listed above; sale-stock is internal
+  xml += `  <url><loc>${x(`${BASE}collection.html?c=${c}&dept=men`)}</loc><lastmod>${gitDate('collection.html')}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n`;
 }
 for (const p of products) {
   const lastmod = String(p.updated_at || p.created_at || today).slice(0, 10);
