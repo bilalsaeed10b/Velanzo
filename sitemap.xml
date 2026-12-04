@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://velanzoclothing.com/</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=all&amp;dept=men</loc><lastmod>2026-12-01</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=all&amp;sale=1</loc><lastmod>2026-12-01</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://velanzoclothing.com/</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=all&amp;dept=men</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=all&amp;sale=1</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://velanzoclothing.com/about.html</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://velanzoclothing.com/why-choose-us.html</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://velanzoclothing.com/contact.html</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -10,11 +10,11 @@
   <url><loc>https://velanzoclothing.com/returns.html</loc><lastmod>2026-12-02</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://velanzoclothing.com/terms.html</loc><lastmod>2026-12-02</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://velanzoclothing.com/privacy.html</loc><lastmod>2026-12-02</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=activewear&amp;dept=men</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=jeans&amp;dept=men</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=shirts&amp;dept=men</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=sweatshirt&amp;dept=men</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://velanzoclothing.com/collection.html?c=tops&amp;dept=men</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=activewear&amp;dept=men</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=jeans&amp;dept=men</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=shirts&amp;dept=men</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=sweatshirt&amp;dept=men</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://velanzoclothing.com/collection.html?c=tops&amp;dept=men</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://velanzoclothing.com/p/sweatshirt-milwaukee-ba518ab9.html</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://tpfarlazwvozkrlsmobm.supabase.co/storage/v1/object/public/product-images/products/dcf27eda-edff-4c39-8177-fe02217aa317.o.webp</image:loc><image:title>Sweatshirt milwaukee</image:title></image:image></url>
   <url><loc>https://velanzoclothing.com/p/mens-colour-block-half-zip-sweatshirt-1a970b20.html</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://tpfarlazwvozkrlsmobm.supabase.co/storage/v1/object/public/product-images/products/46bbf5a2-f577-4a58-b799-47eb37af3a0e.o.webp</image:loc><image:title>Men’s Colour-Block Half-Zip Sweatshirt</image:title></image:image></url>
   <url><loc>https://velanzoclothing.com/p/mens-wide-leg-denim-jeans-88331463.html</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://tpfarlazwvozkrlsmobm.supabase.co/storage/v1/object/public/product-images/products/4ce08eaf-ffb7-4477-95ee-2d07e50a0459.o.webp</image:loc><image:title>Men’s Wide-Leg Denim Jeans</image:title></image:image></url>
