@@ -150,49 +150,6 @@
     show('login');
   });
 
-  /* ---------- one-time: compress photos uploaded before compression existed ----------
-     Makes a compressed copy of every old photo and points the product at it.
-     Old files are kept, so past orders and shared links still show their image. */
-  const isOptimized = (u) => /\.o\.(webp|jpg)$/.test(u) || /\.gif$/i.test(u) || !/\/product-images\//.test(u);
-  $('[data-optimize-images]').addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    const todo = state.products.filter((p) => (p.images || []).some((u) => u && !isOptimized(u)));
-    const count = new Set(todo.flatMap((p) => p.images.filter((u) => u && !isOptimized(u)))).size;
-    if (!count) return toast('All product images are already optimized.');
-    if (!confirm(`Compress ${count} photo${count > 1 ? 's' : ''} across ${todo.length} product${todo.length > 1 ? 's' : ''}? Keep this tab open until it finishes.`)) return;
-    btn.disabled = true;
-    const done = new Map();
-    let n = 0, failed = 0, before = 0, after = 0;
-    for (const p of todo) {
-      const images = [];
-      for (const u of p.images) {
-        if (!u || isOptimized(u)) { images.push(u); continue; }
-        if (!done.has(u)) {
-          btn.textContent = `Optimizing ${++n}/${count}…`;
-          try {
-            const res = await fetch(u, { cache: 'no-store' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const blob = await res.blob();
-            const nu = await uploadCompressed(blob);
-            const head = await fetch(nu, { method: 'HEAD' }).catch(() => null);
-            before += blob.size; after += +(head && head.headers.get('content-length')) || 0;
-            done.set(u, nu);
-          } catch (err) { failed++; done.set(u, u); console.warn('optimize failed', u, err); }
-        }
-        images.push(done.get(u));
-      }
-      if (images.some((u, i) => u !== p.images[i])) {
-        const { error } = await sb.from('products').update({ images }).eq('id', p.id);
-        if (error) { failed++; toast(`${p.name}: ${error.message}`); } else p.images = images;
-      }
-    }
-    btn.disabled = false;
-    btn.textContent = 'Optimize images';
-    const mb = (b) => (b / 1048576).toFixed(1) + ' MB';
-    toast(`Done: ${mb(before)} → ${mb(after)}${failed ? ` (${failed} failed - try again)` : ''}. Live pages update within a minute.`);
-    if (typeof renderProducts === 'function') renderProducts();
-  });
-
   /* ================= DATA ================= */
 
   async function loadAll() {
