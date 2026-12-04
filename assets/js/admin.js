@@ -19,6 +19,55 @@
     toastTimer = setTimeout(() => el.classList.remove('is-open'), 2600);
   }
 
+  /* ---------- image compression (runs in the browser before upload) ----------
+     Phone photos are often 2-5 MB. Shoppers get a resized WebP (JPEG where the
+     browser can't make WebP) plus a small copy for product cards.
+     Names end ".o.webp" / ".o.sm.webp" so the store knows a small copy exists. */
+  const IMG_FULL = 1800, IMG_SMALL = 900;
+  async function decodeImage(blob) {
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) {}
+    }
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(blob);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read this image')); };
+      im.src = url;
+    });
+  }
+  function encodeImage(img, maxSide, quality) {
+    const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
+    const k = Math.min(1, maxSide / Math.max(w0, h0));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // PNG transparency -> white, not black JPEG
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const toBlob = (type, q) => new Promise((r) => c.toBlob(r, type, q));
+    return toBlob('image/webp', quality).then((b) => (b && b.type === 'image/webp' ? b : toBlob('image/jpeg', quality)));
+  }
+  async function compressImage(file) {
+    const img = await decodeImage(file);
+    const full = await encodeImage(img, IMG_FULL, 0.82);
+    const small = await encodeImage(img, IMG_SMALL, 0.78);
+    if (img.close) img.close();
+    if (!full || !small) throw new Error('Could not compress this image');
+    return { full, small, ext: full.type === 'image/webp' ? 'webp' : 'jpg' };
+  }
+  // Uploads a compressed pair and returns the public URL of the full image.
+  async function uploadCompressed(file) {
+    const { full, small, ext } = await compressImage(file);
+    const base = `products/${crypto.randomUUID()}.o`;
+    const opts = { cacheControl: '31536000', contentType: full.type };
+    const a = await sb.storage.from('product-images').upload(`${base}.sm.${ext}`, small, opts);
+    if (a.error) throw a.error;
+    const b = await sb.storage.from('product-images').upload(`${base}.${ext}`, full, opts);
+    if (b.error) throw b.error;
+    return sb.storage.from('product-images').getPublicUrl(`${base}.${ext}`).data.publicUrl;
+  }
+
   /* ---------- config gate ---------- */
   const cfg = window.LUNA_SUPABASE || {};
   const configured = !!(cfg.url && cfg.anonKey && !String(cfg.url).includes('YOUR-') && !String(cfg.anonKey).includes('YOUR-'));
@@ -99,6 +148,49 @@
   $('[data-logout]').addEventListener('click', async () => {
     await sb.auth.signOut();
     show('login');
+  });
+
+  /* ---------- one-time: compress photos uploaded before compression existed ----------
+     Makes a compressed copy of every old photo and points the product at it.
+     Old files are kept, so past orders and shared links still show their image. */
+  const isOptimized = (u) => /\.o\.(webp|jpg)$/.test(u) || /\.gif$/i.test(u) || !/\/product-images\//.test(u);
+  $('[data-optimize-images]').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const todo = state.products.filter((p) => (p.images || []).some((u) => u && !isOptimized(u)));
+    const count = new Set(todo.flatMap((p) => p.images.filter((u) => u && !isOptimized(u)))).size;
+    if (!count) return toast('All product images are already optimized.');
+    if (!confirm(`Compress ${count} photo${count > 1 ? 's' : ''} across ${todo.length} product${todo.length > 1 ? 's' : ''}? Keep this tab open until it finishes.`)) return;
+    btn.disabled = true;
+    const done = new Map();
+    let n = 0, failed = 0, before = 0, after = 0;
+    for (const p of todo) {
+      const images = [];
+      for (const u of p.images) {
+        if (!u || isOptimized(u)) { images.push(u); continue; }
+        if (!done.has(u)) {
+          btn.textContent = `Optimizing ${++n}/${count}…`;
+          try {
+            const res = await fetch(u, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const blob = await res.blob();
+            const nu = await uploadCompressed(blob);
+            const head = await fetch(nu, { method: 'HEAD' }).catch(() => null);
+            before += blob.size; after += +(head && head.headers.get('content-length')) || 0;
+            done.set(u, nu);
+          } catch (err) { failed++; done.set(u, u); console.warn('optimize failed', u, err); }
+        }
+        images.push(done.get(u));
+      }
+      if (images.some((u, i) => u !== p.images[i])) {
+        const { error } = await sb.from('products').update({ images }).eq('id', p.id);
+        if (error) { failed++; toast(`${p.name}: ${error.message}`); } else p.images = images;
+      }
+    }
+    btn.disabled = false;
+    btn.textContent = 'Optimize images';
+    const mb = (b) => (b / 1048576).toFixed(1) + ' MB';
+    toast(`Done: ${mb(before)} → ${mb(after)}${failed ? ` (${failed} failed - try again)` : ''}. Live pages update within a minute.`);
+    if (typeof renderProducts === 'function') renderProducts();
   });
 
   /* ================= DATA ================= */
@@ -548,13 +640,20 @@
     const status = $('[data-upload-status]');
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.size > 5 * 1024 * 1024) { toast(`${file.name}: over 5 MB, skipped`); continue; }
-      status.textContent = `Uploading ${i + 1}/${files.length}…`;
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-      const path = `products/${crypto.randomUUID()}.${ext}`;
-      const { error } = await sb.storage.from('product-images').upload(path, file, { cacheControl: '31536000' });
-      if (error) { toast(`Upload failed: ${error.message}`); continue; }
-      const { data } = sb.storage.from('product-images').getPublicUrl(path);
+      if (file.size > 40 * 1024 * 1024) { toast(`${file.name}: over 40 MB, skipped`); continue; }
+      status.textContent = `Compressing & uploading ${i + 1}/${files.length}…`;
+      let url;
+      try {
+        url = file.type === 'image/gif' ? null : await uploadCompressed(file);
+      } catch (err) { toast(`${file.name}: ${err.message || 'upload failed'}`); continue; }
+      if (!url) { // GIF: keep animation, upload as-is
+        if (file.size > 5 * 1024 * 1024) { toast(`${file.name}: GIF over 5 MB, skipped`); continue; }
+        const path = `products/${crypto.randomUUID()}.gif`;
+        const { error } = await sb.storage.from('product-images').upload(path, file, { cacheControl: '31536000' });
+        if (error) { toast(`Upload failed: ${error.message}`); continue; }
+        url = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+      }
+      const data = { publicUrl: url };
       // No color yet - the user picks it from the dropdown (no auto-assign).
       if (target.type === 'variant') state.gallery.variants.push({ url: data.publicUrl, colorId: '', main: target.main });
       else state.gallery.mains.push({ url: data.publicUrl, colorId: '' });

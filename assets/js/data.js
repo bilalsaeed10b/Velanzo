@@ -158,6 +158,10 @@
   // until built, 404.html forwards to product.html?ref=<8 chars>).
   window.LUNA.productSlug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')
     .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
+  // Photos uploaded through Admin come as a pair: X.o.webp (full) + X.o.sm.webp (card size).
+  const OPT = /\.o\.(webp|jpg)$/;
+  window.LUNA.thumb = (u) => (OPT.test(u || '') ? u.replace(OPT, '.o.sm.$1') : u);
+  window.LUNA.srcset = (u) => (OPT.test(u || '') ? `${window.LUNA.thumb(u)} 675w, ${u} 1350w` : '');
   window.LUNA.productPath = (p) => `p/${window.LUNA.productSlug(p)}.html`;
   // Meta Pixel events (no-op if the pixel is blocked)
   window.LUNA.track = (event, data, opts) => { try { if (window.fbq) window.fbq('track', event, data || {}, opts || {}); } catch (e) {} };

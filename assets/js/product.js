@@ -141,17 +141,17 @@ window.LUNA.onReady(function () {
   const slotImage = (i) => groups[i].byColor[pick[i]] || groups[i].url;
 
   track.innerHTML = groups.map((g, i) =>
-    `<div class="pdp__slide"><img src="${esc(slotImage(i))}" alt="${esc(p.name)} view ${i + 1}" width="600" height="800" draggable="false"></div>`).join('');
+    `<div class="pdp__slide"><img src="${esc(slotImage(i))}" srcset="${esc(window.LUNA.srcset(slotImage(i)))}" sizes="(min-width: 900px) 50vw, 100vw" alt="${esc(p.name)} view ${i + 1}" width="600" height="800" draggable="false"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></div>`).join('');
   thumbsEl.innerHTML = groups.map((g, i) =>
-    `<button type="button" class="pdp__thumb" data-thumb="${i}"><img src="${esc(slotImage(i))}" alt="${esc(p.name)} view ${i + 1}" width="600" height="800"></button>`).join('');
+    `<button type="button" class="pdp__thumb" data-thumb="${i}"><img src="${esc(window.LUNA.thumb(slotImage(i)))}" alt="${esc(p.name)} view ${i + 1}" width="600" height="800" loading="lazy"></button>`).join('');
   [...thumbsEl.children].forEach((btn) => btn.addEventListener('click', () => goTo(+btn.dataset.thumb, true)));
 
   function refreshSlot(i) {
     const src = slotImage(i);
     const s = track.children[i] && track.children[i].querySelector('img');
     const t = thumbsEl.children[i] && thumbsEl.children[i].querySelector('img');
-    if (s) s.src = src;
-    if (t) t.src = src;
+    if (s) { s.srcset = window.LUNA.srcset(src); s.src = src; }
+    if (t) t.src = window.LUNA.thumb(src);
   }
   function syncColorLabel() {
     const c = colorObj(pick[cur]);

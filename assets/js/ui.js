@@ -154,8 +154,8 @@
     <article class="prod" data-id="${id}">
       <a class="prod__media" href="${window.LUNA.productPath(p)}">
         ${badge}
-        <img class="prod__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
-        <img class="prod__img prod__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" width="600" height="800" loading="lazy" />
+        <img class="prod__img" src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
+        <img class="prod__img prod__img--hover" src="${esc(window.LUNA.thumb(p.images[1] || p.images[0]))}" alt="" width="600" height="800" loading="lazy" />
         <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
         <button class="prod__add" onclick="event.preventDefault();LUNA.quickAdd('${id}')">${I.bag}<span>Add to Basket</span></button>
       </a>
@@ -186,8 +186,8 @@
     <article class="fcard ${p.soldOut ? 'is-sold' : ''}" data-id="${id}">
       <a class="fcard__media" href="${window.LUNA.productPath(p)}">
         ${corner}
-        <img class="fcard__img" src="${esc(p.images[0])}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
-        <img class="fcard__img fcard__img--hover" src="${esc(p.images[1] || p.images[0])}" alt="" width="600" height="800" loading="lazy" />
+        <img class="fcard__img" src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
+        <img class="fcard__img fcard__img--hover" src="${esc(window.LUNA.thumb(p.images[1] || p.images[0]))}" alt="" width="600" height="800" loading="lazy" />
         <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
         ${p.images.length > 1 ? `<div class="fcard__dots">${dots}</div>` : ''}
       </a>
@@ -289,7 +289,7 @@
       const p = getProduct(item.id);
       if (!p) return '';
       return `<div class="cart-item">
-        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a>
+        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}"></a>
         <div>
           <a class="cart-item__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
           <div class="cart-item__meta">${esc([item.size, item.color].filter(Boolean).join(' · ') || p.subtitle)}</div>
@@ -323,7 +323,7 @@
       if (!p) return '';
       const pid = esc(p.id);
       return `<div class="cart-item">
-        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a>
+        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}"></a>
         <div>
           <a class="cart-item__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
           <div class="cart-item__meta">${esc(p.subtitle)}</div>

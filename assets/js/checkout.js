@@ -35,7 +35,7 @@ window.LUNA.onReady(function () {
       const p = getProduct(item.id);
       if (!p) return '';
       return `<div class="co-line">
-        <img src="${esc(p.images[0])}" alt="" />
+        <img src="${esc(window.LUNA.thumb(p.images[0]))}" alt="" />
         <div style="flex:1">
           <div>${esc(p.name)}</div>
           <small>${esc([item.size, item.color].filter(Boolean).join(' · '))} × ${item.qty}</small>
