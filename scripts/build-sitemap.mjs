@@ -96,6 +96,7 @@ for (const p of products) {
   };
   let html = template
     .replace(/<meta charset="UTF-8" \/>/, '<meta charset="UTF-8" />\n  <base href="/" />')
+    .replace('content="noindex, follow"', 'content="index, follow, max-image-preview:large"')
     .replace(/<title>.*?<\/title>/, `<title>${x(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*/, `$1${x(desc)}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${pageUrl}`)
@@ -121,7 +122,12 @@ for (const p of products) {
 
 // ---------- sitemap ----------
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
+// Skip filter pages that would be empty (Google treats them as soft 404s).
+const hasCat = (c) => products.some((p) => p.category_slug === c);
+const hasSale = products.some((p) => p.compare_at && Number(p.compare_at) > Number(p.price));
 for (const [p, pr, cf, file] of STATIC) {
+  if (p.includes('c=footwear') && !hasCat('footwear')) continue;
+  if (p.includes('sale=1') && !hasSale) continue;
   xml += `  <url><loc>${x(BASE + p)}</loc><lastmod>${gitDate(file)}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>\n`;
 }
 for (const p of products) {
