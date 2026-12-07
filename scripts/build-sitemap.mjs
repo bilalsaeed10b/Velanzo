@@ -60,6 +60,39 @@ for (const id of Object.keys(reviewSummary)) {
   if (d && d.count) reviewsFor[id] = d;
 }
 
+// Readable HTML for crawlers and link previews; product.js replaces it once the page loads
+// (the loading screen covers the swap). Without this the raw page is nearly empty.
+const thumb = (u) => (/\.o\.(webp|jpg)$/.test(u) ? u.replace(/\.o\.(webp|jpg)$/, '.o.sm.$1') : u);
+const tc = (n) => String(n).replace(/(^|[\s(\/-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+function staticBody(p, pageUrl, images, soldOut) {
+  const paras = String(p.description || '').replace(/<[^>]*>/g, '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+  const body = paras.map((t) => {
+    const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
+    return lines.every((l) => /^[*•-]\s*/.test(l))
+      ? `<ul>${lines.map((l) => `<li>${x(l.replace(/^[*•-]\s*/, ''))}</li>`).join('')}</ul>`
+      : `<p>${lines.map(x).join('<br>')}</p>`;
+  }).join('\n      ');
+  const colors = (Array.isArray(p.colors) ? p.colors : []).map((c) => c && c.name).filter(Boolean);
+  const sizes = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
+  const same = products.filter((q) => q.id !== p.id && q.category_slug === p.category_slug);
+  const more = [...same, ...products.filter((q) => q.id !== p.id && q.category_slug !== p.category_slug)].slice(0, 6);
+  const cat = p.category_slug ? `${BASE}collection.html?c=${encodeURIComponent(p.category_slug)}&dept=men` : `${BASE}collection.html?c=all&dept=men`;
+  return `
+    <nav aria-label="Breadcrumb" class="crumbs"><a href="${BASE}">Home</a> / <a href="${x(cat)}">Men</a> / <span>${x(tc(p.name))}</span></nav>
+    <article class="pdp-static">
+      ${images[0] ? `<img src="${x(thumb(images[0]))}" alt="${x(p.name)}" width="600" height="800">` : ''}
+      <h1>${x(tc(p.name))}</h1>
+      <p><b>PKR ${Number(p.price).toLocaleString('en-US')}</b>${p.compare_at && p.compare_at > p.price ? ` <s>PKR ${Number(p.compare_at).toLocaleString('en-US')}</s>` : ''} - ${soldOut ? 'Sold out' : 'In stock'}</p>
+      ${colors.length ? `<p>Colours: ${x(colors.join(', '))}</p>` : ''}
+      ${sizes.length ? `<p>Sizes: ${x(sizes.join(', '))}</p>` : ''}
+      ${body}
+      <h2>Delivery &amp; Returns</h2>
+      <p>Cash on Delivery anywhere in Pakistan - check your parcel before you pay. Free delivery in Karachi, PKR 200 to other cities, delivered in 2-4 days. Free 7-day returns.</p>
+    </article>
+    ${more.length ? `<section><h2>You May Also Like</h2><ul>${more.map((q) => `<li><a href="${BASE}p/${slug(q)}.html">${x(tc(q.name))}</a></li>`).join('')}</ul></section>` : ''}
+  `;
+}
+
 // ---------- static product pages ----------
 const template = readFileSync(new URL('product.html', ROOT), 'utf8').replace(/^\uFEFF/, '');
 const PDIR = new URL('p/', ROOT);
@@ -118,6 +151,7 @@ for (const p of products) {
     }],
   };
   let html = template
+    .replace('<main class="container" data-pdp></main>', `<main class="container" data-pdp>${staticBody(p, pageUrl, images, soldOut)}</main>`)
     .replace(/<meta charset="UTF-8" \/>/, '<meta charset="UTF-8" />\n  <base href="/" />')
     .replace('content="noindex, follow"', 'content="index, follow, max-image-preview:large"')
     .replace(/<title>.*?<\/title>/, `<title>${x(title)}</title>`)
