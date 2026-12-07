@@ -9,6 +9,11 @@ window.LUNA.onReady(function () {
   const p = getProduct(id) || (ref ? products.find((x) => String(x.id).toLowerCase().startsWith(ref)) : null);
   const root = document.querySelector('[data-pdp]');
   if (!root) return;
+  // Old links (product.html?id=...) -> the product's own page, so Google indexes one URL per product.
+  if (p && !window.VZ_PRODUCT_ID && /\/product\.html$/.test(location.pathname)) {
+    location.replace('/' + window.LUNA.productPath(p) + location.hash);
+    return;
+  }
   if (!p && window.LUNA_LOAD_FAILED) {
     // Temporary outage: keep the page indexable, ask the visitor to retry.
     root.innerHTML = `<div class="empty-note" style="text-align:center;padding:4rem 1rem">
