@@ -41,9 +41,9 @@
   /* ---------- Velanzo logo ---------- */
   function logoHTML() {
     return `
-      <img src="assets/images/velanzo-logo-color.png" width="400" height="400" alt="Velanzo" class="logo__img logo__img--overlay">
-      <img src="assets/images/velanzo-logo-bw.jpg" width="500" height="391" alt="Velanzo" class="logo__img logo__img--default">
-      <img src="assets/images/velanzo-logo-dark.png" width="400" height="309" alt="Velanzo" class="logo__img logo__img--dark">
+      <img loading="lazy" src="assets/images/velanzo-logo-color.png" width="400" height="400" alt="Velanzo" class="logo__img logo__img--overlay">
+      <img loading="lazy" src="assets/images/velanzo-logo-bw.jpg" width="500" height="391" alt="Velanzo" class="logo__img logo__img--default">
+      <img loading="lazy" src="assets/images/velanzo-logo-dark.png" width="400" height="309" alt="Velanzo" class="logo__img logo__img--dark">
     `;
   }
   window.LUNA.logoHTML = logoHTML;
@@ -51,7 +51,7 @@
   /* ---------- Header markup ---------- */
   function headerHTML(overlay) {
     const ig = '<a class="topbar__link" href="https://www.instagram.com/velanzoclothing" target="_blank" rel="noopener noreferrer" tabindex="-1">Visit our Instagram Page</a>';
-    const msgs = ['New Arrivals', 'Check before payment and Free 7 day Returns', 'We offer Bulk Orders and Manufacturing', ig];
+    const msgs = ['Cash on delivery across Pakistan', 'Check before you pay', 'Free 7-day returns', 'Bulk orders and manufacturing', ig];
     // 4 copies so the loop never shows a gap on wide screens (track scrolls by half).
     const ticker = [].concat(msgs, msgs, msgs, msgs).map((m) => `<span class="topbar__msg">${m}</span>`).join('');
     return `
@@ -60,26 +60,24 @@
       <div class="container header__inner">
         <div class="header__left">
           <button class="hamburger" data-open="mmenu" aria-label="Menu">${I.menu}</button>
-          <nav class="nav">
-            <a class="nav__link" href="collection.html?c=all&dept=men">Men</a>
-            <a class="nav__link" href="coming-soon.html?dept=women">Women</a>
+          <nav class="nav" aria-label="Main">
             <div class="nav__item">
-              <a class="nav__link" href="coming-soon.html?dept=juniors">Juniors<span class="nav__caret" aria-hidden="true">▾</span></a>
-              <div class="nav__drop">
-                <a href="coming-soon.html?dept=juniors&cat=boys">Boys</a>
-                <a href="coming-soon.html?dept=juniors&cat=girls">Girls</a>
-              </div>
+              <a class="nav__link" href="collection.html">Men</a>
+              <div class="nav__drop" data-menu-categories hidden></div>
             </div>
-            <a class="nav__link" href="coming-soon.html?dept=custom">Custom Designs</a>
+            <a class="nav__link" href="collections/sale.html" data-sale-link>Sale</a>
+            <a class="nav__link" href="contact.html">Our Store</a>
+            <a class="nav__link" href="contact.html" data-quote-open="inquiry">Custom Designs</a>
           </nav>
         </div>
-        <a class="logo" href="index.html" aria-label="Velanzo home">${logoHTML()}</a>
+        <a class="logo" href="/" aria-label="Velanzo home">${logoHTML()}</a>
         <div class="header__right">
-          <form class="search" role="search" onsubmit="return LUNA.doSearch(event)">
+          <form class="search" id="product-search" role="search" onsubmit="return LUNA.doSearch(event)">
             <span class="search__icon">${I.search}</span>
             <input type="search" name="q" placeholder="Search" aria-label="Search products" />
+            <button class="search__submit" type="submit">Search</button>
           </form>
-          <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-label="Search">${I.search}</button>
+          <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-controls="product-search" aria-expanded="false" aria-label="Search">${I.search}</button>
           <button class="iconbtn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">${I.moon}${I.sun}</button>
           <a class="iconbtn" href="account.html" aria-label="Account">${I.user}</a>
           <button class="iconbtn" data-open="wishlist" aria-label="Wishlist">
@@ -100,70 +98,86 @@
     return `
     <div class="overlay" data-overlay></div>
 
-    <aside class="drawer" data-drawer="cart" aria-label="Shopping bag">
+    <aside class="drawer" inert role="dialog" aria-modal="true" data-drawer="cart" aria-label="Shopping bag">
       <div class="drawer__head"><h3>Shopping Bag</h3><button class="iconbtn" data-close aria-label="Close">${I.close}</button></div>
       <div class="drawer__body" data-cart-body></div>
       <div class="drawer__foot" data-cart-foot></div>
     </aside>
 
-    <aside class="drawer" data-drawer="wishlist" aria-label="Wishlist">
+    <aside class="drawer" inert role="dialog" aria-modal="true" data-drawer="wishlist" aria-label="Wishlist">
       <div class="drawer__head"><h3>Wishlist</h3><button class="iconbtn" data-close aria-label="Close">${I.close}</button></div>
       <div class="drawer__body" data-wish-body></div>
     </aside>
 
-    <nav class="mmenu" data-drawer="mmenu" aria-label="Menu">
+    <div class="mmenu" inert role="dialog" aria-modal="true" data-drawer="mmenu" aria-label="Menu">
       <div class="mmenu__head">${logoHTML()}<button class="iconbtn" data-close aria-label="Close">${I.close}</button></div>
       <div class="mmenu__body">
-        <a class="mmenu__link" href="collection.html?c=all&dept=men">Men ${I.chevR}</a>
-        <a class="mmenu__link" href="coming-soon.html?dept=women">Women <span class="soon-tag">Soon</span></a>
-        <a class="mmenu__link" href="coming-soon.html?dept=juniors">Juniors <span class="soon-tag">Soon</span></a>
-        <a class="mmenu__link mmenu__link--sub" href="coming-soon.html?dept=juniors&cat=boys">Boys</a>
-        <a class="mmenu__link mmenu__link--sub" href="coming-soon.html?dept=juniors&cat=girls">Girls</a>
-        <a class="mmenu__link" href="coming-soon.html?dept=custom">Custom Designs <span class="soon-tag">Soon</span></a>
-        <a class="mmenu__link" href="collection.html?c=all&sale=1">Sale ${I.chevR}</a>
-        <a class="mmenu__link" data-cat-link="footwear" href="collection.html?c=footwear&dept=men">Footwear ${I.chevR}</a>
+        <a class="mmenu__link" href="collection.html">Men ${I.chevR}</a>
+        <a class="mmenu__link" href="collections/sale.html" data-sale-link>Sale ${I.chevR}</a>
+        <a class="mmenu__link" href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer">WhatsApp us ${I.chevR}</a>
+        <a class="mmenu__link" href="contact.html" data-quote-open="inquiry" data-close>Custom Designs ${I.chevR}</a>
         <a class="mmenu__link" href="track.html">Track Order ${I.chevR}</a>
         <a class="mmenu__link" href="about.html">About ${I.chevR}</a>
         <a class="mmenu__link" href="contact.html">Contact ${I.chevR}</a>
         <button class="mmenu__link mmenu__theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">Dark mode <span class="switch" aria-hidden="true"></span></button>
       </div>
-    </nav>
+    </div>
 
-    <div class="toast" data-toast></div>
+    <div class="toast" data-toast role="status"></div>
 
-    <a class="wa-fab" href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+    ${document.querySelector('.hero, [data-grid], [data-pdp], [data-checkout]') ? '' : `<a class="wa-fab" href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
       <svg class="wa-fab__icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.975-1.418A9.955 9.955 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.94 7.94 0 0 1-4.054-1.113l-.29-.174-3.002.856.843-2.946-.19-.302A7.944 7.944 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8zm4.406-5.965c-.242-.121-1.43-.705-1.652-.786-.222-.08-.383-.12-.544.121-.16.242-.623.786-.764.947-.14.162-.281.182-.523.061-.242-.121-1.022-.377-1.947-1.201-.72-.641-1.207-1.433-1.348-1.674-.14-.242-.015-.373.106-.493.109-.109.242-.282.363-.423.121-.14.162-.242.242-.403.08-.16.04-.303-.02-.423-.061-.121-.544-1.311-.745-1.794-.197-.472-.397-.408-.544-.416l-.463-.008c-.16 0-.423.06-.644.302-.222.242-.846.827-.846 2.017 0 1.19.866 2.34.987 2.502.121.16 1.703 2.6 4.127 3.646.577.249 1.027.397 1.378.508.579.184 1.106.158 1.523.096.465-.069 1.43-.585 1.632-1.15.2-.564.2-1.048.14-1.149-.06-.1-.222-.16-.463-.282z"/></svg>
       <span class="wa-fab__label">Chat with us</span>
-    </a>`;
+    </a>`}`;
   }
 
   /* ---------- Standard product card (collection / related) ---------- */
-  function productCardHTML(p) {
+  const needsOptions = (p) => p.sizes.length > 1 || (p.hasColors && p.colors.length > 1);
+  const bagLabel = (p) => p.soldOut ? 'Sold Out' : needsOptions(p) ? 'Choose Options' : 'Add to Bag';
+
+  // Wait for an actual pointer hover before fetching a second photograph.
+  function hoverImage(p, cls) {
+    if (!p.images[1]) return '';
+    return `<img class="${cls}__img ${cls}__img--hover" data-hover-src="${esc(window.LUNA.thumb(p.images[1]))}" alt="" width="600" height="800" />`;
+  }
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const img = e.target.closest('.prod, .fcard')?.querySelector('[data-hover-src]');
+    if (!img) return;
+    img.src = img.dataset.hoverSrc;
+    img.removeAttribute('data-hover-src');
+  });
+
+  function productCardHTML(p, index) {
     // A compare-at price above the selling price = on sale (drives the
     // "Save X%" badge automatically, regardless of the badge field).
     const hasDiscount = p.compareAt && p.compareAt > p.price;
-    const badge = hasDiscount
+    const badge = p.soldOut ? '<span class="prod__badge">Sold Out</span>' : hasDiscount
       ? `<span class="prod__badge prod__badge--sale">Save ${p.discount}%</span>`
       : p.badge === 'new' ? `<span class="prod__badge">New</span>` : '';
     const priceHTML = hasDiscount
-      ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del><span class="off">Save ${p.discount}%</span>`
+      ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del>`
       : `<b>${formatPrice(p.price)}</b>`;
     const wished = Store.isWished(p.id) ? 'is-active' : '';
     const id = esc(p.id);
     return `
     <article class="prod" data-id="${id}">
-      <a class="prod__media" href="${window.LUNA.productPath(p)}">
-        ${badge}
-        <img class="prod__img" src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
-        <img class="prod__img prod__img--hover" src="${esc(window.LUNA.thumb(p.images[1] || p.images[0]))}" alt="" width="600" height="800" loading="lazy" />
-        <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
-        <button class="prod__add" onclick="event.preventDefault();LUNA.quickAdd('${id}')">${I.bag}<span>Add to Basket</span></button>
-      </a>
+      <div class="prod__media">
+        <a href="${window.LUNA.productPath(p)}">
+          ${badge}
+          <img class="prod__img" src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}" width="600" height="800" loading="${index < 2 && document.querySelector('[data-grid]') ? 'eager' : 'lazy'}" />
+          ${hoverImage(p, 'prod')}
+        </a>
+        <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="LUNA.onWish(this,'${id}')">${I.heart}</button>
+      </div>
       <a class="prod__info" href="${window.LUNA.productPath(p)}">
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
       </a>
+      ${p.soldOut ? '' : needsOptions(p)
+        ? `<a class="prod__add" href="${window.LUNA.productPath(p)}">${bagLabel(p)}</a>`
+        : `<button class="prod__add" onclick="LUNA.quickAdd('${id}')">${I.bag}${bagLabel(p)}</button>`}
     </article>`;
   }
   window.LUNA.productCardHTML = productCardHTML;
@@ -184,15 +198,17 @@
     const id = esc(p.id);
     return `
     <article class="fcard ${p.soldOut ? 'is-sold' : ''}" data-id="${id}">
-      <a class="fcard__media" href="${window.LUNA.productPath(p)}">
-        ${corner}
-        <img class="fcard__img" src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
-        <img class="fcard__img fcard__img--hover" src="${esc(window.LUNA.thumb(p.images[1] || p.images[0]))}" alt="" width="600" height="800" loading="lazy" />
-        <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="event.preventDefault();LUNA.onWish(this,'${id}')">${I.heart}</button>
+      <div class="fcard__media">
+        <a href="${window.LUNA.productPath(p)}">
+          ${corner}
+          <img class="fcard__img" src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}" width="600" height="800" loading="lazy" />
+          ${hoverImage(p, 'fcard')}
+        </a>
+        <button class="prod__wish ${wished}" data-wish="${id}" aria-label="Add to wishlist" onclick="LUNA.onWish(this,'${id}')">${I.heart}</button>
         ${p.images.length > 1 ? `<div class="fcard__dots">${dots}</div>` : ''}
-      </a>
+      </div>
       <div class="fcard__info">
-        <a class="fcard__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
+        <h3 class="fcard__name"><a href="${window.LUNA.productPath(p)}">${esc(p.name)}</a></h3>
         <div class="fcard__price">${priceHTML}</div>
       </div>
     </article>`;
@@ -214,41 +230,85 @@
     renderCart();
     renderWishlist();
     markActiveNav();
+    window.LUNA.onReady(() => {
+      const menu = document.querySelector('[data-menu-categories]');
+      if (!menu || !window.LUNA.products.length) return;
+      const links = window.LUNA.categories.filter((c) => c.slug !== 'all');
+      menu.innerHTML = links.map((c) => `<a href="${window.LUNA.collectionPath(c.slug)}">${esc(c.label)}</a>`).join('');
+      menu.hidden = !links.length;
+      const hasSale = window.LUNA.products.some((p) => p.compareAt);
+      document.querySelectorAll('[data-sale-link]').forEach((link) => { link.hidden = !hasSale; });
+    });
   }
 
   function markActiveNav() {
-    const dept = new URLSearchParams(location.search).get('dept');
-    if (!dept) return;
-    document.querySelectorAll('.nav__link').forEach((a) => {
-      if (a.href.toLowerCase().includes('dept=' + dept)) a.classList.add('is-active');
-    });
+    const active = document.querySelector('[data-collection="sale"]') ? '[data-sale-link]'
+      : document.querySelector('[data-grid], [data-pdp]') ? '[href="collection.html"]'
+      : document.querySelector('[data-contact-form]') ? '[href="contact.html"]' : '';
+    if (active) document.querySelector('.nav__link' + active)?.classList.add('is-active');
   }
 
   /* ---------- Drawer wiring ---------- */
   const overlayEl = () => document.querySelector('[data-overlay]');
+  let drawerOpener;
   function openDrawer(name) {
     const el = document.querySelector(`[data-drawer="${name}"]`);
     if (!el) return;
+    closeDrawers();
+    drawerOpener = document.activeElement;
+    el.inert = false;
     el.classList.add('is-open');
+    el.querySelector('[data-close]')?.focus({ preventScroll: true });
     overlayEl().classList.add('is-open');
     document.body.style.overflow = 'hidden';
   }
   function closeDrawers() {
-    document.querySelectorAll('[data-drawer]').forEach((d) => d.classList.remove('is-open'));
+    if (!document.querySelector('[data-drawer].is-open')) return;
+    document.querySelectorAll('[data-drawer].is-open').forEach((d) => {
+      d.classList.remove('is-open');
+      d.inert = true;
+    });
     overlayEl().classList.remove('is-open');
     document.body.style.overflow = '';
+    if (drawerOpener?.isConnected) drawerOpener.focus({ preventScroll: true });
+    drawerOpener = null;
   }
   function wireDrawers() {
+    const search = document.querySelector('#product-search');
+    const toggle = document.querySelector('[data-open="search-mobile"]');
+    function setSearch(open) {
+      if (!search || !toggle) return;
+      search.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) search.querySelector('input').focus();
+    }
     document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search, [data-open="search-mobile"]')) setSearch(false);
       const opener = e.target.closest('[data-open]');
       if (opener) {
         const t = opener.dataset.open;
-        if (t === 'search-mobile') { LUNA.focusSearch(); return; }
+        if (t === 'search-mobile') { setSearch(!search.classList.contains('is-open')); return; }
         openDrawer(t);
       }
       if (e.target.closest('[data-close]') || e.target.matches('[data-overlay]')) closeDrawers();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawers(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        const drawer = document.querySelector('[data-drawer].is-open');
+        if (!drawer) return;
+        const controls = [...drawer.querySelectorAll('a[href], button:enabled, input:enabled')]
+          .filter((el) => el.getClientRects().length);
+        const first = controls[0], last = controls.at(-1);
+        if (!drawer.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first)?.focus();
+        }
+        return;
+      }
+      if (e.key !== 'Escape') return;
+      if (search?.classList.contains('is-open')) { setSearch(false); toggle.focus(); }
+      closeDrawers();
+    });
   }
   window.LUNA.openDrawer = openDrawer;
   window.LUNA.closeDrawers = closeDrawers;
@@ -281,7 +341,7 @@
     if (!body) return;
     const cart = Store.cart;
     if (!cart.length) {
-      body.innerHTML = `<div class="drawer__empty"><p>Your bag is empty.</p><a class="btn btn--outline" href="collection.html?c=all&dept=men" style="margin-top:1rem" onclick="LUNA.closeDrawers()">Start Shopping</a></div>`;
+      body.innerHTML = `<div class="drawer__empty"><p>Your bag is empty.</p><a class="btn btn--outline" href="collection.html" style="margin-top:1rem" onclick="LUNA.closeDrawers()">Start Shopping</a></div>`;
       foot.innerHTML = '';
       return;
     }
@@ -289,7 +349,7 @@
       const p = getProduct(item.id);
       if (!p) return '';
       return `<div class="cart-item">
-        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(window.LUNA.thumb(p.images[0]))}" alt="${esc(p.name)}"></a>
+        <a class="cart-item__img" href="${window.LUNA.productPath(p)}"><img src="${esc(window.LUNA.bagImage(p, item))}" alt="${esc(p.name)}"></a>
         <div>
           <a class="cart-item__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
           <div class="cart-item__meta">${esc([item.size, item.color].filter(Boolean).join(' · ') || p.subtitle)}</div>
@@ -305,8 +365,10 @@
     }).join('');
     foot.innerHTML = `
       <div class="drawer__row total"><span>Subtotal</span><span>${formatPrice(Store.subtotal())}</span></div>
-      <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-bottom:1rem">Cash on Delivery · Check before payment and Free 7 day Returns<br>Free delivery in Karachi · PKR 200 elsewhere</p>
-      <a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>`;
+      <p style="color:var(--ink-2);font-size:var(--fs-sm);margin-bottom:1rem">Cash on delivery · Check before you pay<br>Free delivery in Karachi · PKR 200 elsewhere</p>
+      ${document.querySelector('[data-checkout]')
+        ? '<button class="btn btn--block btn--lg" data-close>Return to Checkout</button>'
+        : '<a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>'}`;
   }
 
   /* ---------- Wishlist render ---------- */
@@ -328,7 +390,7 @@
           <a class="cart-item__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
           <div class="cart-item__meta">${esc(p.subtitle)}</div>
           <div class="cart-item__price">${formatPrice(p.price)}</div>
-          <button class="btn btn--outline" style="margin-top:.6rem;padding:.5rem 1rem;font-size:var(--fs-xs)" onclick="LUNA.quickAdd('${pid}')">Add to Bag</button>
+          <button class="btn btn--outline" style="margin-top:.6rem;padding:.5rem 1rem;font-size:var(--fs-xs)" onclick="LUNA.quickAdd('${pid}')" ${p.soldOut ? 'disabled' : ''}>${bagLabel(p)}</button>
         </div>
         <button class="cart-item__remove" onclick="LUNA.onWish(null,'${pid}')">Remove</button>
       </div>`;
@@ -348,7 +410,7 @@
   window.LUNA.toast = toast;
 
   /* ---------- SEO: per-page meta for JS-rendered pages ---------- */
-  function setSEO({ title, desc, url, image, jsonld }) {
+  function setSEO({ title, desc, url, image, name, jsonld }) {
     const setMeta = (attr, key, val) => {
       if (!val) return;
       let m = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -361,6 +423,7 @@
     setMeta('property', 'og:description', desc); setMeta('name', 'twitter:description', desc);
     setMeta('property', 'og:url', url);
     setMeta('property', 'og:image', image); setMeta('name', 'twitter:image', image);
+    setMeta('property', 'og:image:alt', name); setMeta('name', 'twitter:image:alt', name);
     if (url) {
       let c = document.head.querySelector('link[rel="canonical"]');
       if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
@@ -377,17 +440,15 @@
   /* ---------- Public actions ---------- */
   window.LUNA.quickAdd = (id) => {
     const p = getProduct(id);
-    if (p.soldOut) { toast('Sorry - this item is sold out'); return; }
+    if (!p || p.soldOut) { toast('This item is unavailable.'); return; }
     const sizes = p.sizes || [], colors = p.hasColors ? p.colors : [];
     // Never guess the customer's size/colour: if there is a choice to make,
     // send them to the product page to pick it.
-    if (sizes.length > 1 || colors.length > 1) {
-      toast('Please choose your size and color');
+    if (needsOptions(p)) {
       location.href = window.LUNA.productPath(p);
       return;
     }
     if (!Store.addToCart(id, { size: sizes[0] || null, color: colors[0] ? colors[0].name : null, qty: 1 })) return;
-    toast('Added to bag');
     openDrawer('cart');
   };
   window.LUNA.onWish = (btn, id) => {
@@ -401,26 +462,20 @@
   window.LUNA.doSearch = (e) => {
     e.preventDefault();
     const q = new FormData(e.target).get('q').trim();
-    if (q) location.href = `collection.html?c=all&dept=men&q=${encodeURIComponent(q)}`;
+    if (q) location.href = `collection.html?q=${encodeURIComponent(q)}`;
     return false;
-  };
-  window.LUNA.focusSearch = () => {
-    const inp = document.querySelector('.search input');
-    if (inp) inp.focus();
   };
 
   /* ---------- React to state changes ---------- */
   window.addEventListener('luna:change', () => {
+    const drawer = document.querySelector('[data-drawer].is-open');
+    const index = drawer ? [...drawer.querySelectorAll('a, button')].indexOf(document.activeElement) : -1;
     renderBadges();
     renderCart();
     renderWishlist();
-  });
-
-  /* ---------- Interaction Restrictions ---------- */
-  document.addEventListener('contextmenu', (e) => e.preventDefault());
-  document.addEventListener('dragstart', (e) => {
-    if (e.target.tagName === 'IMG' || e.target.tagName === 'A' || e.target.closest('a')) {
-      e.preventDefault();
+    if (index >= 0 && !drawer.contains(document.activeElement)) {
+      const controls = drawer.querySelectorAll('a, button');
+      (controls[index] || controls[0])?.focus({ preventScroll: true });
     }
   });
 

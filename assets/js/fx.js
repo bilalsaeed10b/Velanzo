@@ -4,11 +4,11 @@
    - Parallax: hero / lookbook imagery drifts while scrolling
    - Pointer tilt: cards rotate in 3D toward the cursor
    - Counters: stats count up when they enter the viewport
-   Waits for the loading screen, respects prefers-reduced-motion.
+   Respects prefers-reduced-motion.
    ============================================================ */
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
+  if (reduce || !window.IntersectionObserver) return;
   document.documentElement.classList.add('fx');
 
   /* ---------- Scroll reveal ---------- */
@@ -33,12 +33,9 @@
   }
 
   // Solo blocks fade-tilt in as one piece.
-  var SINGLES = '.sec-head, .fear-head, .hero__content > div, .lookbook__content, ' +
-    '.newsletter__inner > *, .soon__content, .pdp__gallery, .pdp__details, ' +
-    '.page-hero__inner, .split > *, .contact-form, .accordion__item, ' +
-    '.crumb, .tabbar, .toolbar';
-  // Grid-like groups stagger child by child.
-  var GROUPS = ['.grid-fear', '.grid-products', '.cat-grid', '.stats', '.vcards', '.ccards', '.features'];
+  // Product links and above-the-fold content never wait for reveal effects.
+  var SINGLES = '.lookbook__content, .newsletter__inner > *, .split > *';
+  var GROUPS = ['.cat-grid', '.stats', '.vcards', '.ccards', '.features'];
 
   function tagAll() {
     document.querySelectorAll(SINGLES).forEach(function (el) { reveal(el, 0); });
@@ -48,13 +45,6 @@
           reveal(child, (i % 8) * 80);
         });
       });
-    });
-  }
-
-  // Re-tag when product grids re-render (collection tabs / sorting).
-  function watchGrids() {
-    document.querySelectorAll('.grid-fear, .grid-products').forEach(function (grid) {
-      new MutationObserver(tagAll).observe(grid, { childList: true });
     });
   }
 
@@ -329,26 +319,13 @@
     });
   }
 
-  /* ---------- Boot: wait for the loading screen to lift ---------- */
   function start() {
     tagAll();
-    watchGrids();
     initParallax();
     initTilt();
     initCounters();
     initMoonInteractivity();
   }
-  function boot() {
-    if (document.getElementById('luno-loader')) {
-      var fallback = setTimeout(start, 4200);
-      window.addEventListener('luno:loader-done', function () {
-        clearTimeout(fallback);
-        start();
-      }, { once: true });
-    } else {
-      start();
-    }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

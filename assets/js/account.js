@@ -4,9 +4,10 @@
    All access is enforced by RLS - users only ever see their own
    profile, cart, and orders.
    ============================================================ */
-window.LUNA.onReady(function () {
+window.LUNA.onReady(async function () {
   const root = document.querySelector('[data-acc-root]');
   if (!root) return;
+  const sessionUser = await window.LUNA.authReady;
   const sb = window.LUNA.sb;
   const { formatPrice } = window.LUNA;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,7 +15,7 @@ window.LUNA.onReady(function () {
   if (!sb) {
     root.innerHTML = `<div class="acc-card" style="text-align:center">
       <h1 class="sec-title">Account</h1>
-      <p style="color:var(--ink-2);margin-top:1rem">Accounts are not available yet - the store is still being set up.</p></div>`;
+      <p style="color:var(--ink-2);margin-top:1rem">Sign-in could not load. <a href="account.html" style="text-decoration:underline">Try again</a> or continue shopping as a guest.</p></div>`;
     return;
   }
 
@@ -32,12 +33,12 @@ window.LUNA.onReady(function () {
         <button data-mode="signup" class="${mode === 'signup' ? 'is-active' : ''}">Create Account</button>
       </div>
       <form data-auth-form>
-        ${mode === 'signup' ? `<div class="acc-field"><label class="pdp__label">Full Name</label>
-          <input name="name" required maxlength="80" placeholder="Your name" /></div>` : ''}
-        <div class="acc-field"><label class="pdp__label">Email</label>
-          <input name="email" type="email" required placeholder="you@example.com" autocomplete="username" /></div>
-        <div class="acc-field"><label class="pdp__label">Password</label>
-          <input name="password" type="password" required minlength="8" placeholder="${mode === 'signup' ? 'Min. 8 characters' : '••••••••'}"
+        ${mode === 'signup' ? `<div class="acc-field"><label class="pdp__label" for="account-name">Full Name</label>
+          <input id="account-name" name="name" required maxlength="80" placeholder="Your name" /></div>` : ''}
+        <div class="acc-field"><label class="pdp__label" for="account-email">Email</label>
+          <input id="account-email" name="email" type="email" required placeholder="you@example.com" autocomplete="username" /></div>
+        <div class="acc-field"><label class="pdp__label" for="account-password">Password</label>
+          <input id="account-password" name="password" type="password" required minlength="8" placeholder="${mode === 'signup' ? 'Min. 8 characters' : '••••••••'}"
             autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" /></div>
         <button class="btn btn--block btn--lg" type="submit" data-auth-btn>${mode === 'signin' ? 'Sign In' : 'Create Account'}</button>
         <p class="acc-error" data-auth-msg hidden></p>
@@ -201,7 +202,7 @@ window.LUNA.onReady(function () {
     }
     if (!orders.length) {
       ordersEl.innerHTML = `<p style="color:var(--ink-2)">No orders yet.
-        <a href="collection.html?c=all&dept=men" style="color:var(--ink);border-bottom:1px solid var(--ink)">Start shopping</a>.</p>
+        <a href="collection.html" style="color:var(--ink);border-bottom:1px solid var(--ink)">Start shopping</a>.</p>
         <p style="color:var(--ink-3);font-size:var(--fs-xs);margin-top:.6rem">Ordered as a guest? Track it on the
         <a href="track.html" style="color:var(--ink-2);text-decoration:underline">order tracking page</a>.</p>`;
       return;
@@ -221,5 +222,6 @@ window.LUNA.onReady(function () {
   }
 
   /* ================= GO ================= */
-  window.LUNA.authReady.then((user) => (user ? renderAccount(user) : renderAuth()));
+  if (sessionUser) renderAccount(sessionUser);
+  else renderAuth();
 });

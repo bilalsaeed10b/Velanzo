@@ -26,6 +26,9 @@
   }
 
   function boot() {
+    if (products.length) document.querySelectorAll('[data-cat-link]').forEach((link) => {
+      link.hidden = !products.some((p) => p.category === link.dataset.catLink);
+    });
     initHero();
     // NEW IN - newest first, then fill up
     const newIn = products.filter((p) => p.badge === 'new').concat(products).slice(0, 8);

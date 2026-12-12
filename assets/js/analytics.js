@@ -18,7 +18,8 @@
   const ua = navigator.userAgent || '';
   const isBot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i.test(ua);
   const isStaff = ls.get('vz:notrack') === '1'; // set when an admin signs in
-  const enabled = !!(cfg.url && cfg.anonKey) && !isBot && !isStaff && !/\/admin\.html$/.test(location.pathname);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const enabled = !local && !!(cfg.url && cfg.anonKey) && !isBot && !isStaff && !/\/admin\.html$/.test(location.pathname);
 
   /* ---------- Visit context (computed once per tab) ---------- */
   let sid = ss.get('vz:sid');
@@ -43,6 +44,7 @@
 
   /* ---------- Country (Cloudflare tells us; no third party) ---------- */
   const countryReady = (async () => {
+    if (local) return '';
     const cached = ss.get('vz:cc');
     if (cached !== null) return cached;
     let cc = '';

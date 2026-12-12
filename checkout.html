@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout | Velanzo</title>
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://tpfarlazwvozkrlsmobm.supabase.co" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
@@ -15,31 +16,31 @@
   <link rel="stylesheet" href="assets/css/tokens.css" />
   <link rel="stylesheet" href="assets/css/main.css" />
   <style>
-    .co-grid { display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start; }
-    @media (max-width: 860px) { .co-grid { grid-template-columns: 1fr; } }
-    .co-field { margin-bottom: 1rem; }
-    .co-field select { width: 100%; border: 1px solid var(--line-2); padding: 1rem; font: inherit; background: #fff; }
-    .co-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    @media (max-width: 560px) { .co-row { grid-template-columns: 1fr; } }
-    .co-pay { display: grid; gap: .6rem; margin: .4rem 0 1.4rem; }
-    .co-pay label { display: flex; gap: .8rem; align-items: flex-start; border: 1px solid var(--line-2); padding: 1rem; cursor: pointer; transition: border-color var(--dur) var(--ease); }
-    .co-pay label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-    .co-pay input { margin-top: .2rem; accent-color: var(--ink); }
-    .co-pay b { display: block; }
-    .co-pay small { color: var(--ink-2); }
-    .co-cards { display: flex; gap: .35rem; margin-top: .45rem; }
-    .co-cards span { font-size: .62rem; font-weight: 800; letter-spacing: .06em; border: 1px solid var(--line-2); padding: .15rem .4rem; color: var(--ink-2); }
-    .co-sum-row { display: flex; justify-content: space-between; padding-top: .6rem; color: var(--ink-2); }
-    .co-secure { display: flex; gap: .45rem; align-items: center; justify-content: center; color: var(--ink-2); font-size: var(--fs-xs); margin-top: .8rem; }
-    .co-secure svg { width: 14px; height: 14px; }
-    .co-field input, .co-field textarea {
-      width: 100%; border: 1px solid var(--line-2); padding: 1rem; font: inherit; background: #fff;
+    [data-checkout] { max-width: 1120px; padding-top: clamp(1.5rem, 4vw, 3rem); }
+    .co-grid { display: grid; grid-template-columns: 1fr minmax(360px, 42%); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+    .co-field { margin-top: 1rem; }
+    .co-field label { margin-bottom: .35rem; }
+    .co-field input, .co-field textarea, .co-field select {
+      display: block; width: 100%; border: 1px solid var(--line-2); padding: .8rem;
+      font: inherit; font-size: 1rem; background: var(--surface); color: var(--ink);
     }
-    .co-summary { border: 1px solid var(--line-2); padding: 1.4rem; position: sticky; top: 90px; }
-    .co-line { display: flex; gap: .8rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line-2); }
+    .co-field [aria-invalid] { border-color: var(--sale); }
+    .co-error { color: var(--sale); margin-top: .4rem; font-size: var(--fs-sm); }
+    .co-note { font-size: var(--fs-sm); color: var(--ink-2); margin-top: .6rem; }
+    .co-note a, .co-edit { text-decoration: underline; text-underline-offset: 3px; }
+    .co-edit { font-size: var(--fs-sm); padding: .5rem 0 .5rem 1rem; }
+    .co-summary { min-width: 0; border: 1px solid var(--line-2); padding: clamp(1rem, 2vw, 1.6rem); }
+    .co-head, .co-sum-row, .co-total { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .co-sum-row { padding-top: .6rem; color: var(--ink-2); }
+    .co-line { display: flex; gap: .8rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
     .co-line img { width: 52px; height: 68px; object-fit: cover; }
-    .co-line small { color: var(--ink-2); display: block; }
-    .co-total { display: flex; justify-content: space-between; font-weight: 700; padding-top: 1rem; }
+    .co-line small { color: var(--ink-2); display: block; font-size: var(--fs-xs); }
+    .co-total { font-weight: 700; padding-top: .8rem; margin: .8rem 0; border-top: 1px solid var(--line); }
+    .co-payment { margin-top: 1.5rem; }
+    .co-terms { font-size: var(--fs-xs); text-align: center; }
+    [data-co-submit] { margin-top: .8rem; padding-inline: .5rem; }
+    [data-co-submit]:disabled { opacity: .6; cursor: wait; }
+    @media (max-width: 800px) { .co-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } }
     .co-done { text-align: center; padding: 3rem 1rem; }
     .co-num { font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; margin: 1rem 0; }
   </style>
@@ -65,58 +66,84 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
-  <div class="loader" id="luno-loader"></div>
   <div data-slot="header"></div>
 
   <main class="container section" data-checkout>
-    <h1 class="sec-title" style="margin-bottom:2rem">Checkout</h1>
-    <div class="co-grid">
-      <form data-co-form novalidate>
-        <div class="co-field"><label class="pdp__label">Full Name *</label><input name="name" required maxlength="80" autocomplete="name" autocapitalize="words" placeholder="Your name" /></div>
-        <div class="co-field"><label class="pdp__label">Email *</label><input name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" /></div>
-        <div class="co-field"><label class="pdp__label">Phone *</label><input name="phone" type="tel" required maxlength="40" autocomplete="tel" inputmode="tel" placeholder="03xx-xxxxxxx" /></div>
-        <div class="co-field"><label class="pdp__label">Delivery Address *</label><textarea name="address" required rows="3" autocomplete="street-address" maxlength="500" placeholder="House, street, area"></textarea></div>
-        <div class="co-row">
-          <div class="co-field"><label class="pdp__label">City *</label>
-            <select name="city_select" data-co-city required>
-              <option value="Karachi">Karachi</option>
-              <option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option>
-              <option>Faisalabad</option><option>Multan</option><option>Hyderabad</option>
-              <option>Peshawar</option><option>Quetta</option><option>Sialkot</option>
-              <option>Gujranwala</option><option value="__other">Other city…</option>
-            </select>
-          </div>
-          <div class="co-field" data-co-other hidden><label class="pdp__label">Your City *</label><input name="city_other" maxlength="100" autocomplete="address-level2" placeholder="City name" /></div>
+    <p class="co-done" role="status" data-co-loading>Loading your bag…</p>
+    <div class="co-done" data-co-empty hidden>
+      <h1 class="sec-title">Your bag is empty</h1>
+      <a class="btn btn--lg" style="margin-top:1.5rem" href="collection.html">Start Shopping</a>
+    </div>
+    <form class="co-grid" data-co-form novalidate hidden>
+      <div>
+        <h1 class="sec-title">Checkout</h1>
+        <p class="co-note">No account needed. Pay in cash when your order arrives.</p>
+        <div class="co-field">
+          <label class="pdp__label" for="co-name">Full name</label>
+          <input id="co-name" name="name" required maxlength="80" autocomplete="name" autocapitalize="words" placeholder="Your name" />
         </div>
-
-        <span class="pdp__label">Payment Method *</span>
-        <div class="co-pay">
-          <label><input type="radio" name="payment" value="cod" checked />
-            <span><b>Cash on Delivery</b><small>Pay in cash when your order arrives. Check before payment and Free 7 day Returns.</small></span></label>
+        <div class="co-field">
+          <label class="pdp__label" for="co-phone">Phone</label>
+          <input id="co-phone" name="phone" type="tel" required maxlength="40" autocomplete="tel" inputmode="tel" placeholder="03xx-xxxxxxx" />
         </div>
-
-        <button class="btn btn--block btn--lg" type="submit" data-co-submit>Place Order</button>
-        <p class="co-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Check before payment and Free 7 day Returns</p>
-        <p style="color:var(--ink-2);font-size:var(--fs-xs);text-align:center">By placing your order you agree to our <a href="terms.html" style="text-decoration:underline">Terms</a> and <a href="privacy.html" style="text-decoration:underline">Privacy Policy</a>.</p>
-        <p data-co-error style="color:var(--sale);margin-top:.8rem;display:none"></p>
-      </form>
+        <div class="co-field">
+          <label class="pdp__label" for="co-email">Email for order confirmation</label>
+          <input id="co-email" name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" />
+        </div>
+        <div class="co-field">
+          <label class="pdp__label" for="co-address">Delivery address</label>
+          <textarea id="co-address" name="address" required rows="2" autocomplete="street-address" maxlength="500" placeholder="House or flat number, street, area"></textarea>
+        </div>
+        <div class="co-field">
+          <label class="pdp__label" for="co-city">City</label>
+          <select id="co-city" name="city_select" data-co-city required autocomplete="address-level2">
+            <option value="">Select your city</option>
+            <option>Karachi</option>
+            <option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option>
+            <option>Faisalabad</option><option>Multan</option><option>Hyderabad</option>
+            <option>Peshawar</option><option>Quetta</option><option>Sialkot</option>
+            <option>Gujranwala</option><option value="__other">Other city…</option>
+          </select>
+        </div>
+        <div class="co-field" data-co-other hidden>
+          <label class="pdp__label" for="co-other">Your city</label>
+          <input id="co-other" name="city_other" maxlength="100" autocomplete="address-level2" placeholder="City name" />
+        </div>
+        <p class="co-note">Delivery is free in Karachi and PKR 200 elsewhere in Pakistan. Orders usually arrive within 2–4 working days after confirmation.</p>
+      </div>
       <aside class="co-summary">
-        <h3 style="margin-bottom:.5rem">Your Bag</h3>
+        <div class="co-head">
+          <h2>Your bag</h2>
+          <button type="button" class="co-edit" data-open="cart">Edit bag</button>
+        </div>
         <div data-co-items></div>
         <div class="co-sum-row"><span>Subtotal</span><span data-co-subtotal></span></div>
-        <div class="co-sum-row"><span>Shipping</span><span data-co-shipping></span></div>
-        <div class="co-total"><span>Total</span><span data-co-total></span></div>
-        <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-top:.6rem">Free delivery in Karachi · PKR 200 to other cities</p>
+        <div class="co-sum-row"><span>Delivery</span><span data-co-shipping></span></div>
+        <div class="co-total" aria-live="polite" aria-atomic="true"><span>Total</span><span data-co-total></span></div>
+        <div class="co-payment">
+          <b>Cash on delivery</b>
+          <p class="co-note">Check your order before you pay. <a href="returns.html" target="_blank" rel="noopener">Free 7-day returns</a>.</p>
+        </div>
+        <p class="co-error" data-co-error role="alert" hidden></p>
+        <button class="btn btn--block btn--lg" type="submit" data-co-submit>Place Order</button>
+        <p class="co-note co-terms">By placing your order you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+        <p class="co-note co-terms">Need help? <a href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></p>
       </aside>
-    </div>
+    </form>
   </main>
 
-  <div data-slot="footer"></div>
+  <div data-slot="footer">
+    <nav class="container site-links" aria-label="Store links">
+      <a href="/">Velanzo</a><a href="collection.html">Men’s clothing</a><a href="about.html">About</a>
+      <a href="why-choose-us.html">Why Velanzo</a><a href="contact.html">Karachi store</a>
+      <a href="shipping.html">Delivery</a><a href="returns.html">Returns</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+    </nav>
+  </div>
 
-  <script src="assets/js/loader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/catalog.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
   <script src="assets/js/store.js" defer></script>

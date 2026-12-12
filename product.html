@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- metadata -->
   <title>Shop | Velanzo</title>
   <meta name="description" content="Shop Velanzo clothing online with Cash on Delivery across Pakistan, check before payment and free 7-day returns." />
   <link rel="canonical" href="https://velanzoclothing.com/product.html" />
@@ -20,6 +21,8 @@
   <meta name="twitter:title" content="Shop | Velanzo" />
   <meta name="twitter:description" content="Shop Velanzo clothing online with Cash on Delivery across Pakistan, check before payment and free 7-day returns." />
   <meta name="twitter:image" content="https://velanzoclothing.com/assets/images/og-image.jpg" />
+  <!-- /metadata -->
+  <link rel="preconnect" href="https://tpfarlazwvozkrlsmobm.supabase.co" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
@@ -51,23 +54,29 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
-  <div class="loader" id="luno-loader"></div>
   <div data-slot="header"></div>
 
   <main class="container" data-pdp></main>
 
-  <div data-slot="footer"></div>
+  <div data-slot="footer">
+    <nav class="container site-links" aria-label="Store links">
+      <a href="/">Velanzo</a><a href="collection.html">Men’s clothing</a><a href="about.html">About</a>
+      <a href="why-choose-us.html">Why Velanzo</a><a href="contact.html">Karachi store</a>
+      <a href="shipping.html">Delivery</a><a href="returns.html">Returns</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+    </nav>
+  </div>
 
-  <script src="assets/js/loader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/catalog.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
   <script src="assets/js/store.js" defer></script>
   <script src="assets/js/ui.js" defer></script>
   <script src="assets/js/footer.js" defer></script>
   <script src="assets/js/inquiry.js" defer></script>
+  <script src="assets/js/seo.js" defer></script>
   <script src="assets/js/product.js" defer></script>
   <script src="assets/js/fx.js" defer></script>
 </body>
