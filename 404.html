@@ -32,13 +32,8 @@
 <body>
   <script>
     (function () {
-      var product = location.pathname.match(/^\/p\/[^/]*-([0-9a-f]{8})\.html$/i);
-      var category = location.pathname.match(/^\/collections\/([a-z0-9-]+)\.html$/i);
-      if (!product && !category) return;
-      var params = new URLSearchParams(location.search);
-      params.delete('id');
-      params.set(product ? 'ref' : 'c', (product || category)[1].toLowerCase());
-      location.replace((product ? '/product.html?' : '/collection.html?') + params + location.hash);
+      var m = location.pathname.match(/^\/p\/.*-([0-9a-f]{8})\.html$/i);
+      if (m) location.replace('/product.html?ref=' + m[1].toLowerCase());
     })();
   </script>
   <noscript><img height="1" width="1" style="display:none" alt=""
@@ -49,7 +44,7 @@
     <h1>Page not found</h1>
     <p>The page you're looking for doesn't exist or has moved.</p>
     <a class="btn" href="/">Go to Homepage</a>
-    <a class="btn btn--o" href="/collection.html">Shop Collection</a>
+    <a class="btn btn--o" href="/collection.html?c=all&amp;dept=men">Shop Collection</a>
   </main>
 </body>
 </html>

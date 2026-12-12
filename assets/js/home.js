@@ -2,25 +2,22 @@
    Velanzo - Homepage behaviour: hero slider + feature grids (FEAR-style)
    ============================================================ */
 (function () {
-  const { products, categories, esc } = window.LUNA;
+  const { products } = window.LUNA;
 
   /* ---------- Hero slider ---------- */
   function initHero() {
     const slides = [...document.querySelectorAll('.hero__slide')];
     const dots = [...document.querySelectorAll('.hero__dot')];
     if (!slides.length) return;
+    let i = 0, timer;
     const go = (n) => {
-      // Remaining campaign photos are only needed after a slide is selected.
-      const pending = slides[n].querySelector('template');
-      if (pending) pending.replaceWith(pending.content.cloneNode(true));
-      slides.forEach((s, k) => s.classList.toggle('is-active', k === n));
-      dots.forEach((d, k) => {
-        d.classList.toggle('is-active', k === n);
-        d.setAttribute('aria-pressed', String(k === n));
-      });
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+      dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
     };
-    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
-    go(0);
+    const start = () => { timer = setInterval(() => go(i + 1), 5500); };
+    dots.forEach((d, k) => d.addEventListener('click', () => { clearInterval(timer); go(k); start(); }));
+    go(0); start();
   }
 
   function fill(selector, list) {
@@ -29,28 +26,14 @@
   }
 
   function boot() {
-    if (window.LUNA_LOAD_FAILED && document.querySelector('[data-new-in] a')) return;
-    const { available, featured, sale, heading } = window.LUNA.homeSelection(products);
-    if (!available.length) {
-      document.querySelector('[data-sale-section]').hidden = true;
-      document.querySelector('[data-shop-categories]').hidden = true;
-      const section = document.querySelector('[data-new-in]').closest('section');
-      section.innerHTML = window.LUNA_LOAD_FAILED
-        ? '<p class="empty-note">We couldn’t load the collection. <button class="pill" onclick="location.reload()">Try again</button></p>'
-        : '<p class="empty-note">There are no items in stock right now.</p>';
-      return;
-    }
-    document.querySelector('[data-shop-categories]').innerHTML = categories
-      .filter((c) => available.some((p) => p.category === c.slug))
-      .map((c) => `<a href="${window.LUNA.collectionPath(c.slug)}">${esc(c.label)}</a>`).join('');
-
-    document.querySelector('.fear-title').textContent = heading;
-    fill('[data-new-in]', featured);
-    document.querySelector('[data-sale-section]').hidden = !sale.length;
-    if (sale.length) document.querySelector('[data-sale-cta]').href = window.LUNA.collectionPath('sale');
-    fill('[data-sale]', sale);
+    initHero();
+    // NEW IN - newest first, then fill up
+    const newIn = products.filter((p) => p.badge === 'new').concat(products).slice(0, 8);
+    fill('[data-new-in]', newIn);
+    // BEST SELLERS - discounted / most-loved
+    const best = products.filter((p) => p.compareAt).concat(products.slice(0, 8)).slice(0, 8);
+    fill('[data-best]', best);
   }
 
-  initHero();
   window.LUNA.onReady(boot);
 })();

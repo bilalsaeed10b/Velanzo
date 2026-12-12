@@ -19,11 +19,12 @@
         </div>
         <div class="footer__col">
           <h2 class="footer__h">Shop</h2>
-          <a href="collection.html">Men</a>
+          <a href="collection.html?c=all&dept=men">Men</a>
           <a href="coming-soon.html?dept=women">Women <span class="soon-tag">Soon</span></a>
           <a href="coming-soon.html?dept=juniors">Juniors <span class="soon-tag">Soon</span></a>
           <a href="coming-soon.html?dept=custom">Custom Designs <span class="soon-tag">Soon</span></a>
-          <a href="collections/sale.html" data-sale-link>Sale</a>
+          <a href="collection.html?c=all&sale=1">Sale</a>
+          <a href="collection.html?c=footwear&dept=men" data-cat-link="footwear">Footwear</a>
         </div>
         <div class="footer__col">
           <h2 class="footer__h">Help</h2>
@@ -52,7 +53,7 @@
       <div class="footer__bottom">
         <p>© ${new Date().getFullYear()} Velanzo. All rights reserved.</p>
         <div class="footer__pay">
-          <span>CASH ON DELIVERY</span><span>CHECK BEFORE PAYMENT</span><span>FREE 7-DAY RETURNS</span>
+          <span>CASH ON DELIVERY</span><span>CHECK BEFORE PAYMENT</span><span>FREE 7 DAY RETURNS</span>
         </div>
       </div>
     </div>

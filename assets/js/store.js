@@ -6,28 +6,11 @@
   const CART_KEY = 'luna.cart.v1';
   const WISH_KEY = 'luna.wishlist.v1';
 
-  // A full or disabled storage area should never make a confirmed order
-  // look like a failed purchase. Keep the bag in this tab when possible.
   const read = (k) => {
-    for (const area of ['sessionStorage', 'localStorage']) {
-      try {
-        const items = JSON.parse(window[area].getItem(k));
-        if (Array.isArray(items)) return items;
-      } catch {}
-    }
-    return [];
+    try { return JSON.parse(localStorage.getItem(k)) || []; }
+    catch { return []; }
   };
-  function write(k, value) {
-    const text = JSON.stringify(value);
-    try {
-      localStorage.setItem(k, text);
-    } catch {
-      try { sessionStorage.setItem(k, text); }
-      catch { window.LUNA.toast?.('Enable browser storage to keep your bag between pages.'); }
-      return;
-    }
-    try { sessionStorage.removeItem(k); } catch {}
-  }
+  const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
   const state = {
     cart: read(CART_KEY),     // [{ id, size, color, qty }]
@@ -161,8 +144,6 @@
     else remoteLoaded = false;
   });
   window.addEventListener('luna:change', pushRemote);
-  // A cached session can resolve before this deferred script runs.
-  if (window.LUNA.user) pullRemote(window.LUNA.user);
 
   // Drop bag/wishlist entries whose product no longer exists in the
   // catalog (e.g. deleted in the admin panel). Only when the catalog

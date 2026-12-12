@@ -52,6 +52,7 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
+  <div class="loader" id="luno-loader"></div>
   <div data-slot="header"></div>
 
   <main>
@@ -59,7 +60,7 @@
     <section class="page-hero">
       <div class="page-hero__inner">
         <p class="eyebrow">We're Listening</p>
-        <h1 class="page-hero__title">Contact Velanzo</h1>
+        <h1 class="page-hero__title">Get in Touch</h1>
         <p class="page-hero__sub">Questions about an order, a fit, or a drop?
           Send us a message - a real human replies within 24 hours.</p>
       </div>
@@ -97,10 +98,10 @@
         <h2 class="sr-only">Contact details</h2>
         <div class="ccards">
           <div class="ccard" data-feature="phone"><span data-ico></span>
-            <div><h3>Call or WhatsApp</h3><p><a href="tel:+923141385681">+92 314 1385681</a><br><a href="https://wa.me/923141385681">Message us on WhatsApp</a></p></div>
+            <div><h3>Call or WhatsApp</h3><p>+92 314 1385681<br>Sat–Thu 11am–11pm, Fri 3pm–11pm</p></div>
           </div>
           <div class="ccard" data-feature="pin"><span data-ico></span>
-            <div><h3>Flagship Store</h3><p>Korangi 2. Market, Murshid Electronics Street<br>Sector 33-A, Korangi, Karachi<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Murshid+Electronics+Street+Sector+33-A+Korangi+Karachi">Get directions</a></p></div>
+            <div><h3>Flagship Store</h3><p>Korangi 2. Market, Murshid Electronics Street<br>Sector 33-A, Korangi, Karachi</p></div>
           </div>
           <div class="ccard" data-feature="clock"><span data-ico></span>
             <div><h3>Store Hours</h3><p>Sat–Thu: 11am–11pm<br>Fri: 3pm–11pm</p></div>
@@ -114,19 +115,19 @@
       <div class="sec-head"><h2 class="sec-title">FAQs</h2></div>
       <div class="accordion">
         <div class="accordion__item">
-          <button class="accordion__head" aria-expanded="false">How long does delivery take?
+          <button class="accordion__head">How long does delivery take?
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
           </button>
           <div class="accordion__body"><p>2–4 working days nationwide. Free delivery in Karachi, PKR 200 to other cities; you can follow it any time on the <a href="track.html" style="text-decoration:underline">Track Your Order</a> page.</p></div>
         </div>
         <div class="accordion__item">
-          <button class="accordion__head" aria-expanded="false">What's your return policy?
+          <button class="accordion__head">What's your return policy?
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
           </button>
           <div class="accordion__body"><p>Free 7-day returns on unworn items with tags attached. Message us on WhatsApp or through the form above with your order number. See the full <a href="returns.html" style="text-decoration:underline">Returns &amp; Exchanges</a> policy.</p></div>
         </div>
         <div class="accordion__item">
-          <button class="accordion__head" aria-expanded="false">When are Women &amp; Juniors launching?
+          <button class="accordion__head">When are Women &amp; Juniors launching?
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
           </button>
           <div class="accordion__body"><p>Soon! Both collections are in the works. Join the list on the coming-soon page and we'll email you the moment they drop.</p></div>
@@ -135,18 +136,12 @@
     </section>
   </main>
 
-  <div data-slot="footer">
-    <nav class="container site-links" aria-label="Store links">
-      <a href="/">Velanzo</a><a href="collection.html">Men’s clothing</a><a href="about.html">About</a>
-      <a href="why-choose-us.html">Why Velanzo</a><a href="contact.html">Karachi store</a>
-      <a href="shipping.html">Delivery</a><a href="returns.html">Returns</a>
-      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
-    </nav>
-  </div>
+  <div data-slot="footer"></div>
 
+  <script src="assets/js/loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/auth.js" defer></script>
-  <script src="assets/js/catalog.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
   <script src="assets/js/store.js" defer></script>
@@ -161,7 +156,6 @@
         h.addEventListener('click', function () {
           var item = h.parentElement, body = h.nextElementSibling;
           var open = item.classList.toggle('is-open');
-          h.setAttribute('aria-expanded', String(open));
           body.style.maxHeight = open ? body.scrollHeight + 'px' : 0;
         });
       });

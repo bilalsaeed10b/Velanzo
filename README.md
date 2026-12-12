@@ -1,33 +1,86 @@
 # Velanzo Clothing
 
-[Velanzo](https://velanzoclothing.com/) is a menswear store in Karachi with cash on delivery across Pakistan. The storefront uses static HTML, CSS and browser JavaScript. Supabase provides the catalog, customer accounts, reviews and ordering.
+**Shop: [velanzoclothing.com](https://velanzoclothing.com)** - Velanzo is a men's clothing brand from Karachi, Pakistan
+(sweatshirts, hoodies, shirts, high necks, jeans; Cash on Delivery nationwide).
 
-## Preview
+This repository holds the website's source code.
 
-Run `node server.mjs` from the repository root and open [localhost:4321](http://localhost:4321/). The storefront needs no package installation.
+A modern, responsive fashion e-commerce storefront. The layout, architecture,
+color system, and interaction patterns follow a premium monochrome apparel
+aesthetic (inspired by the structure of large fashion retailers), rebranded as
+**Luna** with a custom textual wordmark and **placeholder product imagery**.
 
-**The default preview connects to the live backend.** Use a test project or intercept requests when testing a purchase, login, contact form or other write. Keep test traffic out of the advertising pixel. See [SETUP.md](SETUP.md) for backend configuration.
+> Demo project. All product data is mock; images are dummy placeholders
+> (picsum.photos). No third-party logos, photos, or copy are used.
 
-## Catalog and search pages
+## Run it
 
-Edit products, stock and images in `admin.html`. The storefront refreshes prices and availability from the public catalog. Static pages let shoppers and search engines read product details before JavaScript finishes loading.
+No build step, no dependencies. You need Node.js installed.
 
-Use Node.js 20 or later to run the following from the repository root.
-
-```sh
-node scripts/build-sitemap.mjs
-node scripts/check-seo.mjs
+```bash
+node server.mjs
+# then open http://localhost:4321
 ```
 
-The first command reads public catalog data and published review summaries. It updates the marked sections of `index.html` and `collection.html`, regenerates `collections/` and `p/`, and writes `sitemap.xml`. The second command works offline. It checks canonical URLs, titles, descriptions, structured data, product links, image references, page reachability and indexing exclusions.
+Or serve the folder with any static server (e.g. `npx serve`).
 
-- Edit the page templates in `index.html`, `collection.html` and `product.html`. Preserve the metadata and snapshot markers. Edits inside generated sections or individual generated files will be overwritten.
-- Shared URLs, image selection and catalog rules live in `assets/js/catalog.js`. Description corrections apply only to the original SKU and source text. Changing the description in Admin takes precedence.
-- Edit category introductions and product metadata in `assets/js/seo.js`. Check shipping and return information against the customer policies whenever terms change.
-- Run both commands after template or catalog rule changes. Review the generated files together with the source changes. The [scheduled workflow](.github/workflows/sitemap.yml) also refreshes the catalog daily at 02:17 Pakistan time and supports manual runs.
+## What's included
 
-## Storefront checks
+| Page             | File               | Highlights                                           |
+| ---------------- | ------------------ | ---------------------------------------------------- |
+| Home             | `index.html`       | Overlay header, hero slider, category tiles, product carousels, "Categories in Focus" split, lookbook, newsletter |
+| Collection/PLP   | `collection.html`  | Category tab bar, sort, 2/4-column layout toggle, live filtering & search |
+| Product/PDP      | `product.html`     | Image gallery + thumbnails, color swatches, size selector, add-to-bag, wishlist, accordion, related products |
+| Account          | `account.html`     | Sign-in UI (demo only)                               |
 
-Test the home page, category and product links with JavaScript disabled, then enable it for search, colour and size selection, wishlist, bag edits and checkout. Check mobile and desktop layouts in both themes. Verify free Karachi delivery and the PKR 200 charge for other cities. Use a simulated order response for confirmation and retry tests.
+Shared chrome (announcement bar, header, cart drawer, wishlist drawer, mobile
+menu, toast, footer) is injected on every page.
 
-After publishing, verify the [production sitemap](https://velanzoclothing.com/sitemap.xml), representative product and collection URLs, and indexing in Search Console. Compare organic landing visits, product views, bag additions, checkout starts and completed purchases over comparable periods. Separate mobile and desktop results and account for changes in inventory, discounts and paid campaigns.
+## Architecture
+
+```
+index.html / collection.html / product.html / account.html
+assets/
+  css/
+    tokens.css      # design system: colors, type, spacing, motion (CSS variables)
+    main.css        # all component styles + responsive rules
+  js/
+    data.js         # mock catalog + categories + price formatting
+    store.js        # cart + wishlist state, localStorage, 'luna:change' events
+    ui.js           # icons, header, drawers, product-card template, toast (shared)
+    footer.js       # footer render + feature-row icons
+    home.js         # hero slider, focus tabs, carousels
+    collection.js   # listing: tabs, sort, filter, layout toggle
+    product.js      # PDP: gallery, swatches, sizes, accordion, related
+server.mjs          # tiny zero-dependency static file server
+```
+
+### Design tokens (in `assets/css/tokens.css`)
+
+- **Surfaces:** white background, cool light-grey (`#eef0f2`) product cards, near-black dark sections
+- **Ink:** near-black text with grey secondary/tertiary tiers
+- **Accents:** black primary buttons, restrained red for sale/discount
+- **Type:** `Archivo` (display/headings/nav), `Inter` (body), `Fraunces` (Luna wordmark)
+- **Feel:** sharp corners, generous whitespace, uppercase display type
+
+### State
+
+`store.js` keeps `cart` and `wishlist` in `localStorage` and dispatches a
+`luna:change` event; `ui.js` re-renders badges and drawers in response. No
+framework required.
+
+## Customizing
+
+- **Colors / fonts / spacing:** edit `assets/css/tokens.css` only.
+- **Products:** add and edit them in the admin panel (`admin.html`). The catalog
+  lives in Supabase — `assets/js/data.js` only reads it, so there is nothing to
+  edit there. To load products in bulk, run a SQL file in the Supabase SQL
+  Editor; `supabase/seed-catalog.sql` is the current catalog seed.
+- **Real images:** upload them per product in the admin panel. They go to the
+  `product-images` storage bucket and the public URL is written into the row.
+
+## Notes
+
+- Checkout and account are UI-only demos.
+- Requires internet for Google Fonts and placeholder images; both degrade
+  gracefully to system fonts / grey boxes offline.
