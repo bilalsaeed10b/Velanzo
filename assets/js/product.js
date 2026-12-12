@@ -5,17 +5,24 @@ window.LUNA.onReady(function () {
   const { products, getProduct, formatPrice, productCardHTML, Store, I, esc } = window.LUNA;
   const qs = new URLSearchParams(location.search);
   const ref = (qs.get('ref') || (location.pathname.match(/-([0-9a-f]{8})\.html$/) || [])[1] || '').toLowerCase();
-  const id = qs.get('id') || window.VZ_PRODUCT_ID || '';
+  const id = window.VZ_PRODUCT_ID || qs.get('id') || '';
   const p = getProduct(id) || (ref ? products.find((x) => String(x.id).toLowerCase().startsWith(ref)) : null);
   const root = document.querySelector('[data-pdp]');
   if (!root) return;
   // Old links (product.html?id=...) -> the product's own page, so Google indexes one URL per product.
-  if (p && !window.VZ_PRODUCT_ID && /\/product\.html$/.test(location.pathname)) {
-    location.replace('/' + window.LUNA.productPath(p) + location.hash);
+  // A short ref is the 404 fallback before the daily build. Render it here
+  // instead of redirecting back to a potentially missing static file.
+  if (p && id && !window.VZ_PRODUCT_ID && /\/product\.html$/.test(location.pathname)) {
+    qs.delete('id');
+    qs.delete('ref');
+    location.replace('/' + window.LUNA.productPath(p) + (qs.size ? '?' + qs : '') + location.hash);
     return;
   }
   if (!p && window.LUNA_LOAD_FAILED) {
-    // Temporary outage: keep the page indexable, ask the visitor to retry.
+    if (root.querySelector('[data-snapshot]')) {
+      root.insertAdjacentHTML('afterbegin', '<p class="catalog-notice">Live stock is unavailable. <button class="pill" onclick="location.reload()">Retry</button></p>');
+      return;
+    }
     root.innerHTML = `<div class="empty-note" style="text-align:center;padding:4rem 1rem">
       <h1 class="sec-title">${esc(window.VZ_PRODUCT_NAME || 'Loading product')}</h1>
       <p style="color:var(--ink-2);margin:1rem 0 2rem">We couldn't load this product right now. Please refresh the page.</p>
@@ -23,15 +30,18 @@ window.LUNA.onReady(function () {
     return;
   }
   if (!p) {
+    document.getElementById('ld-page')?.remove();
+    document.title = 'Product not found | Velanzo';
     const nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; document.head.appendChild(nr);
     const old = document.head.querySelector('meta[name="robots"]:not([content="noindex"])'); if (old) old.remove();
     root.innerHTML = `<div class="empty-note" style="text-align:center;padding:4rem 1rem">
       <h1 class="sec-title">Product not found</h1>
       <p style="color:var(--ink-2);margin:1rem 0 2rem">It may have been removed or the store is still being set up.</p>
-      <a class="btn btn--lg" href="collection.html?c=all&dept=men">Browse Collection</a></div>`;
+      <a class="btn btn--lg" href="collection.html">Browse Collection</a></div>`;
     return;
   }
 
+  const seo = window.LUNA.seo.productSEO(p, window.LUNA.categories);
   const sel = { color: '', colorId: null, size: null }; // color set once the gallery inits
   const hasSizes = (p.sizes || []).length > 0;
   const hasDiscount = p.compareAt && p.compareAt > p.price;
@@ -43,8 +53,10 @@ window.LUNA.onReady(function () {
   }
 
   root.innerHTML = `
-    <nav class="crumb container" style="padding-inline:0">
-      <a href="index.html">Home</a> / <a href="collection.html?c=all&dept=men">${esc(p.dept)}</a> / <b>${esc(p.name)}</b>
+    <nav class="crumb container" aria-label="Breadcrumb" style="padding-inline:0">
+      <a href="/">Home</a> / <a href="collection.html">Men’s Clothing</a> /
+      ${seo.category ? `<a href="${window.LUNA.collectionPath(seo.category.slug)}">${esc(seo.category.label)}</a> /` : ''}
+      <b aria-current="page">${esc(seo.name)}</b>
     </nav>
     <div class="pdp">
       <div class="pdp__gallery">
@@ -57,38 +69,45 @@ window.LUNA.onReady(function () {
         </div>
       </div>
       <div class="pdp__details">
-        ${hasDiscount
-          ? `<span class="eyebrow" style="color:var(--sale)">Save ${p.discount}%</span>`
-          : (p.badge === 'new' ? `<span class="eyebrow" style="color:var(--sale)">New Arrival</span>` : '')}
-        <h1 class="pdp__title">${esc(p.name)}</h1>
+        ${p.badge === 'new' && !p.soldOut ? '<span class="eyebrow">New Arrival</span>' : ''}
+        <h1 class="pdp__title">${esc(seo.name)}</h1>
         <p class="pdp__sub">${esc(p.subtitle)}</p>
         <div class="pdp__price">${priceHTML()}</div>
+        ${p.description ? `<p class="pdp__intro">${esc(p.description.split(/\n|(?<=[.!?]) /)[0])}</p>` : ''}
         <a class="pdp__rating" href="#reviews" data-rating hidden></a>
 
         <span class="pdp__label" ${p.hasColors ? '' : 'style="display:none"'}>Color: <span data-color-name></span></span>
         <div class="swatches" data-swatches ${p.hasColors ? '' : 'style="display:none"'}></div>
 
         ${hasSizes ? `<span class="pdp__label pdp__sizehead">Select Size${p.sizeChart ? '<button type="button" class="pdp__sclink" data-sc-open>Size Chart</button>' : ''}</span>
-        <div class="sizes" data-sizes>
-          ${p.sizes.map((s) => `<button class="size" data-size="${esc(s)}">${esc(s)}</button>`).join('')}
-        </div>` : ''}
+        <div class="sizes" data-sizes role="group" aria-label="Size">
+          ${p.sizes.map((s) => `<button class="size" aria-pressed="false" data-size="${esc(s)}">${esc(s)}</button>`).join('')}
+        </div>
+        <p class="pdp__size-error" role="alert" hidden>Please choose a size to add this item.</p>` : ''}
 
         ${!p.soldOut && p.stock != null && p.stock < 6 ? `<p class="pdp__stock">Only ${p.stock} left in stock</p>` : ''}
         <div class="pdp__actions">
-          <button class="btn btn--lg" data-add ${p.soldOut ? 'disabled' : ''}>${I.bag}<span>${p.soldOut ? 'Sold Out' : 'Add to Basket'}</span></button>
+          <button class="btn btn--lg" data-add ${p.soldOut ? 'disabled' : ''}>${I.bag}<span>${p.soldOut ? 'Sold Out' : 'Add to Bag'}</span></button>
           <button class="iconbtn iconbtn--square ${Store.isWished(p.id) ? 'is-active' : ''}" data-wish-btn aria-label="Wishlist">${I.heart.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.6"')}</button>
         </div>
 
-        <p class="pdp__assure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Check before payment and Free 7 day Returns</p>
+        <p class="pdp__assure">${I.truck}Free delivery in Karachi · PKR 200 elsewhere in Pakistan</p>
+        <p class="pdp__assure">${I.shield}Check before you pay · Free 7-day returns</p>
+        <p class="pdp__assure">${I.support}<a href="https://wa.me/923141385681?text=${encodeURIComponent('I have a question about ' + p.name + ' ' + location.origin + '/' + window.LUNA.productPath(p))}" target="_blank" rel="noopener noreferrer">Ask about this item on WhatsApp</a></p>
 
         <div class="accordion">
-          ${accordion('Description', esc(p.description || `A wardrobe staple reimagined. The ${p.name.toLowerCase()} is cut for a ${p.fit.toLowerCase()} and finished with premium, durable fabrication for everyday wear.`))}
-          ${accordion('Material & Care', 'Premium cotton-blend. Machine wash cold, tumble dry low, do not bleach. Iron on reverse if needed.')}
-          ${accordion('Delivery & Returns', 'Cash on Delivery - check your order before you pay. Free delivery in Karachi, PKR 200 to other cities. Free 7-day returns on unworn items with tags attached.')}
+          ${p.description ? accordion('Description', esc(p.description).replace(/\n/g, '<br>')) : ''}
+          ${accordion('Care', 'Check the garment label for fabric details and washing instructions. Wash similar colours together.')}
+
+          ${accordion('Delivery & Returns', 'Cash on Delivery - check your order before you pay. Free delivery in Karachi, PKR 200 to other cities. Free 7-day returns on unworn items with tags attached. <a href="shipping.html">Delivery details</a> · <a href="returns.html">Returns policy</a>')}
         </div>
       </div>
     </div>
 
+    ${p.soldOut ? '' : `<div class="pdp-buybar" hidden>
+      <div><b>${formatPrice(p.price)}</b><small>Cash on delivery</small></div>
+      <button type="button" class="btn">Choose Options</button>
+    </div>`}
     <section class="section container reviews" id="reviews" data-reviews>
       <div class="sec-head reviews__head">
         <h2 class="sec-title">Customer Reviews</h2>
@@ -122,7 +141,7 @@ window.LUNA.onReady(function () {
 
   function accordion(title, body) {
     return `<div class="accordion__item">
-      <button class="accordion__head">${title} ${I.plus}</button>
+      <button class="accordion__head" aria-expanded="false">${title} ${I.plus}</button>
       <div class="accordion__body"><p>${body}</p></div>
     </div>`;
   }
@@ -131,10 +150,7 @@ window.LUNA.onReady(function () {
   const wishBtn = root.querySelector('[data-wish-btn]');
   wishBtn.classList.toggle('is-active', Store.isWished(p.id));
 
-  // Gallery: one slide per gallery slot (main photo). Each slot has its own set
-  // of colours - its main photo's colour plus its "color images". The swatches
-  // show only the colours of the slot you're viewing; picking one swaps that
-  // slot's image in place. Swiping / thumbnails move between slots.
+  // Each gallery slot holds a main photo and optional alternate color photos.
   const stage = root.querySelector('[data-stage]');
   const track = root.querySelector('[data-track]');
   const thumbsEl = root.querySelector('[data-thumbs]');
@@ -156,7 +172,7 @@ window.LUNA.onReady(function () {
   const slotImage = (i) => groups[i].byColor[pick[i]] || groups[i].url;
 
   track.innerHTML = groups.map((g, i) =>
-    `<div class="pdp__slide"><img src="${esc(slotImage(i))}" srcset="${esc(window.LUNA.srcset(slotImage(i)))}" sizes="(min-width: 900px) 50vw, 100vw" alt="${esc(p.name)} view ${i + 1}" width="600" height="800" draggable="false"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></div>`).join('');
+    `<div class="pdp__slide"><img src="${esc(i ? window.LUNA.thumb(slotImage(i)) : slotImage(i))}" srcset="${i ? '' : esc(window.LUNA.srcset(slotImage(i)))}" sizes="${window.LUNA.gallerySizes}" alt="${esc(p.name)} — ${esc(colorObj(pick[i])?.name || 'view ' + (i + 1))}" width="600" height="800" draggable="false"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></div>`).join('');
   thumbsEl.innerHTML = groups.map((g, i) =>
     `<button type="button" class="pdp__thumb" data-thumb="${i}"><img src="${esc(window.LUNA.thumb(slotImage(i)))}" alt="${esc(p.name)} view ${i + 1}" width="600" height="800" loading="lazy"></button>`).join('');
   [...thumbsEl.children].forEach((btn) => btn.addEventListener('click', () => goTo(+btn.dataset.thumb, true)));
@@ -165,38 +181,56 @@ window.LUNA.onReady(function () {
     const src = slotImage(i);
     const s = track.children[i] && track.children[i].querySelector('img');
     const t = thumbsEl.children[i] && thumbsEl.children[i].querySelector('img');
-    if (s) { s.srcset = window.LUNA.srcset(src); s.src = src; }
-    if (t) t.src = window.LUNA.thumb(src);
+    if (s && s.getAttribute('src') !== src) {
+      s.srcset = window.LUNA.srcset(src);
+      s.src = src;
+      s.alt = p.name + ' — ' + (colorObj(pick[i])?.name || 'view ' + (i + 1));
+    }
+    if (t && t.getAttribute('src') !== window.LUNA.thumb(src)) t.src = window.LUNA.thumb(src);
   }
   function syncColorLabel() {
     const c = colorObj(pick[cur]);
     sel.colorId = pick[cur];
     sel.color = c ? c.name : '';
     nameEl.textContent = sel.color;
+    for (const button of swatchEl.children) {
+      const active = button.dataset.cid === sel.colorId;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
   }
-  function renderSwatches() {
-    const g = groups[cur];
-    swatchEl.innerHTML = g.colorIds.map((id) => {
-      const c = colorObj(id);
-      return `<button class="swatch ${id === pick[cur] ? 'is-active' : ''}" data-cid="${esc(id)}" style="background:${esc(c ? c.hex : '#1a1a1a')}" aria-label="${esc(c ? c.name : '')}"></button>`;
-    }).join('');
-    swatchEl.querySelectorAll('[data-cid]').forEach((b) => b.addEventListener('click', () => {
-      pick[cur] = b.dataset.cid;                 // change only the current slot
-      refreshSlot(cur);
-      syncColorLabel();
-      [...swatchEl.children].forEach((s) => s.classList.toggle('is-active', s.dataset.cid === pick[cur]));
-    }));
-  }
+  // A color may be a separate slide, an alternate photo, or have no tagged photo.
+  swatchEl.innerHTML = allColorIds.map((id) => {
+    const c = colorObj(id);
+    return `<button class="swatch" data-cid="${esc(id)}" style="background:${esc(c.hex)}" aria-label="${esc(c.name)}" title="${esc(c.name)}"></button>`;
+  }).join('');
+  swatchEl.addEventListener('click', (e) => {
+    const id = e.target.dataset.cid;
+    if (!id) return;
+    const tagged = groups.findIndex((g) => g.byColor[id]);
+    const target = groups[cur].byColor[id] || tagged < 0 ? cur : tagged;
+    pick[target] = id;
+    goTo(target, true);
+  });
 
   function goTo(i, animate) {
     cur = Math.max(0, Math.min(groups.length - 1, i));
+    // Upgrade the selected slide only. Neighbouring slides share the small
+    // images already requested by the thumbnail strip.
+    if (animate) refreshSlot(cur);
     track.classList.toggle('is-anim', !!animate);
     track.style.transform = `translateX(${-cur * 100}%)`;
     [...thumbsEl.children].forEach((b, bi) => b.classList.toggle('is-active', bi === cur));
     // keep the active thumb in view inside the strip
     const active = thumbsEl.children[cur];
-    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    renderSwatches(); // swatches reflect the slot you're now viewing
+    if (active) {
+      // Scroll only the strip. Selecting a swatch must leave the sizes in view.
+      const box = thumbsEl.getBoundingClientRect(), thumb = active.getBoundingClientRect();
+      thumbsEl.scrollBy(
+        Math.min(0, thumb.left - box.left) + Math.max(0, thumb.right - box.right),
+        Math.min(0, thumb.top - box.top) + Math.max(0, thumb.bottom - box.bottom)
+      );
+    }
     syncColorLabel();
   }
   // next button only when the strip overflows by a usable amount (a few px of
@@ -257,22 +291,41 @@ window.LUNA.onReady(function () {
     stage.addEventListener('pointercancel', end);
   }
 
-  // Sizes
-  root.querySelectorAll('[data-size]').forEach((btn) => btn.addEventListener('click', () => {
-    root.querySelectorAll('[data-size]').forEach((b) => b.classList.remove('is-active'));
-    btn.classList.add('is-active');
+  const sizeBtns = root.querySelectorAll('[data-size]');
+  const sizeError = root.querySelector('.pdp__size-error');
+  sizeBtns.forEach((btn) => btn.addEventListener('click', () => {
+    sizeBtns.forEach((b) => {
+      b.classList.toggle('is-active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+    sizeError.hidden = true;
     sel.size = btn.dataset.size;
   }));
-  // Only one size (e.g. "One Size"): pick it for the customer.
-  const sizeBtns = root.querySelectorAll('[data-size]');
   if (sizeBtns.length === 1) sizeBtns[0].click();
 
-  // Add to basket
-  root.querySelector('[data-add]').addEventListener('click', () => {
-    if (hasSizes && !sel.size) { window.LUNA.toast('Please select a size'); return; }
+  const add = root.querySelector('[data-add]');
+  const bar = root.querySelector('.pdp-buybar');
+  if (bar) {
+    const jump = bar.querySelector('button');
+    jump.textContent = sizeBtns.length > 1 ? 'Choose Size' : 'View Options';
+    jump.addEventListener('click', () => {
+      (root.querySelector('.size.is-active') || sizeBtns[0] || add).focus({ preventScroll: true });
+      (root.querySelector('[data-sizes]') || add).scrollIntoView({ block: 'center' });
+    });
+    // Only show the shortcut before the real button enters the viewport.
+    new IntersectionObserver(([entry]) => {
+      bar.hidden = entry.boundingClientRect.top < window.innerHeight;
+    }).observe(add);
+  }
+  add.addEventListener('click', () => {
+    if (hasSizes && !sel.size) {
+      sizeError.hidden = false;
+      sizeBtns[0].focus({ preventScroll: true });
+      sizeError.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (p.hasColors && !sel.color) { window.LUNA.toast('Please select a color'); return; }
     if (!Store.addToCart(p.id, { size: sel.size, color: p.hasColors ? sel.color : null, qty: 1 })) return;
-    window.LUNA.toast('Added to bag');
     window.LUNA.openDrawer('cart');
   });
 
@@ -284,73 +337,21 @@ window.LUNA.onReady(function () {
     const item = h.parentElement;
     const body = h.nextElementSibling;
     const open = item.classList.toggle('is-open');
+    h.setAttribute('aria-expanded', String(open));
     body.style.maxHeight = open ? body.scrollHeight + 'px' : 0;
   }));
 
   // Related
-  const related = products.filter((x) => x.category === p.category && x.id !== p.id)
-    .concat(products.filter((x) => x.category !== p.category))
+  const related = products.filter((x) => !x.soldOut && x.id !== p.id)
+    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
     .slice(0, 4);
   root.querySelector('[data-related]').innerHTML = related.map(productCardHTML).join('');
 
   window.LUNA.track('ViewContent', { content_ids: [p.id], content_name: p.name, content_type: 'product', value: p.price, currency: 'PKR' });
 
-  // SEO: title, description, canonical and Product structured data
-  const SITE = 'https://velanzoclothing.com/';
-  const abs = (u) => (/^https?:/.test(u) ? u : SITE + String(u).replace(/^\/+/, ''));
-  const pageUrl = SITE + window.LUNA.productPath(p);
-  const blurb = String(p.description || `${p.fit} fit by Velanzo.`).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  const prefix = `${p.name} - PKR ${p.price.toLocaleString('en-PK')}. Cash on Delivery, free 7-day returns. `;
-  const room = Math.max(0, 155 - prefix.length);
-  const cut = blurb.length > room ? blurb.slice(0, room).replace(/\s+\S*$/, '') + (room ? '…' : '') : blurb;
-  const desc = (prefix + cut).trim();
-  const seo = {
-    title: ((n) => { const t = String(n).replace(/(^|[\s(\/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()); return (t + ' - Buy Online in Pakistan | Velanzo').length <= 65 ? t + ' - Buy Online in Pakistan | Velanzo' : (t + ' in Pakistan | Velanzo').length <= 65 ? t + ' in Pakistan | Velanzo' : t + ' | Velanzo'; })(p.name),
-    desc,
-    url: pageUrl,
-    image: p.images[0] ? abs(p.images[0]) : '',
-    jsonld: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Product', name: p.name, sku: p.id, url: pageUrl,
-          image: p.images.map(abs), description: p.description || desc,
-          brand: { '@type': 'Brand', name: 'Velanzo' },
-          ...(p.colors && p.colors.length ? { color: p.colors.map((c) => c.name).join(', ') } : {}),
-          size: p.sizes.join(', '),
-          offers: {
-            '@type': 'Offer', url: pageUrl, priceCurrency: 'PKR', price: p.price,
-            itemCondition: 'https://schema.org/NewCondition',
-            availability: p.soldOut ? 'https://schema.org/OutOfStock' : (p.stock != null && p.stock < 6 ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock'),
-            seller: { '@type': 'Organization', name: 'Velanzo' },
-            shippingDetails: {
-              '@type': 'OfferShippingDetails',
-              shippingRate: { '@type': 'MonetaryAmount', value: 200, currency: 'PKR' },
-              shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PK' },
-              deliveryTime: {
-                '@type': 'ShippingDeliveryTime',
-                handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-                transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 4, unitCode: 'DAY' },
-              },
-            },
-            hasMerchantReturnPolicy: {
-              '@type': 'MerchantReturnPolicy', applicableCountry: 'PK',
-              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-              merchantReturnDays: 7, returnFees: 'https://schema.org/FreeReturn', returnMethod: 'https://schema.org/ReturnByMail',
-            },
-          },
-        },
-        {
-          '@type': 'BreadcrumbList', itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE}collection.html?c=all&dept=men` },
-            { '@type': 'ListItem', position: 3, name: p.name, item: pageUrl },
-          ],
-        },
-      ],
-    },
-  };
   window.LUNA.setSEO(seo);
+  document.querySelector('meta[property="product:price:amount"]')?.setAttribute('content', String(p.price));
+  root.querySelector('[data-rating]').href = location.pathname + location.search + '#reviews';
 
   /* ---------- Reviews (verified buyers only; see supabase/schema17-reviews.sql) ---------- */
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
@@ -383,13 +384,7 @@ window.LUNA.onReady(function () {
         <p class="review__by">${esc(r.author)} <span>Verified buyer</span></p>
       </article>`).join('');
     // Rich results: only real, published reviews from this page.
-    const prod = seo.jsonld['@graph'][0];
-    prod.aggregateRating = { '@type': 'AggregateRating', ratingValue: avg, reviewCount: count, bestRating: 5, worstRating: 1 };
-    prod.review = data.reviews.slice(0, 10).map((r) => ({
-      '@type': 'Review', author: { '@type': 'Person', name: r.author }, datePublished: String(r.created_at).slice(0, 10),
-      reviewBody: r.body, reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
-    }));
-    window.LUNA.setSEO({ jsonld: seo.jsonld });
+    window.LUNA.setSEO({ jsonld: window.LUNA.seo.productSEO(p, window.LUNA.categories, data).jsonld });
   }
   loadReviews();
 

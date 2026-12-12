@@ -36,7 +36,6 @@
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
-  <div class="loader" id="luno-loader"></div>
   <div data-slot="header"></div>
 
   <main>
@@ -51,17 +50,23 @@
           <input type="email" name="email" placeholder="Enter your email" required maxlength="200" aria-label="Email" />
           <button type="submit">Notify Me</button>
         </form>
-        <a class="btn btn--outline btn--lg" style="margin-top:1.4rem" href="collection.html?c=all&dept=men">Shop Men Instead</a>
+        <a class="btn btn--outline btn--lg" style="margin-top:1.4rem" href="collection.html">Shop Men Instead</a>
       </div>
     </section>
   </main>
 
-  <div data-slot="footer"></div>
+  <div data-slot="footer">
+    <nav class="container site-links" aria-label="Store links">
+      <a href="/">Velanzo</a><a href="collection.html">Men’s clothing</a><a href="about.html">About</a>
+      <a href="why-choose-us.html">Why Velanzo</a><a href="contact.html">Karachi store</a>
+      <a href="shipping.html">Delivery</a><a href="returns.html">Returns</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+    </nav>
+  </div>
 
-  <script src="assets/js/loader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/catalog.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/analytics.js" defer></script>
   <script src="assets/js/store.js" defer></script>
