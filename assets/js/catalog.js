@@ -8,6 +8,21 @@
   // until built, 404.html forwards to product.html?ref=<8 chars>).
   const productSlug = (p) => String(p.name || 'product').toLowerCase().normalize('NFKD')
     .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) + '-' + String(p.id).slice(0, 8);
+  // Admin assigns a fresh UUID on upload. Only these exact source files have local copies.
+  const storageFolder = 'https://tpfarlazwvozkrlsmobm.supabase.co/storage/v1/object/public/product-images/products/';
+  const localPhotos = new Map();
+  const localWidths = new Map();
+  for (const [filename, smallWidth, fullWidth] of [
+    ['2d87a98d-9e83-4304-89df-65bbb24a297a.o.jpg', 640, 1080],
+    ['fdadf72b-5833-40d4-95fd-15785cca70b9.o.jpg', 640, 1080],
+    ['4ce08eaf-ffb7-4477-95ee-2d07e50a0459.o.webp', 450, 760],
+    ['c1e0f512-4a3a-4e45-8b7c-0f1607f08d98.o.webp', 451, 760],
+    ['ab7b95d9-b75e-46d1-9314-f359dea9005a.o.webp', 451, 760],
+  ]) {
+    const local = '/assets/images/products/' + filename.replace(/\.jpg$/, '.webp');
+    localPhotos.set(storageFolder + filename, local);
+    localWidths.set(local, [smallWidth, fullWidth]);
+  }
   // Photos uploaded through Admin come as a pair: X.o.webp (full) + X.o.sm.webp (card size).
   const OPT = /\.o\.(webp|jpg)$/;
   const thumb = (u) => (OPT.test(u || '') ? u.replace(OPT, '.o.sm.$1') : u);
@@ -19,7 +34,11 @@
   // Uploader bounds the small image to 900px on its long side (720px wide
   // for portrait catalog photos). Match the rendered gallery including gutters.
   const gallerySizes = '(max-width: 620px) calc(100vw - 2 * max(16px, 4vw)), (max-width: 900px) calc(92vw - 80px), (max-width: 1440px) calc(47vw - 90px), 590px';
-  const srcset = (u) => (OPT.test(u || '') ? `${thumb(u)} 720w, ${u} 1350w` : '');
+  const srcset = (url) => {
+    if (!OPT.test(url || '')) return '';
+    const [small, full] = localWidths.get(url) || [720, 1350];
+    return `${thumb(url)} ${small}w, ${url} ${full}w`;
+  };
   const productPath = (p) => `p/${productSlug(p)}.html`;
 
   const collectionPath = (slug = 'all') => slug === 'all' ? 'collection.html' : 'collections/' + encodeURIComponent(slug) + '.html';
@@ -109,7 +128,8 @@
     //   {color}             -> a MAIN photo (gallery slot), tagged with a color
     //   {color, main:<int>} -> a COLOR IMAGE of slot #main, shown when its color is picked
     //   "Name" (legacy str) -> color image paired by order;  null -> legacy colorless main
-    const allImages = Array.isArray(row.images) && row.images.length ? row.images : [''];
+    const allImages = Array.isArray(row.images) && row.images.length
+      ? row.images.map((url) => localPhotos.get(url) || url) : [''];
     const ic = Array.isArray(row.image_colors) ? row.image_colors : [];
     const mains = [], variants = [], legacySeq = {};
     allImages.forEach((url, i) => {
