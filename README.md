@@ -28,7 +28,7 @@ The first command reads public catalog data and published review summaries. It u
 
 ### Product photos
 
-Admin and connected shop apps publish photos by saving this project's public Supabase Storage URLs in the product's `images` array. The workflow reads that shared catalog, checks for replacements, generates gallery and thumbnail WebPs, and publishes them on Velanzo. A new upload can display from Storage until the next successful sync and Pages deployment. Previously published files stay available for cached pages.
+Admin saves photos in the storefront's public Supabase Storage. The physical-shop app uploads to its own public `item-images/items/` folder and syncs its photo URLs into the storefront catalog while the connected app is open. Its Online screen also has an **Update website now** button. The workflow reads published products from either uploader, checks for replacements, generates gallery and thumbnail WebPs, and publishes them on Velanzo. A new upload can display from Storage until the next successful sync and Pages deployment. Previously published files stay available for cached pages.
 
 To run the photo sync locally, use Node 24, run `npm ci --prefix scripts`, then run `node scripts/sync-product-photos.cjs` before the two catalog commands above.
 

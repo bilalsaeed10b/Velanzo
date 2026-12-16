@@ -11,6 +11,16 @@ const manifestPath = path.join(__dirname, 'photo-cache.json');
 const catalogPath = path.join(root, 'assets/js/catalog.js');
 const publicPath = '/storage/v1/object/public/';
 
+function sourceKey(source, project) {
+  if (typeof source !== 'string') return null;
+  const prefix = project + publicPath;
+  if (source.startsWith(prefix)) return source.slice(prefix.length);
+  // The shop app uploads JPEGs to its own Supabase project, then copies
+  // their public URLs into the storefront's published product rows.
+  if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/item-images\/items\/[a-z0-9-]+\.jpg$/.test(source)) return source;
+  return null;
+}
+
 async function optimize(source, previous, directory = imagesDir) {
   const cached = previous && (await Promise.all(['.o.webp', '.o.sm.webp'].map(ext =>
     fs.access(path.join(directory, previous.file + ext)).then(() => true, () => false)))).every(Boolean);
@@ -38,7 +48,6 @@ async function optimize(source, previous, directory = imagesDir) {
 
 async function publishedSources(project, key) {
   const sources = new Set();
-  const prefix = project + publicPath;
   for (let offset = 0; ; offset += 500) {
     const url = new URL('/rest/v1/products', project);
     url.search = new URLSearchParams({ select: 'images', active: 'is.true', order: 'id.asc', limit: 500, offset });
@@ -47,8 +56,8 @@ async function publishedSources(project, key) {
     const rows = await response.json();
     if (!Array.isArray(rows) || (!offset && !rows.length)) throw new Error('Missing public catalog');
     for (const row of rows) for (const source of row.images || []) {
-      if (typeof source === 'string' && source.startsWith(prefix)) sources.add(source);
-      else console.warn('Skipping photo outside the connected public Storage project.');
+      if (sourceKey(source, project)) sources.add(source);
+      else console.warn('Skipping photo outside supported public Storage paths.');
     }
     if (rows.length < 500) return [...sources].sort();
   }
@@ -63,7 +72,7 @@ async function main() {
   const next = {};
   await fs.mkdir(imagesDir, { recursive: true });
   for (const source of sources) {
-    const object = source.slice((project + publicPath).length);
+    const object = sourceKey(source, project);
     try {
       next[object] = await optimize(source, saved[object]);
     } catch (error) {
@@ -85,4 +94,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { optimize };
+module.exports = { optimize, sourceKey };

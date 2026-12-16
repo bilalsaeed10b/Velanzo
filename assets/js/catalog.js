@@ -52,7 +52,8 @@
     // END generated product photos
   ]) {
     const local = '/assets/images/products/' + file + '.o.webp';
-    localPhotos.set(storageFolder + object, local);
+    const source = object.startsWith('https://') ? object : storageFolder + object;
+    localPhotos.set(source, local);
     localWidths.set(local, [smallWidth, fullWidth]);
   }
   // Photos uploaded through Admin come as a pair: X.o.webp (full) + X.o.sm.webp (card size).
