@@ -18,6 +18,15 @@
     ['4ce08eaf-ffb7-4477-95ee-2d07e50a0459.o.webp', 450, 760],
     ['c1e0f512-4a3a-4e45-8b7c-0f1607f08d98.o.webp', 451, 760],
     ['ab7b95d9-b75e-46d1-9314-f359dea9005a.o.webp', 451, 760],
+    ['46bbf5a2-f577-4a58-b799-47eb37af3a0e.o.webp', 640, 1050],
+    ['19124d98-d5af-4e2f-a57c-5d15356cc790.o.webp', 640, 941],
+    ['9b185c26-f506-4ed0-b60d-09dfab52b7e6.o.webp', 640, 1080],
+    ['7b3e0886-4db9-4aad-bc61-32476089a534.o.webp', 640, 1003],
+    ['4109766b-f7b5-420f-99ef-160ebb70aae5.o.webp', 640, 1080],
+    ['cf84907a-43b4-4bb3-b6ec-2cb9bb3f6df5.o.jpg', 640, 1080],
+    ['f950ced5-10ed-47e8-81d0-c85812f837b4.o.jpg', 600, 1013],
+    ['ecba33ef-a931-4795-9565-7d3bf33c071b.o.jpg', 600, 1013],
+    ['6f99096f-679d-4f65-abcf-24d54966dbe7.o.jpg', 599, 1012],
   ]) {
     const local = '/assets/images/products/' + filename.replace(/\.jpg$/, '.webp');
     localPhotos.set(storageFolder + filename, local);
