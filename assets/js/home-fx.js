@@ -4,7 +4,7 @@
    - Parallax: hero / lookbook imagery drifts while scrolling
    - Pointer tilt: cards rotate in 3D toward the cursor
    - Counters: stats count up when they enter the viewport
-   Waits for the loading screen, respects prefers-reduced-motion.
+   Respects prefers-reduced-motion.
    ============================================================ */
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -329,7 +329,7 @@
     });
   }
 
-  /* ---------- Boot: wait for the loading screen to lift ---------- */
+  /* ---------- Initialize homepage effects ---------- */
   function start() {
     tagAll();
     watchGrids();
@@ -338,17 +338,6 @@
     initCounters();
     initMoonInteractivity();
   }
-  function boot() {
-    if (document.getElementById('luno-loader')) {
-      var fallback = setTimeout(start, 4200);
-      window.addEventListener('luno:loader-done', function () {
-        clearTimeout(fallback);
-        start();
-      }, { once: true });
-    } else {
-      start();
-    }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
