@@ -24,7 +24,13 @@ The first command reads public catalog data and published review summaries. It u
 - Edit the homepage directly in `index.html`. The catalog templates are `collection.html` and `product.html`. Preserve the metadata and snapshot markers. Edits inside generated sections or individual generated files will be overwritten.
 - Shared URLs, image selection and catalog rules live in `assets/js/catalog.js`. Description corrections apply only to the original SKU and source text. Changing the description in Admin takes precedence.
 - Edit category introductions and product metadata in `assets/js/seo.js`. Check shipping and return information against the customer policies whenever terms change.
-- Run both commands after template or catalog rule changes. Review the generated files together with the source changes. The [scheduled workflow](.github/workflows/sitemap.yml) also refreshes the catalog daily at 02:17 Pakistan time and supports manual runs.
+- Run both commands after template or catalog rule changes. The [catalog workflow](.github/workflows/sitemap.yml) checks for changes twice an hour and supports manual runs. GitHub may delay scheduled jobs.
+
+### Product photos
+
+Admin and connected shop apps publish photos by saving this project's public Supabase Storage URLs in the product's `images` array. The workflow reads that shared catalog, checks for replacements, generates gallery and thumbnail WebPs, and publishes them on Velanzo. A new upload can display from Storage until the next successful sync and Pages deployment. Previously published files stay available for cached pages.
+
+To run the photo sync locally, use Node 24, run `npm ci --prefix scripts`, then run `node scripts/sync-product-photos.cjs` before the two catalog commands above.
 
 ## Storefront checks
 

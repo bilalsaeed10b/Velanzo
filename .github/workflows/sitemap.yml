@@ -1,10 +1,14 @@
-name: Update sitemap
+name: Sync storefront photos and catalog
 on:
   schedule:
-    - cron: '17 21 * * *'   # daily, ~2:17am Pakistan time
+    - cron: '17,47 * * * *'
   workflow_dispatch: {}      # "Run workflow" button for an instant refresh
 permissions:
   contents: write
+  pages: write
+concurrency:
+  group: refresh-production-catalog
+  cancel-in-progress: false
 jobs:
   sitemap:
     runs-on: ubuntu-latest
@@ -14,19 +18,40 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+      - name: Install the photo encoder outside the published site
+        run: |
+          mkdir -p "$RUNNER_TEMP/photo-tools"
+          cp scripts/package*.json "$RUNNER_TEMP/photo-tools/"
+          npm ci --prefix "$RUNNER_TEMP/photo-tools" --no-audit --no-fund
+      - name: Optimize photos from the shared catalog
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/photo-tools/node_modules"
+          node --test scripts/sync-product-photos.test.cjs
+          node scripts/sync-product-photos.cjs
       - run: node scripts/build-sitemap.mjs
       - run: node scripts/check-seo.mjs
       - name: Commit if changed
         id: refresh
         run: |
-          git add -A sitemap.xml p collections collection.html
+          git add -A sitemap.xml p collections collection.html assets/images/products assets/js/catalog.js scripts/photo-cache.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh storefront pages and sitemap"
           git push
           echo "updated=true" >> "$GITHUB_OUTPUT"
+      - name: Publish generated updates on GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A workflow token's push does not trigger branch-based Pages builds.
+          # Retry a missed build even if this run finds no more catalog changes.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.commit + " " + .status')
+          case "$latest" in
+            "$(git rev-parse HEAD) built"|"$(git rev-parse HEAD) building"|"$(git rev-parse HEAD) queued") ;;
+            *) gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" ;;
+          esac
       - name: Tell Bing/IndexNow about the pages
         if: steps.refresh.outputs.updated == 'true' || github.event_name == 'workflow_dispatch'
         run: |
