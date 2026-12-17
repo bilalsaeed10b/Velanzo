@@ -269,6 +269,7 @@
 
   /* ---------- Badges ---------- */
   function renderBadges() {
+    document.querySelectorAll('[data-wish]').forEach((b) => b.classList.toggle('is-active', Store.isWished(b.dataset.wish)));
     const c = Store.cartCount(), w = Store.wishCount();
     document.querySelectorAll('[data-cart-badge]').forEach((b) => { b.textContent = c; b.hidden = c === 0; });
     document.querySelectorAll('[data-wish-badge]').forEach((b) => { b.textContent = w; b.hidden = w === 0; });
@@ -393,7 +394,6 @@
   window.LUNA.onWish = (btn, id) => {
     const active = Store.toggleWish(id);
     if (btn) btn.classList.toggle('is-active', active);
-    document.querySelectorAll(`[data-wish="${id}"]`).forEach((b) => b.classList.toggle('is-active', active));
     toast(active ? 'Added to wishlist' : 'Removed from wishlist');
   };
   window.LUNA.qty = (i, d) => Store.updateQty(i, d);

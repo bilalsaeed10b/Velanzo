@@ -1,44 +1,76 @@
-﻿/* ============================================================
-   Luna - Client-side store (cart + wishlist, localStorage-backed)
-   Emits 'luna:change' on window whenever state mutates.
-   ============================================================ */
+﻿/* Cart and wishlist for the current guest or signed-in customer.
+   Both drawers, badges and checkout use the same live catalog view. */
 (function () {
-  const CART_KEY = 'luna.cart.v1';
-  const WISH_KEY = 'luna.wishlist.v1';
+  const L = window.LUNA = window.LUNA || {};
+  const guestKey = 'luna.bag.v2.guest';
+  const accountKey = (id) => 'luna.bag.v2.' + id;
+  const emptyBag = () => ({ cart: [], wishlist: [] });
+  const notify = () => window.dispatchEvent(new CustomEvent('luna:change'));
+  const known = (id) => !!L.getProduct(id);
+  let state = emptyBag();
+  let owner; // undefined while resolving the session, null for a guest
+  let loaded = false;
+  let mergeOnLoad = true;
+  let version = 0;
+  let pushTimer;
 
-  // A full or disabled storage area should never make a confirmed order
-  // look like a failed purchase. Keep the bag in this tab when possible.
-  const read = (k) => {
+  function read(key) {
     for (const area of ['sessionStorage', 'localStorage']) {
       try {
-        const items = JSON.parse(window[area].getItem(k));
-        if (Array.isArray(items)) return items;
+        const data = JSON.parse(window[area].getItem(key));
+        if (data !== null) return data;
       } catch {}
     }
-    return [];
-  };
-  function write(k, value) {
+    return null;
+  }
+
+  function write(key, value) {
     const text = JSON.stringify(value);
     try {
-      localStorage.setItem(k, text);
+      localStorage.setItem(key, text);
     } catch {
-      try { sessionStorage.setItem(k, text); }
-      catch { window.LUNA.toast?.('Enable browser storage to keep your bag between pages.'); }
+      try { sessionStorage.setItem(key, text); }
+      catch { L.toast?.('Enable browser storage to keep your bag between pages.'); }
       return;
     }
-    try { sessionStorage.removeItem(k); } catch {}
+    try { sessionStorage.removeItem(key); } catch {}
   }
 
-  const state = {
-    cart: read(CART_KEY),     // [{ id, size, color, qty }]
-    wishlist: read(WISH_KEY), // [ id ]
-  };
+  function restore(bag) {
+    const cart = [];
+    for (const line of Array.isArray(bag?.cart) ? bag.cart : []) {
+      const qty = Number(line?.qty);
+      if (typeof line?.id !== 'string' || !Number.isSafeInteger(qty) || qty < 1 || qty > 20) continue;
+      cart.push({ id: line.id, size: line.size ?? null, color: line.color ?? null, qty });
+    }
+    const ids = Array.isArray(bag?.wishlist) ? bag.wishlist : [];
+    return { cart, wishlist: [...new Set(ids.filter((id) => typeof id === 'string'))] };
+  }
 
-  const notify = () => window.dispatchEvent(new CustomEvent('luna:change'));
-  function emit() {
+  const sameVariant = (a, b) => a.id === b.id && a.size === b.size && a.color === b.color;
+
+  // Bring guest selections into an account once. Revisiting a product or
+  // signing in again must never multiply its quantity.
+  function mergeSelections(bag, additions) {
+    for (const line of additions.cart) {
+      const existing = bag.cart.find((item) => sameVariant(item, line));
+      if (existing) existing.qty = Math.max(existing.qty, line.qty);
+      else bag.cart.push(line);
+    }
+    bag.wishlist = [...new Set([...bag.wishlist, ...additions.wishlist])];
+    return bag;
+  }
+
+  function save() {
+    if (owner) {
+      write(accountKey(owner), { ...state, pending: true, merge: mergeOnLoad });
+      if (loaded) queuePush();
+    } else {
+      write(guestKey, state);
+    }
     notify();
-    pushRemote();
   }
+
   // Most units of one product the bag may hold (server allows 20 per line, and stock).
   const maxQty = (id) => {
     const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
@@ -52,147 +84,172 @@
   };
 
   const Store = {
-    get cart() { return state.cart; },
-    get wishlist() { return state.wishlist; },
+    get cart() { return state.cart.filter((line) => known(line.id)); },
+    get wishlist() { return state.wishlist.filter(known); },
 
-    cartCount() { return state.cart.reduce((n, i) => n + i.qty, 0); },
-    wishCount() { return state.wishlist.length; },
+    cartCount() { return this.cart.reduce((n, i) => n + i.qty, 0); },
+    wishCount() { return this.wishlist.length; },
 
     subtotal() {
-      return state.cart.reduce((sum, i) => {
+      return this.cart.reduce((sum, i) => {
         const p = window.LUNA.getProduct(i.id);
         return sum + (p ? p.price * i.qty : 0);
       }, 0);
     },
 
     addToCart(id, { size = null, color = null, qty = 1 } = {}) {
-      const key = (x) => `${x.id}|${x.size}|${x.color}`;
+      if (!known(id) || !Number.isSafeInteger(qty) || qty < 1) return false;
       const line = { id, size, color, qty };
-      const existing = state.cart.find((i) => key(i) === key(line));
+      const existing = state.cart.find((i) => sameVariant(i, line));
       if (qtyOf(id) + qty > maxQty(id)) { capMsg(id); return false; }
       if (existing) existing.qty += qty;
       else state.cart.push(line);
-      write(CART_KEY, state.cart);
-      emit();
+      save();
       const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
       if (p && window.LUNA.track) window.LUNA.track('AddToCart', { content_ids: [id], content_name: p.name, content_type: 'product', value: p.price * qty, currency: 'PKR' });
       return true;
     },
 
     updateQty(index, delta) {
-      const item = state.cart[index];
+      const item = this.cart[index];
       if (!item) return;
       if (delta > 0 && qtyOf(item.id, item) + item.qty + delta > maxQty(item.id)) { capMsg(item.id); return; }
       item.qty += delta;
-      if (item.qty <= 0) state.cart.splice(index, 1);
-      write(CART_KEY, state.cart);
-      emit();
+      if (item.qty <= 0) state.cart.splice(state.cart.indexOf(item), 1);
+      save();
     },
 
     removeFromCart(index) {
-      state.cart.splice(index, 1);
-      write(CART_KEY, state.cart);
-      emit();
+      const item = this.cart[index];
+      if (!item) return;
+      state.cart.splice(state.cart.indexOf(item), 1);
+      save();
     },
 
     clearCart() {
       state.cart.length = 0;
-      write(CART_KEY, state.cart);
-      emit();
+      save();
     },
 
-    isWished(id) { return state.wishlist.includes(id); },
+    isWished(id) { return known(id) && state.wishlist.includes(id); },
 
     toggleWish(id) {
+      if (!known(id)) return false;
       const i = state.wishlist.indexOf(id);
       if (i > -1) state.wishlist.splice(i, 1);
       else state.wishlist.push(id);
-      write(WISH_KEY, state.wishlist);
-      emit();
+      save();
       return this.isWished(id);
     },
   };
 
-  window.LUNA = window.LUNA || {};
-  window.LUNA.Store = Store;
+  L.Store = Store;
 
-  /* ---------- Account sync: saved cart + wishlist ----------
-     When signed in, the bag/wishlist live in the `carts` table
-     (one row per user, guarded by RLS) and follow the customer
-     across devices. Local storage stays the source while guest. */
-  let syncedUserId = null;
-  let pullVersion = 0;
-  let pushTimer;
+  // Persist pending edits before navigation. In particular, an empty bag after
+  // checkout is an intentional edit and must win over an older server copy.
+  let writes = Promise.resolve();
+  function queuePush() {
+    clearTimeout(pushTimer);
+    const id = owner;
+    const current = version;
+    pushTimer = setTimeout(() => {
+      writes = writes.then(async () => {
+        if (version !== current || L.user?.id !== id) return;
+        const snapshot = JSON.stringify(state);
+        const { error } = await L.sb.from('carts').upsert({
+          user_id: id, items: state.cart, wishlist: state.wishlist, updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        if (version !== current || JSON.stringify(state) !== snapshot) return;
+        const pending = read(accountKey(id));
+        if (pending?.pending && JSON.stringify(restore(pending)) === snapshot) {
+          write(accountKey(id), state);
+        }
+      }).catch((e) => console.warn('Luna: cart save failed', e));
+    }, 700);
+  }
 
-  async function pullRemote(user) {
-    const version = ++pullVersion;
-    const sb = window.LUNA.sb;
-    if (syncedUserId !== user?.id) {
-      clearTimeout(pushTimer);
-      syncedUserId = null;
-    }
-    if (!sb || !user) return;
-    try {
-      const { data, error } = await sb.from('carts').select('items, wishlist').eq('user_id', user.id).maybeSingle();
-      if (version !== pullVersion) return;
-      if (error) throw error;
-      if (data) {
-        if (!state.cart.length && Array.isArray(data.items) && data.items.length) {
-          state.cart.push(...data.items);
-          write(CART_KEY, state.cart);
-        }
-        if (!state.wishlist.length && Array.isArray(data.wishlist) && data.wishlist.length) {
-          state.wishlist.push(...data.wishlist);
-          write(WISH_KEY, state.wishlist);
-        }
-      }
-      syncedUserId = user.id;
+  async function switchUser(user) {
+    const id = user?.id || null;
+    if (id === owner && loaded) return;
+    const current = ++version;
+    clearTimeout(pushTimer);
+    const previous = owner;
+    owner = id;
+    loaded = false;
+
+    if (!id) {
+      // Only an existing guest may inherit the old shared browser keys.
+      // Signing out always leaves the account bag in its own namespace.
+      const saved = read(guestKey);
+      state = previous ? emptyBag() : restore(saved || {
+        cart: read('luna.cart.v1'), wishlist: read('luna.wishlist.v1'),
+      });
+      // A legacy bag has no account owner. Keep it local until the guest
+      // actually edits it, so signing in cannot import someone else's cache.
+      if (previous) write(guestKey, state);
+      loaded = true;
       notify();
-      // Restoring an unchanged cart or refreshing the catalog is a read.
-      // Save only when the guest bag or wishlist contributed local changes.
-      const items = data?.items || [];
-      const wishlist = data?.wishlist || [];
-      const sameCart = items.length === state.cart.length && state.cart.every((line, i) =>
-        ['id', 'size', 'color', 'qty'].every((key) => line[key] === items[i]?.[key]));
-      const sameWishlist = wishlist.length === state.wishlist.length && state.wishlist.every((id, i) => id === wishlist[i]);
-      if (!sameCart || !sameWishlist) pushRemote();
+      return;
+    }
+
+    const saved = read(accountKey(id));
+    const guest = previous ? emptyBag() : restore(read(guestKey));
+    state = mergeSelections(saved?.pending ? restore(saved) : emptyBag(), guest);
+    mergeOnLoad = !saved?.pending || saved.merge;
+    if (guest.cart.length || guest.wishlist.length) {
+      write(accountKey(id), { ...state, pending: true, merge: mergeOnLoad });
+    }
+    if (!previous) write(guestKey, emptyBag());
+    notify();
+
+    try {
+      const { data, error } = await L.sb.from('carts').select('items, wishlist').eq('user_id', id).maybeSingle();
+      if (current !== version) return;
+      if (error) throw error;
+      const remote = restore({ cart: data?.items, wishlist: data?.wishlist });
+      const before = JSON.stringify(remote);
+      if (mergeOnLoad) state = mergeSelections(remote, state);
+      mergeOnLoad = false;
+      loaded = true;
+      if (JSON.stringify(state) !== before) save();
+      else {
+        if (saved || guest.cart.length || guest.wishlist.length) write(accountKey(id), state);
+        notify();
+      }
     } catch (e) {
       console.warn('Luna: cart sync failed', e);
     }
   }
 
-  function pushRemote() {
-    const sb = window.LUNA.sb;
-    const user = window.LUNA.user;
-    if (!sb || !user || syncedUserId !== user.id) return;
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => {
-      sb.from('carts').upsert({
-        user_id: user.id,
-        items: state.cart,
-        wishlist: state.wishlist,
-        updated_at: new Date().toISOString(),
-      }).then(({ error }) => { if (error) console.warn('Luna: cart save failed', error.message); });
-    }, 700);
+  window.addEventListener('luna:auth', (e) => switchUser(e.detail));
+  if (L.user) switchUser(L.user);
+  else Promise.resolve(L.authReady).then((user) => {
+    if (owner === undefined) switchUser(user);
+  });
+
+  // Reconcile other tabs and pages restored by the browser's back button.
+  function refreshSaved() {
+    if (owner === undefined || !loaded) return;
+    const saved = read(owner ? accountKey(owner) : guestKey);
+    if (!saved) return;
+    state = restore(saved);
+    notify();
   }
-
-  window.addEventListener('luna:auth', (e) => pullRemote(e.detail));
-  // A cached session can resolve before this deferred script runs.
-  if (window.LUNA.user) pullRemote(window.LUNA.user);
-
-  // Drop bag/wishlist entries whose product no longer exists in the
-  // catalog (e.g. deleted in the admin panel). Only when the catalog
-  // actually loaded - never wipe the bag on a network failure.
-  if (window.LUNA.ready) window.LUNA.ready.then(() => {
-    if (!window.LUNA.live || !window.LUNA.products.length) return;
-    const known = (id) => !!window.LUNA.getProduct(id);
-    const cartLen = state.cart.length, wishLen = state.wishlist.length;
-    for (let i = state.cart.length - 1; i >= 0; i--) if (!known(state.cart[i].id)) state.cart.splice(i, 1);
-    for (let i = state.wishlist.length - 1; i >= 0; i--) if (!known(state.wishlist[i])) state.wishlist.splice(i, 1);
-    if (cartLen !== state.cart.length || wishLen !== state.wishlist.length) {
-      write(CART_KEY, state.cart);
-      write(WISH_KEY, state.wishlist);
-      emit();
+  window.addEventListener('storage', (e) => {
+    if (e.key === (owner ? accountKey(owner) : guestKey)) {
+      clearTimeout(pushTimer);
+      refreshSaved();
     }
+  });
+  window.addEventListener('pageshow', async (e) => {
+    if (!e.persisted) return;
+    if (L.sb) {
+      const { data, error } = await L.sb.auth.getSession();
+      if (error) return;
+      const user = data.session?.user || null;
+      if (owner !== (user?.id || null)) return switchUser(user);
+    }
+    refreshSaved();
   });
 })();

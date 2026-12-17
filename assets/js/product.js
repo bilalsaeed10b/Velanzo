@@ -148,6 +148,7 @@ window.LUNA.onReady(function () {
 
   // Wishlist button state
   const wishBtn = root.querySelector('[data-wish-btn]');
+  wishBtn.dataset.wish = p.id;
   wishBtn.classList.toggle('is-active', Store.isWished(p.id));
 
   // Each gallery slot holds a main photo and optional alternate color photos.
