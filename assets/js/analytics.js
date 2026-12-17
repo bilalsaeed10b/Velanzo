@@ -23,11 +23,14 @@
 
   /* ---------- Visit context (computed once per tab) ---------- */
   let sid = ss.get('vz:sid');
-  if (!sid) {
+  const q = new URLSearchParams(location.search);
+  const tagged = ['utm_campaign','utm_source','utm_content','fbclid','gclid'].some((key) => q.has(key));
+  const entry = tagged ? JSON.stringify(['utm_source','utm_campaign','utm_content','fbclid','gclid'].map((k) => q.get(k))) : '';
+  if (!sid || (tagged && entry !== ss.get('vz:entry'))) {
     sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 's' + Date.now().toString(36) + Math.random().toString(36).slice(2);
     ss.set('vz:sid', sid);
     // Where this visit came from: ad tags first, then the referring site.
-    const q = new URLSearchParams(location.search);
+    ss.set('vz:entry', entry);
     let source = q.get('utm_source') || (q.get('fbclid') ? 'facebook' : '') || (q.get('gclid') ? 'google' : '');
     if (!source && document.referrer) {
       try {
@@ -37,6 +40,7 @@
     }
     ss.set('vz:src', (source || '').toLowerCase().slice(0, 60));
     ss.set('vz:cmp', (q.get('utm_campaign') || '').slice(0, 100));
+    ss.set('vz:ad', (q.get('utm_content') || '').slice(0, 100));
   }
   const w = Math.min(window.innerWidth || 0, screen.width || 9999);
   const device = /iPad|Tablet/i.test(ua) || (w >= 600 && w < 1024 && /Mobi|Android/i.test(ua)) ? 'tablet'
@@ -61,9 +65,10 @@
   const queue = [];
   let timer = null;
   function flush() {
+    clearTimeout(timer);
     timer = null;
     if (!queue.length) return;
-    const batch = queue.splice(0, 20);
+    const batch = queue.splice(0, 20).map((e) => ({ ...e, country }));
     try {
       fetch(cfg.url + '/rest/v1/rpc/log_events', {
         method: 'POST',
@@ -74,13 +79,14 @@
     } catch (e) {}
     if (queue.length) flush();
   }
-  async function log(event, extra) {
+  const attribution = { sid, device, source: ss.get('vz:src') || '', campaign: ss.get('vz:cmp') || '', ad: ss.get('vz:ad') || '' };
+  if (location.pathname.endsWith('/checkout.html')) attribution.route = q.has('buy') ? 'buy' : 'bag';
+  let country = ss.get('vz:cc') || '';
+  countryReady.then((cc) => { country = cc; });
+  function log(event, extra) {
     if (!enabled) return;
-    const country = await countryReady;
-    queue.push(Object.assign({
-      sid, event, path: location.pathname, device, country,
-      source: ss.get('vz:src') || '', campaign: ss.get('vz:cmp') || '',
-    }, extra || {}));
+    queue.push({ ...attribution, event, path: location.pathname, country, ...extra });
+    if (event === 'buy_now' || event === 'purchase') return flush();
     if (!timer) timer = setTimeout(flush, 1500);
   }
   addEventListener('pagehide', flush);
@@ -104,6 +110,8 @@
       return orig.apply(this, arguments);
     };
     L._vzHooked = true;
+    L.logShopping = log;
+    if (enabled) L.attribution = attribution;
   }
   hook();
   log('page_view');

@@ -122,9 +122,17 @@ window.LUNA.onReady(function () {
       <div class="reviews__list" data-review-list></div>
     </section>
 
-    <section class="section container">
+    <section class="section container" data-outfit-section hidden>
+      <div class="sec-head"><h2 class="sec-title">Complete the Look</h2></div>
+      <div class="grid-products" data-outfit></div>
+    </section>
+    <section class="section container" data-similar-section>
       <div class="sec-head"><h2 class="sec-title">You May Also Like</h2></div>
       <div class="grid-products" data-related></div>
+    </section>
+    <section class="section container" data-history-section hidden>
+      <div class="sec-head"><h2 class="sec-title">Recently Viewed</h2></div>
+      <div class="grid-products" data-history></div>
     </section>
   `;
 
@@ -175,6 +183,12 @@ window.LUNA.onReady(function () {
   const colorObj = (id) => p.colors.find((c) => c.id === id) || null;
   // the colour selected within each slot (defaults to the slot's main colour)
   const pick = groups.map((g) => g.mainColorId || g.colorIds[0] || null);
+  const colorKey = (value) => String(value).trim().toLowerCase().replace(/[\s_-]+/g, '-');
+  const requested = qs.get('color') || qs.get('colour');
+  const advertised = requested && p.hasColors && (p.colors.find((c) => c.id === requested)
+    || p.colors.find((c) => colorKey(c.name) === colorKey(requested)));
+  const initial = advertised ? Math.max(0, groups.findIndex((g) => g.byColor[advertised.id])) : 0;
+  if (advertised) pick[initial] = advertised.id;
   const slotImage = (i) => groups[i].byColor[pick[i]] || groups[i].url;
 
   track.innerHTML = groups.map((g, i) =>
@@ -222,6 +236,7 @@ window.LUNA.onReady(function () {
     const target = groups[cur].byColor[id] || tagged < 0 ? cur : tagged;
     pick[target] = id;
     goTo(target, true);
+    recordSelection('select_color');
   });
 
   function goTo(i, animate) {
@@ -255,8 +270,8 @@ window.LUNA.onReady(function () {
   }
   window.addEventListener('resize', updateThumbNav);
   window.addEventListener('load', updateThumbNav);
-  // Open on the cover slot with its colour selected.
-  goTo(0, false);
+  goTo(initial, false);
+  if (initial) refreshSlot(initial);
   updateThumbNav(); // sync - rAF may never fire in a background tab
   requestAnimationFrame(updateThumbNav); // and re-check once painted
 
@@ -304,6 +319,9 @@ window.LUNA.onReady(function () {
 
   const sizeBtns = root.querySelectorAll('[data-size]');
   const sizeError = root.querySelector('.pdp__size-error');
+  function recordSelection(event) {
+    window.LUNA.logShopping?.(event, { product_id: p.id, color: sel.color || null, size: sel.size });
+  }
   sizeBtns.forEach((btn) => btn.addEventListener('click', () => {
     sizeBtns.forEach((b) => {
       b.classList.toggle('is-active', b === btn);
@@ -312,6 +330,7 @@ window.LUNA.onReady(function () {
     sizeError.hidden = true;
     sel.size = btn.dataset.size;
     updateSelection();
+    if (sizeBtns.length > 1) recordSelection('select_size');
   }));
   if (sizeBtns.length === 1) sizeBtns[0].click();
 
@@ -330,6 +349,7 @@ window.LUNA.onReady(function () {
     }
     if (p.hasColors && !sel.color) { window.LUNA.toast('Please select a color'); return; }
     if (buyNow) {
+      recordSelection('buy_now');
       const params = new URLSearchParams({ buy: p.id, size: sel.size || '', color: sel.colorId || '' });
       location.assign('checkout.html?' + params);
       return;
@@ -352,11 +372,39 @@ window.LUNA.onReady(function () {
     body.style.maxHeight = open ? body.scrollHeight + 'px' : 0;
   }));
 
-  // Related
-  const related = products.filter((x) => !x.soldOut && x.id !== p.id)
-    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
-    .slice(0, 4);
-  root.querySelector('[data-related]').innerHTML = related.map(productCardHTML).join('');
+  // Rank the live catalog locally and avoid repeating products across sections.
+  let recent = [];
+  try {
+    const ids = JSON.parse(localStorage.getItem('vz:recent') || '[]');
+    if (Array.isArray(ids)) recent = [...new Set(ids)].filter((id) => id !== p.id && getProduct(id)).slice(0, 12);
+    localStorage.setItem('vz:recent', JSON.stringify([p.id, ...recent].slice(0, 12)));
+  } catch {}
+  const bottom = (x) => /jeans|trousers|shorts|pants|joggers/i.test(x.category + ' ' + x.name);
+  const preferred = new Set([sel.color, ...recent.slice(0, 3).flatMap((id) => getProduct(id).colors.map((c) => c.name))].map(colorKey));
+  const score = (x) => 4 * Number(x.category === p.category) + Number(x.fit === p.fit)
+    + 2 * Number(x.hasColors && x.colors.some((c) => preferred.has(colorKey(c.name))))
+    + 1 / (1 + Math.abs(x.price - p.price));
+  function showSuggestions(section, grid, items) {
+    const container = root.querySelector(`[data-${grid}]`);
+    const ids = items.map((item) => item.id).join(',');
+    if (container.dataset.products === ids) return;
+    container.dataset.products = ids;
+    root.querySelector(`[data-${section}-section]`).hidden = !items.length;
+    container.innerHTML = items.map(productCardHTML).join('');
+  }
+  function recommend() {
+    const inBag = new Set(Store.cart.map((item) => item.id));
+    const available = products.filter((x) => !x.soldOut && x.id !== p.id && !inBag.has(x.id));
+    const ranked = available.sort((a, b) => score(b) - score(a));
+    const history = recent.map(getProduct).filter((x) => available.includes(x)).slice(0, 4);
+    const outfit = ranked.filter((x) => bottom(x) !== bottom(p) && !history.includes(x)).slice(0, 4);
+    const related = ranked.filter((x) => !outfit.includes(x) && !history.includes(x)).slice(0, 4);
+    showSuggestions('outfit', 'outfit', outfit);
+    showSuggestions('similar', 'related', related);
+    showSuggestions('history', 'history', history);
+  }
+  recommend();
+  window.addEventListener('luna:change', recommend);
 
   window.LUNA.track('ViewContent', { content_ids: [p.id], content_name: p.name, content_type: 'product', value: p.price, currency: 'PKR' });
 

@@ -268,6 +268,7 @@
         <td>${p.active ? '' : '<span class="adm-tag adm-tag--off">Hidden</span> '}${p.sold_out || p.stock === 0 ? '<span class="adm-tag">Sold out</span>' : ''}${p.stock != null && p.stock > 0 ? ` <span class="adm-hint">${p.stock} in stock</span>` : ''}</td>
         <td><div class="adm-actions">
           <button class="adm-btn adm-btn--ghost" data-edit="${p.id}">Edit</button>
+          ${p.active && !p.sold_out && p.stock !== 0 ? `<button class="adm-btn adm-btn--ghost" data-ad="${p.id}">Ad link</button>` : ''}
           <button class="adm-btn adm-btn--danger" data-del="${p.id}">Delete</button>
         </div></td>
       </tr>`).join('');
@@ -275,6 +276,38 @@
     $$('[data-edit]').forEach((b) => b.addEventListener('click', () =>
       openEditor(state.products.find((p) => p.id === b.dataset.edit))));
     $$('[data-del]').forEach((b) => b.addEventListener('click', () => deleteProduct(b.dataset.del)));
+    $$('[data-ad]').forEach((b) => b.addEventListener('click', () =>
+      openAdLink(state.products.find((p) => p.id === b.dataset.ad))));
+  }
+
+  function openAdLink(row) {
+    const dialog = $('[data-ad-links]');
+    const form = $('form', dialog);
+    const fields = form.elements;
+    const p = window.LUNA.fromRow(row);
+    fields.color.innerHTML = '<option value="">Cover photo</option>' + (p.hasColors ? p.colors.map((c) =>
+      `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('') : '');
+    function updateLink() {
+      const url = new URL(window.LUNA.productPath(p), 'https://velanzoclothing.com/');
+      if (fields.color.value) url.searchParams.set('color', fields.color.value);
+      url.searchParams.set('utm_source', fields.source.value);
+      url.searchParams.set('utm_medium', 'paid_social');
+      url.searchParams.set('utm_campaign', fields.campaign.value.trim() || window.LUNA.productSlug(p));
+      const ad = fields.creative.value.trim() || fields.color.selectedOptions[0].textContent;
+      url.searchParams.set('utm_content', ad);
+      fields.destination.value = url.href;
+      $('[data-ad-preview]', dialog).href = url.href;
+    }
+    form.oninput = updateLink;
+    $('[data-copy-ad]', dialog).onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(fields.destination.value);
+        dialog.close();
+        toast('Ad link copied');
+      } catch { fields.destination.select(); }
+    };
+    updateLink();
+    dialog.showModal();
   }
 
   $('[data-prod-search]').addEventListener('input', (e) => {
@@ -1053,18 +1086,98 @@
     return n.charAt(0).toUpperCase() + n.slice(1);
   }
 
+  function conversionReport(report) {
+    if (!report) return '<p class="adm-hint">Conversion breakdown unavailable. Refresh to retry.</p>';
+    const table = (title, headings, rows, note = '') => `
+      <div class="adm-card adm-card--wide">
+        <h3>${title}</h3>
+        ${rows.length ? `<div class="adm-table-wrap"><table class="adm-table adm-table--mini">
+          <thead><tr>${headings.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>` : '<p class="adm-hint">No activity in this period.</p>'}
+        ${note ? `<p class="adm-hint">${note}</p>` : ''}
+      </div>`;
+    const name = (id) => state.products.find((p) => p.id === id)?.name || 'Former product';
+    const campaigns = report.campaigns || [];
+    const labels = { buy: 'Buy Now', bag: 'Bag', unknown: 'Earlier visits' };
+    const rate = (a, b) => b ? pct(a, b) + '%' : '—';
+    const measures = ['Visits', 'Checkouts', 'Buyers', 'Conversion', 'Orders', 'Order value', 'Cancelled', 'Delivered', 'Delivered value'];
+    const metrics = (r) => [r.visits, r.checkouts, r.buyers, rate(r.buyers, r.visits), r.orders, money(r.revenue),
+      r.cancelled, r.delivered, money(r.delivered_value)];
+    return `
+      <div class="adm-card adm-card--wide">
+        <h3>Storefront orders</h3>
+        <div class="adm-row"><span>Placed</span><b>${report.orders}</b></div>
+        <div class="adm-row"><span>Delivered</span><b>${report.delivered} · ${rate(report.delivered, report.orders)}</b></div>
+        <div class="adm-row"><span>Cancelled</span><b>${report.cancelled} · ${rate(report.cancelled, report.orders)}</b></div>
+        <div class="adm-row"><span>Delivered value including shipping</span><b>${money(report.revenue)}</b></div>
+        <p class="adm-hint">Current status of orders placed in this period. Campaign and product breakdowns cover orders linked to tracked visits since the tracking update.</p>
+      </div>
+      ${table('Checkout progress', ['Route','Started','Contact','Delivery','Submitted','Errors','Completed','Incomplete','Drop-off'],
+        (report.routes || []).map((r) => [labels[r.route], r.starts, r.contacts, r.deliveries, r.submitted, r.errors,
+          r.completed, r.abandoned, rate(r.abandoned, r.starts)]),
+        'Visits per route. Contact and delivery count field interactions. Incomplete includes visits still shopping. Earlier visits have limited step data.')}
+      ${table('Campaigns and ads', ['Campaign','Source','Ad', ...measures],
+        campaigns.map((r) => [r.campaign || 'Untagged',srcName(r.source),r.ad || '—',...metrics(r)]),
+        'First landing in the visit. Order values include delivery fees.')}
+      ${campaigns.some((c) => c.delivered) ? `
+        <div class="adm-card adm-card--wide">
+          <h3>Delivered order profitability</h3>
+          <div class="adm-editor__grid">
+            <label class="span2">Campaign and ad<select data-cost-row>${campaigns.map((r, i) => r.delivered ?
+              `<option value="${i}">${esc([r.campaign || 'Untagged',r.source,r.ad].filter(Boolean).join(' · '))}</option>` : '').join('')}</select></label>
+            <label>Ad spend (PKR)<input type="number" min="0" data-spend></label>
+            <label>Goods, shipping, returns and other costs (PKR)<input type="number" min="0" data-costs></label>
+            <output class="span2" data-profit>Enter totals for the selected period. Inputs are temporary.</output>
+          </div>
+        </div>` : ''}
+      ${table('Device conversion', ['Device',...measures], (report.devices || []).map((r) => [r.device,...metrics(r)]))}
+      ${table('Product performance', ['Product','Viewed','Picked size','Added to bag','Buy Now','Buyers','Buyer / view'],
+        (report.products || []).map((r) => [name(r.pid), r.views, r.sizes, r.carts, r.buys, r.buyers, rate(r.buyers,r.views)]),
+        'Each column counts distinct visits. Orders can include products added in a previous visit.')}
+      ${table('Size and color choices', ['Product','Color','Size','Visits'],
+        (report.variants || []).map((r) => [name(r.pid),r.color || '—',r.size || '—',r.visits]),
+        'Most selected combinations. Automatic defaults are excluded.')}`;
+  }
+
+  function wireCosts(report) {
+    const selector = $('[data-cost-row]');
+    if (!selector) return;
+    const spend = $('[data-spend]');
+    const costs = $('[data-costs]');
+    function calculate() {
+      const row = report.campaigns[selector.value];
+      const ad = spend.valueAsNumber;
+      const other = costs.valueAsNumber;
+      const valid = ad >= 0 && other >= 0;
+      $('[data-profit]').textContent = valid
+        ? `Cost per delivered order ${money(Math.round(ad / row.delivered))} · Estimated profit ${money(row.delivered_value - ad - other)}`
+        : 'Enter totals for the selected period. Inputs are temporary.';
+    }
+    selector.onchange = () => { spend.value = costs.value = ''; calculate(); };
+    spend.oninput = costs.oninput = calculate;
+  }
+
+
+  let analyticsRequest = 0;
   async function renderAnalytics(force) {
+    const request = ++analyticsRequest;
     const box = $('[data-ana]');
     const days = +$('[data-ana-range]').value;
     if (!force && state.ana && state.ana.days === days) return drawAnalytics(state.ana);
     box.innerHTML = '<p class="adm-hint">Loading…</p>';
-    const { data, error } = await sb.rpc('analytics_summary', { p_days: days });
+    const [{ data, error }, conversion] = await Promise.all([
+      sb.rpc('analytics_summary', { p_days: days }),
+      sb.rpc('conversion_summary', { p_days: days }),
+    ]);
+    if (request !== analyticsRequest) return;
     if (error) {
       box.innerHTML = `<div class="adm-setup">${/analytics_summary|function/i.test(error.message)
         ? 'Analytics isn\'t set up yet - run <code>supabase/schema16-analytics.sql</code> in the Supabase SQL Editor.'
         : esc(error.message)}</div>`;
       return;
     }
+    data.conversion = conversion.data;
     state.ana = data;
     drawAnalytics(data);
   }
@@ -1091,7 +1204,7 @@
         ${tile('Visitors', (t.visitors || 0).toLocaleString(), `${(t.page_views || 0).toLocaleString()} page views`)}
         ${tile('Product views', (t.product_views || 0).toLocaleString(), `${t.s_view || 0} visitors looked at a product`)}
         ${tile('Added to bag', t.s_cart || 0, `${pct(t.s_cart, totalV)}% of visitors`)}
-        ${tile('Orders', t.purchases || 0, `${pct(t.s_purchase, totalV)}% conversion · ${money(t.revenue)}`)}
+        ${tile('Tracked purchases', t.purchases || 0, `${pct(t.s_purchase, totalV)}% conversion · ${money(t.revenue)}`)}
         ${tile('Inquiries sent', t.inquiries || 0, 'Inquire + Get Quotation')}
       </div>
 
@@ -1114,7 +1227,7 @@
           ${funnel.map(([label, n], i) => `<div class="adm-funnel">
             <span>${label}</span>${bar(n || 0, totalV)}
             <b>${(n || 0).toLocaleString()}</b>
-            <span class="adm-hint">${i ? pct(n, funnel[i - 1][1]) + '% of previous' : ''}</span>
+            <span class="adm-hint">${i ? pct(n, totalV) + '% of visits' : ''}</span>
           </div>`).join('')}
         </div>
 
@@ -1123,17 +1236,7 @@
           ${list((a.sources || []).map((s) => `<div class="adm-row"><span>${esc(srcName(s.source))}</span><b>${s.visitors} <span class="adm-hint">· ${s.buyers} ordered</span></b></div>`), 'No visits yet.')}
         </div>
 
-        <div class="adm-card">
-          <h3>Ad campaigns <span class="adm-hint">utm_campaign</span></h3>
-          ${list((a.campaigns || []).map((c) => `<div class="adm-row"><span>${esc(c.campaign)} <span class="adm-hint">${esc(srcName(c.source || ''))}</span></span><b>${c.visitors}</b></div>`), 'No tagged ad visits yet. Add <code>?utm_source=facebook&amp;utm_campaign=NAME</code> to your ad links.')}
-        </div>
-
-        <div class="adm-card adm-card--wide">
-          <h3>Products</h3>
-          ${(a.products || []).length ? `<table class="adm-table adm-table--mini"><tr><th>Product</th><th>Views</th><th>Added to bag</th><th>Add rate</th></tr>
-            ${a.products.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.views}</td><td>${p.carts}</td><td>${pct(p.carts, p.views)}%</td></tr>`).join('')}</table>`
-            : '<p class="adm-hint">No product views yet.</p>'}
-        </div>
+        ${conversionReport(a.conversion)}
 
         <div class="adm-card">
           <h3>Top pages</h3>
@@ -1146,7 +1249,8 @@
           <div style="margin-top:.8rem">${(a.devices || []).map((d) => `<div class="adm-row"><span>${esc(d.device[0].toUpperCase() + d.device.slice(1))}</span><b>${pct(d.visitors, totalV)}%</b></div>`).join('')}</div>
         </div>
       </div>
-      <p class="adm-hint" style="margin-top:1rem">A visitor = one browser tab session. Staff signed in to Admin and search-engine bots aren't counted. No names, emails or IP addresses are stored.</p>`;
+      <p class="adm-hint" style="margin-top:1rem">Visits are grouped by browser tab. A new ad campaign starts a new visit. Staff and detected bots are excluded from visit tracking.</p>`;
+    wireCosts(a.conversion);
   }
 
   $('[data-ana-range]').addEventListener('change', () => renderAnalytics(true));

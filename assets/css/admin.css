@@ -255,6 +255,7 @@ input, select, textarea { font: inherit; }
 .adm-tile__sub { font-size: .78rem; color: #888; }
 .adm-dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .adm-card--wide { grid-column: 1 / -1; }
+.adm-card { min-width: 0; }
 .adm-card h3 { margin: 0 0 .8rem; font-size: .95rem; }
 .adm-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #f0f1f3; font-size: .88rem; }
 .adm-row:last-child { border-bottom: none; }

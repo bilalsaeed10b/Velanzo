@@ -144,7 +144,16 @@ window.LUNA.onReady(function () {
     field.removeAttribute('aria-invalid');
     field.removeAttribute('aria-describedby');
   }
-  form.addEventListener('input', (e) => clearError(e.target));
+  const steps = new Set();
+  form.addEventListener('input', (e) => {
+    clearError(e.target);
+    const step = ['city_select', 'city_other', 'address'].includes(e.target.name)
+      ? 'checkout_delivery' : 'checkout_contact';
+    if (!steps.has(step)) {
+      steps.add(step);
+      window.LUNA.logShopping?.(step);
+    }
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -166,6 +175,7 @@ window.LUNA.onReady(function () {
     ].filter(([, failed]) => failed);
     form.querySelectorAll('[aria-invalid]').forEach(clearError);
     if (invalid.length) {
+      window.LUNA.logShopping?.('checkout_error');
       for (const [field, , message] of invalid) {
         const note = document.createElement('p');
         note.className = 'co-error';
@@ -196,7 +206,8 @@ window.LUNA.onReady(function () {
     // Meta Conversions API: same event_id for the browser pixel and the server event (deduplication)
     const cookie = (n) => (document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')) || [])[1] || '';
     const eventId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-    const tracking = { event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
+    window.LUNA.logShopping?.('checkout_submit');
+    const tracking = { ...window.LUNA.attribution, event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
     try {
       const order = {
         p_name: name, p_email: email, p_phone: phone, p_address: address, p_city: city,
@@ -230,6 +241,7 @@ window.LUNA.onReady(function () {
       </div>`;
       window.scrollTo({ top: 0 });
     } catch (err) {
+      window.LUNA.logShopping?.('checkout_error');
       submitBtn.disabled = false;
       renderSummary();
       showError(err.message || 'Could not place order. Please try again.');

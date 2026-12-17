@@ -167,6 +167,25 @@
   </div>
 
   <!-- ======== PRODUCT EDITOR ======== -->
+  <dialog class="adm-dialog" data-ad-links aria-labelledby="ad-title">
+    <form method="dialog" class="adm-editor">
+      <div class="adm-editor__head">
+        <h3 id="ad-title">Ad link</h3>
+        <button class="adm-btn adm-btn--ghost" aria-label="Close">✕</button>
+      </div>
+      <div class="adm-editor__grid">
+        <label>Color<select name="color"></select></label>
+        <label>Source<select name="source"><option value="facebook">Facebook</option><option value="instagram">Instagram</option></select></label>
+        <label>Campaign<input name="campaign" maxlength="100" placeholder="Winter collection"></label>
+        <label>Ad name or ID<input name="creative" maxlength="100" placeholder="Black hoodie video"></label>
+        <label class="span2">Destination URL<input name="destination" readonly></label>
+      </div>
+      <div class="adm-editor__foot">
+        <a class="adm-btn adm-btn--ghost" target="_blank" rel="noopener" data-ad-preview>Preview</a>
+        <button class="adm-btn" type="button" data-copy-ad>Copy link</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="adm-dialog" data-editor>
     <form method="dialog" class="adm-editor" data-editor-form>
       <div class="adm-editor__head">
