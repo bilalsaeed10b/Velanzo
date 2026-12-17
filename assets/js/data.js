@@ -65,8 +65,7 @@
     try {
       const saved = (key) => JSON.parse(sessionStorage.getItem(key) || localStorage.getItem(key) || 'null');
       const bag = saved('luna.bag.v2.guest');
-      const hasItems = bag ? bag.cart.length || bag.wishlist.length
-        : saved('luna.cart.v1')?.length || saved('luna.wishlist.v1')?.length;
+      const hasItems = bag?.cart?.length || bag?.wishlist?.length;
       needsProducts = !!hasItems ||
         !!localStorage.getItem('sb-' + new URL(cfg.url).hostname.split('.')[0] + '-auth-token');
     } catch { needsProducts = true; }

@@ -23,9 +23,18 @@ function openPage({ storage = new Map(), account = null, rows = {}, active = ['a
         assert.equal(table, 'carts');
         return {
           select() { return this; },
-          eq(key, id) { this.id = id; return this; },
-          async maybeSingle() { return { data: await rows[this.id] }; },
-          async upsert(row) { writes.push(structuredClone(row)); return {}; },
+          eq(key, value) { this[key] = value; return this; },
+          update(row) { this.row = row; return this; },
+          insert(row) { this.row = row; this.user_id = row.user_id; return this; },
+          async maybeSingle() {
+            const current = await rows[this.user_id];
+            if (!this.row) return { data: current };
+            if (this.row.user_id && current) return { error: { code: '23505' } };
+            if (!this.row.user_id && current?.updated_at !== this.updated_at) return { data: null };
+            writes.push(structuredClone(this.row));
+            rows[this.user_id] = this.row;
+            return { data: this.row };
+          },
         };
       },
     },
@@ -59,8 +68,9 @@ function openPage({ storage = new Map(), account = null, rows = {}, active = ['a
 test('stale IDs cannot inflate badges or shift remove and quantity controls', async () => {
   const active = [];
   const storage = new Map([
-    ['luna.cart.v1', JSON.stringify([line('hidden', 13), line('a', '1')])],
-    ['luna.wishlist.v1', JSON.stringify(['a', ...Array(9).fill('hidden')])],
+    ['luna.bag.v2.guest', JSON.stringify({
+      cart: [line('hidden', 13), line('a', '1')], wishlist: ['a', ...Array(9).fill('hidden')],
+    })],
   ]);
   const { store, settle } = openPage({ storage, active });
   await settle();
@@ -94,14 +104,15 @@ test('account restore ignores unowned browser data and filters late results', as
   assert.equal(guest.store.cartCount(), 0);
 });
 
-test('an untouched legacy guest bag cannot seed a different signed-in account', async () => {
+test('an unowned legacy bag cannot appear for a guest or seed an account', async () => {
   const storage = new Map([
     ['luna.cart.v1', JSON.stringify([line('a')])],
     ['luna.wishlist.v1', JSON.stringify(['b'])],
   ]);
   const page = openPage({ storage });
   await page.settle();
-  assert.equal(page.store.cartCount(), 1);
+  assert.equal(page.store.cartCount(), 0);
+  assert.equal(page.store.wishCount(), 0);
   await page.auth('second');
   await page.settle();
   assert.equal(page.store.cartCount(), 0);
@@ -128,7 +139,7 @@ test('sign-out ignores late reads and cancels queued saves', async () => {
 
 test('guest selections merge once and a reload after checkout keeps the bag empty', async () => {
   const storage = new Map();
-  const rows = { first: { items: [line('a')], wishlist: ['a'] } };
+  const rows = { first: { items: [line('a')], wishlist: ['a'], updated_at: 'initial' } };
   const page = openPage({ storage, rows });
   await page.settle();
   page.store.addToCart('a', line('a'));
@@ -145,3 +156,33 @@ test('guest selections merge once and a reload after checkout keeps the bag empt
   assert.equal(next.store.wishCount(), 2);
   assert.equal(next.writes[0].items.length, 0);
 });
+
+for (const scenario of ['old tab', 'pending save on reload', 'unversioned pending save']) {
+  test('a newer reset wins over an ' + scenario, async () => {
+    const active = Array.from({ length: 10 }, (_, i) => String(i));
+    const rows = { first: { items: [line('0', 14)], wishlist: active, updated_at: 'old' } };
+    const storage = new Map();
+    const options = { storage, rows, active, account: 'first' };
+    let page = openPage(options);
+    await page.settle();
+    assert.equal(page.store.cartCount(), 14);
+    assert.equal(page.store.wishCount(), 10);
+    page.store.updateQty(0, -1);
+    rows.first = { items: [], wishlist: [], updated_at: 'reset' };
+    if (scenario === 'unversioned pending save') {
+      const key = 'luna.bag.v2.first';
+      const bag = JSON.parse(storage.get(key));
+      delete bag.revision;
+      storage.set(key, JSON.stringify(bag));
+    }
+    if (scenario !== 'old tab') page = openPage(options);
+    await page.settle();
+    assert.equal(page.writes.length, 0);
+    assert.equal(page.store.cartCount(), 0);
+    assert.equal(page.store.wishCount(), 0);
+    page.store.toggleWish('1');
+    await page.settle();
+    assert.equal(rows.first.items.length, 0);
+    assert.equal(rows.first.wishlist.length, 1);
+  });
+}

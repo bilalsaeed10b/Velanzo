@@ -11,6 +11,7 @@
   let owner; // undefined while resolving the session, null for a guest
   let loaded = false;
   let mergeOnLoad = true;
+  let revision;
   let version = 0;
   let pushTimer;
 
@@ -63,7 +64,7 @@
 
   function save() {
     if (owner) {
-      write(accountKey(owner), { ...state, pending: true, merge: mergeOnLoad });
+      write(accountKey(owner), { ...state, pending: true, merge: mergeOnLoad, revision });
       if (loaded) queuePush();
     } else {
       write(guestKey, state);
@@ -156,37 +157,46 @@
       writes = writes.then(async () => {
         if (version !== current || L.user?.id !== id) return;
         const snapshot = JSON.stringify(state);
-        const { error } = await L.sb.from('carts').upsert({
-          user_id: id, items: state.cart, wishlist: state.wishlist, updated_at: new Date().toISOString(),
-        });
+        const { cart, wishlist } = JSON.parse(snapshot);
+        const values = { items: cart, wishlist, updated_at: new Date().toISOString() };
+        // A different device or tab may have cleared the bag since our read.
+        const carts = L.sb.from('carts');
+        const query = revision == null
+          ? carts.insert({ user_id: id, ...values })
+          : carts.update(values).eq('user_id', id).eq('updated_at', revision);
+        const { data, error } = await query.select('updated_at').maybeSingle();
+        if (version !== current) return;
+        if (error?.code === '23505' || error?.code === 'PGRST116' || (!error && !data)) {
+          L.toast?.('Your saved bag changed. Please check it and try again.');
+          return switchUser(L.user, true);
+        }
         if (error) throw error;
-        if (version !== current || JSON.stringify(state) !== snapshot) return;
+        revision = data.updated_at;
+        if (JSON.stringify(state) !== snapshot) {
+          write(accountKey(id), { ...state, pending: true, merge: false, revision });
+          return;
+        }
         const pending = read(accountKey(id));
         if (pending?.pending && JSON.stringify(restore(pending)) === snapshot) {
-          write(accountKey(id), state);
+          write(accountKey(id), { ...state, revision });
         }
       }).catch((e) => console.warn('Luna: cart save failed', e));
     }, 700);
   }
 
-  async function switchUser(user) {
+  async function switchUser(user, refresh = false) {
     const id = user?.id || null;
-    if (id === owner && loaded) return;
+    if (id === owner && loaded && !refresh) return;
     const current = ++version;
     clearTimeout(pushTimer);
     const previous = owner;
     owner = id;
     loaded = false;
+    revision = undefined;
 
     if (!id) {
-      // Only an existing guest may inherit the old shared browser keys.
-      // Signing out always leaves the account bag in its own namespace.
-      const saved = read(guestKey);
-      state = previous ? emptyBag() : restore(saved || {
-        cart: read('luna.cart.v1'), wishlist: read('luna.wishlist.v1'),
-      });
-      // A legacy bag has no account owner. Keep it local until the guest
-      // actually edits it, so signing in cannot import someone else's cache.
+      // The old v1 keys were shared across accounts and have no known owner.
+      state = previous ? emptyBag() : restore(read(guestKey));
       if (previous) write(guestKey, state);
       loaded = true;
       notify();
@@ -194,27 +204,31 @@
     }
 
     const saved = read(accountKey(id));
+    revision = saved?.revision;
     const guest = previous ? emptyBag() : restore(read(guestKey));
     state = mergeSelections(saved?.pending ? restore(saved) : emptyBag(), guest);
     mergeOnLoad = !saved?.pending || saved.merge;
     if (guest.cart.length || guest.wishlist.length) {
-      write(accountKey(id), { ...state, pending: true, merge: mergeOnLoad });
+      write(accountKey(id), { ...state, pending: true, merge: mergeOnLoad, revision });
     }
     if (!previous) write(guestKey, emptyBag());
     notify();
 
     try {
-      const { data, error } = await L.sb.from('carts').select('items, wishlist').eq('user_id', id).maybeSingle();
+      const { data, error } = await L.sb.from('carts').select('items, wishlist, updated_at').eq('user_id', id).maybeSingle();
       if (current !== version) return;
       if (error) throw error;
       const remote = restore({ cart: data?.items, wishlist: data?.wishlist });
       const before = JSON.stringify(remote);
-      if (mergeOnLoad) state = mergeSelections(remote, state);
+      revision = data?.updated_at ?? null;
+      if (saved?.pending && saved.revision !== revision && data) {
+        state = mergeSelections(remote, guest);
+      } else if (mergeOnLoad) state = mergeSelections(remote, state);
       mergeOnLoad = false;
       loaded = true;
       if (JSON.stringify(state) !== before) save();
       else {
-        if (saved || guest.cart.length || guest.wishlist.length) write(accountKey(id), state);
+        if (saved || guest.cart.length || guest.wishlist.length) write(accountKey(id), { ...state, revision });
         notify();
       }
     } catch (e) {
@@ -233,6 +247,7 @@
     if (owner === undefined || !loaded) return;
     const saved = read(owner ? accountKey(owner) : guestKey);
     if (!saved) return;
+    if (owner) revision = saved.revision;
     state = restore(saved);
     notify();
   }
@@ -248,7 +263,7 @@
       const { data, error } = await L.sb.auth.getSession();
       if (error) return;
       const user = data.session?.user || null;
-      if (owner !== (user?.id || null)) return switchUser(user);
+      if (user || owner) return switchUser(user, true);
     }
     refreshSaved();
   });
