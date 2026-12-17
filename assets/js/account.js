@@ -162,7 +162,7 @@ window.LUNA.onReady(async function () {
     /* profile */
     const pform = root.querySelector('[data-profile-form]');
     const pmsg = root.querySelector('[data-profile-msg]');
-    sb.from('profiles').select('*').eq('user_id', user.id).maybeSingle().then(({ data }) => {
+    sb.from('profiles').select('full_name,phone,address,city').eq('user_id', user.id).maybeSingle().then(({ data }) => {
       if (!data) {
         pform.full_name.value = (user.user_metadata && user.user_metadata.full_name) || '';
         return;
@@ -193,7 +193,7 @@ window.LUNA.onReady(async function () {
     /* orders */
     const ordersEl = root.querySelector('[data-orders]');
     const { data: orders, error } = await sb
-      .from('orders').select('*, order_items(*)')
+      .from('orders').select('order_number,created_at,total,status,email,order_items(qty)')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
     if (error) {

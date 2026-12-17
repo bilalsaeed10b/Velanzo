@@ -102,7 +102,7 @@ window.LUNA.onReady(function () {
   window.LUNA.authReady.then(async (user) => {
     if (!user || !window.LUNA.sb || !document.contains(form)) return;
     if (!form.email.value) form.email.value = user.email || '';
-    const { data } = await window.LUNA.sb.from('profiles').select('*').eq('user_id', user.id).maybeSingle();
+    const { data } = await window.LUNA.sb.from('profiles').select('full_name,phone,address,city').eq('user_id', user.id).maybeSingle();
     if (!data || !document.contains(form)) return;
     const nameField = form.elements.namedItem('name');
     if (!nameField.value) nameField.value = data.full_name || '';

@@ -8,6 +8,7 @@
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
+  const previewPhoto = (source) => window.LUNA?.previewPhoto?.(source) || source;
   const uid = () => 'c-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
 
   let toastTimer;
@@ -156,7 +157,7 @@
     const [p, c, o] = await Promise.all([
       sb.from('products').select('*').order('position').order('created_at', { ascending: false }),
       sb.from('categories').select('*').order('position'),
-      sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }),
+      sb.from('orders').select('*, order_items(name, size, color, qty, price, image)').order('created_at', { ascending: false }),
     ]);
     if (p.error || c.error || o.error) {
       toast('Failed to load data: ' + (p.error || c.error || o.error).message);
@@ -257,7 +258,7 @@
     $('[data-prod-table]').innerHTML = `
       <tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Badge</th><th>Status</th><th></th></tr>` +
       list.map((p) => `<tr>
-        <td><img class="adm-thumb" src="${esc((p.images || [])[0] || '')}" alt="" loading="lazy"/></td>
+        <td><img class="adm-thumb" src="${esc(previewPhoto(p.images?.[0]))}" alt="" loading="lazy"/></td>
         <td><b>${esc(p.name)}</b><br><span class="adm-hint">${esc(p.fit || '')}</span></td>
         <td>${esc(catName(p.category_slug))}</td>
         <td>${money(p.price)}${p.compare_at ? `<br><span class="adm-hint"><s>${money(p.compare_at)}</s></span>` : ''}</td>
@@ -318,7 +319,7 @@
       <div class="adm-table-wrap"><table class="adm-table adm-stk">
         <tr><th></th><th>Product</th><th>Stock</th><th>Price</th><th>Compare-at</th><th>Visible</th><th>Sold out</th><th></th><th></th></tr>
         ${list.map((p) => `<tr data-stk="${p.id}">
-          <td><img class="adm-thumb" src="${esc((p.images || [])[0] || '')}" alt="" loading="lazy"/></td>
+          <td><img class="adm-thumb" src="${esc(previewPhoto(p.images?.[0]))}" alt="" loading="lazy"/></td>
           <td><b>${esc(p.name)}</b></td>
           <td><div class="adm-stepper"><button type="button" data-step="-1">−</button><input name="stock" type="number" min="0" value="${p.stock ?? ''}" placeholder="—" /><button type="button" data-step="1">+</button></div></td>
           <td><input name="price" type="number" min="0" value="${p.price}" /></td>
@@ -843,7 +844,7 @@
         <div>
           <span class="adm-label">Items</span>
           ${items.map((it) => `<div class="adm-order-item">
-            ${it.image ? `<img src="${esc(it.image)}" alt=""/>` : ''}
+            ${it.image ? `<img src="${esc(previewPhoto(it.image))}" alt="" loading="lazy"/>` : ''}
             <div style="flex:1">${esc(it.name)}<br><span class="adm-hint">${esc([it.size, it.color].filter(Boolean).join(' · '))} × ${it.qty}</span></div>
             <div>${money(it.price * it.qty)}</div>
           </div>`).join('')}

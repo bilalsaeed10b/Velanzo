@@ -34,7 +34,11 @@
     wishlist: read(WISH_KEY), // [ id ]
   };
 
-  const emit = () => window.dispatchEvent(new CustomEvent('luna:change'));
+  const notify = () => window.dispatchEvent(new CustomEvent('luna:change'));
+  function emit() {
+    notify();
+    pushRemote();
+  }
   // Most units of one product the bag may hold (server allows 20 per line, and stock).
   const maxQty = (id) => {
     const p = window.LUNA.getProduct && window.LUNA.getProduct(id);
@@ -116,14 +120,22 @@
      When signed in, the bag/wishlist live in the `carts` table
      (one row per user, guarded by RLS) and follow the customer
      across devices. Local storage stays the source while guest. */
-  let remoteLoaded = false;
+  let syncedUserId = null;
+  let pullVersion = 0;
   let pushTimer;
 
   async function pullRemote(user) {
+    const version = ++pullVersion;
     const sb = window.LUNA.sb;
+    if (syncedUserId !== user?.id) {
+      clearTimeout(pushTimer);
+      syncedUserId = null;
+    }
     if (!sb || !user) return;
     try {
-      const { data } = await sb.from('carts').select('items, wishlist').eq('user_id', user.id).maybeSingle();
+      const { data, error } = await sb.from('carts').select('items, wishlist').eq('user_id', user.id).maybeSingle();
+      if (version !== pullVersion) return;
+      if (error) throw error;
       if (data) {
         if (!state.cart.length && Array.isArray(data.items) && data.items.length) {
           state.cart.push(...data.items);
@@ -134,8 +146,16 @@
           write(WISH_KEY, state.wishlist);
         }
       }
-      remoteLoaded = true;
-      emit();
+      syncedUserId = user.id;
+      notify();
+      // Restoring an unchanged cart or refreshing the catalog is a read.
+      // Save only when the guest bag or wishlist contributed local changes.
+      const items = data?.items || [];
+      const wishlist = data?.wishlist || [];
+      const sameCart = items.length === state.cart.length && state.cart.every((line, i) =>
+        ['id', 'size', 'color', 'qty'].every((key) => line[key] === items[i]?.[key]));
+      const sameWishlist = wishlist.length === state.wishlist.length && state.wishlist.every((id, i) => id === wishlist[i]);
+      if (!sameCart || !sameWishlist) pushRemote();
     } catch (e) {
       console.warn('Luna: cart sync failed', e);
     }
@@ -144,7 +164,7 @@
   function pushRemote() {
     const sb = window.LUNA.sb;
     const user = window.LUNA.user;
-    if (!sb || !user || !remoteLoaded) return;
+    if (!sb || !user || syncedUserId !== user.id) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
       sb.from('carts').upsert({
@@ -156,11 +176,7 @@
     }, 700);
   }
 
-  window.addEventListener('luna:auth', (e) => {
-    if (e.detail) pullRemote(e.detail);
-    else remoteLoaded = false;
-  });
-  window.addEventListener('luna:change', pushRemote);
+  window.addEventListener('luna:auth', (e) => pullRemote(e.detail));
   // A cached session can resolve before this deferred script runs.
   if (window.LUNA.user) pullRemote(window.LUNA.user);
 

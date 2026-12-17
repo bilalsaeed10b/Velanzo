@@ -59,6 +59,8 @@
   // Photos uploaded through Admin come as a pair: X.o.webp (full) + X.o.sm.webp (card size).
   const OPT = /\.o\.(webp|jpg)$/;
   const thumb = (u) => (OPT.test(u || '') ? u.replace(OPT, '.o.sm.$1') : u);
+  // Order history and Admin store original URLs, including older unpaired photos.
+  const previewPhoto = (source) => localPhotos.has(source) ? thumb(localPhotos.get(source)) : source;
   const bagImage = (p, item) => {
     const color = p.colors.find((c) => c.name === item.color);
     const slot = color && p.mainGroups.find((g) => g.byColor[color.id]);
@@ -215,7 +217,7 @@
     };
   }
 
-  const catalog = { esc, formatPrice, productSlug, productPath, thumb, srcset, gallerySizes, bagImage,
+  const catalog = { esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
     collectionPath, catalogCategories, homeSelection, collectionItems, categoryLinks, fromRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else Object.assign(window.LUNA = window.LUNA || {}, catalog);

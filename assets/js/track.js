@@ -23,7 +23,7 @@ window.LUNA.onReady(function () {
       : `<div class="tr-steps">${STEPS.map((s, i) =>
           `<div class="tr-step ${i <= reached ? 'is-done' : ''}">${LABELS[s]}</div>`).join('')}</div>`;
     const items = (o.items || []).map((it) => `<div class="tr-line">
-        ${it.image ? `<img src="${esc(it.image)}" alt="" />` : ''}
+        ${it.image ? `<img src="${esc(window.LUNA.previewPhoto?.(it.image) || it.image)}" alt="" />` : ''}
         <div style="flex:1"><div>${esc(it.name)}</div>
         <small>${esc([it.size, it.color].filter(Boolean).join(' · '))} × ${it.qty}</small></div>
         <div>${formatPrice(it.price * it.qty)}</div>
