@@ -27,11 +27,32 @@ window.LUNA.onReady(function () {
   const citySel = form.querySelector('[data-co-city]');
   const otherWrap = form.querySelector('[data-co-other]');
 
+  // A direct purchase is independent of the saved bag. Only carry the
+  // selection in the URL and resolve product details from live inventory.
+  const params = new URLSearchParams(location.search);
+  let directItem = null;
+  if (params.has('buy')) {
+    const product = getProduct(params.get('buy'));
+    const size = params.get('size');
+    const color = product?.colors.find((c) => c.id === params.get('color'));
+    if (!product || product.soldOut || !product.sizes.includes(size) || (product.hasColors && !color)) {
+      const href = product ? window.LUNA.productPath(product) : 'collection.html';
+      root.innerHTML = `<div class="co-done"><h1 class="sec-title">This selection is unavailable</h1>
+        <a class="btn" href="${esc(href)}">${product ? 'View product' : 'Continue shopping'}</a></div>`;
+      return;
+    }
+    directItem = { id: product.id, size, color: product.hasColors ? color.name : null, qty: 1 };
+    const heading = form.querySelector('.co-head');
+    heading.innerHTML = `<h2>Your order</h2><a class="co-edit" href="${esc(window.LUNA.productPath(product))}">Change selection</a>`;
+  }
+  const orderItems = () => directItem ? [directItem] : Store.cart;
+  const subtotal = () => directItem ? getProduct(directItem.id).price : Store.subtotal();
+
   const currentCity = () => (citySel.value === '__other' ? form.city_other.value.trim() : citySel.value);
 
   let checkoutStarted = false;
   function renderSummary() {
-    const cart = Store.cart;
+    const cart = orderItems();
     form.hidden = !cart.length;
     root.querySelector('[data-co-empty]').hidden = !!cart.length;
     errEl.hidden = true;
@@ -43,7 +64,7 @@ window.LUNA.onReady(function () {
       checkoutStarted = true;
       window.LUNA.track('InitiateCheckout', {
         content_ids: cart.map((i) => i.id), content_type: 'product',
-        num_items: Store.cartCount(), value: Store.subtotal(), currency: 'PKR',
+        num_items: directItem ? 1 : Store.cartCount(), value: subtotal(), currency: 'PKR',
       });
     }
     itemsEl.innerHTML = cart.map((item) => {
@@ -62,7 +83,7 @@ window.LUNA.onReady(function () {
   }
 
   function renderTotals() {
-    const sub = Store.subtotal();
+    const sub = subtotal();
     const city = currentCity();
     const ship = city.length >= 2 ? shippingFor(city) : null;
     const total = ship === null ? null : formatPrice(sub + ship);
@@ -81,7 +102,7 @@ window.LUNA.onReady(function () {
   // The cart can arrive asynchronously for a signed-in shopper.
   renderSummary();
   window.addEventListener('luna:change', () => {
-    if (document.contains(form) && !submitBtn.disabled) renderSummary();
+    if (!directItem && document.contains(form) && !submitBtn.disabled) renderSummary();
   });
   citySel.addEventListener('change', () => {
     syncCity();
@@ -127,7 +148,8 @@ window.LUNA.onReady(function () {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (submitBtn.disabled || !Store.cart.length) return;
+    const items = orderItems();
+    if (submitBtn.disabled || !items.length) return;
     errEl.hidden = true;
     const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
@@ -161,7 +183,7 @@ window.LUNA.onReady(function () {
 
     // Bag lines that can't be ordered any more (sold out / not enough stock).
     const qtyById = {};
-    Store.cart.forEach((i) => { qtyById[i.id] = (qtyById[i.id] || 0) + i.qty; });
+    items.forEach((i) => { qtyById[i.id] = (qtyById[i.id] || 0) + i.qty; });
     for (const id of Object.keys(qtyById)) {
       const p = getProduct(id);
       if (!p) return showError('An item is unavailable. Please refresh your bag.');
@@ -178,7 +200,7 @@ window.LUNA.onReady(function () {
     try {
       const order = {
         p_name: name, p_email: email, p_phone: phone, p_address: address, p_city: city,
-        p_items: Store.cart.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
+        p_items: items.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
         p_payment: 'cod',
       };
       const place = (body) => window.LUNA.api('/rest/v1/rpc/place_order', { method: 'POST', body: JSON.stringify(body) });
@@ -191,7 +213,7 @@ window.LUNA.onReady(function () {
         result = await place(order);
       }
       const bought = order.p_items.map((i) => ({ id: i.id, quantity: i.qty }));
-      Store.clearCart();
+      if (!directItem) Store.clearCart();
       window.LUNA.track('Purchase', {
         content_ids: bought.map((i) => i.id), contents: bought, content_type: 'product',
         num_items: bought.reduce((n, i) => n + i.quantity, 0), value: result.total, currency: 'PKR', order_id: result.order_number,

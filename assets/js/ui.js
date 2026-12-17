@@ -367,7 +367,7 @@
     foot.innerHTML = `
       <div class="drawer__row total"><span>Subtotal</span><span>${formatPrice(Store.subtotal())}</span></div>
       <p style="color:var(--ink-2);font-size:var(--fs-sm);margin-bottom:1rem">Cash on delivery · Check before you pay<br>Free delivery in Karachi · PKR 200 elsewhere</p>
-      ${document.querySelector('[data-checkout]')
+      ${document.querySelector('[data-checkout]') && !new URLSearchParams(location.search).has('buy')
         ? '<button class="btn btn--block btn--lg" data-close>Return to Checkout</button>'
         : '<a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>'}`;
   }

@@ -45,6 +45,10 @@ window.LUNA.onReady(function () {
   const sel = { color: '', colorId: null, size: null }; // color set once the gallery inits
   const hasSizes = (p.sizes || []).length > 0;
   const hasDiscount = p.compareAt && p.compareAt > p.price;
+  const purchaseButtons = p.soldOut
+    ? '<button class="btn btn--lg" disabled>Sold Out</button>'
+    : `<button type="button" class="btn btn--lg btn--outline" data-add>Add to Bag</button>
+       <button type="button" class="btn btn--lg" data-buy>Buy Now</button>`;
 
   function priceHTML() {
     return hasDiscount
@@ -83,30 +87,31 @@ window.LUNA.onReady(function () {
         <div class="sizes" data-sizes role="group" aria-label="Size">
           ${p.sizes.map((s) => `<button class="size" aria-pressed="false" data-size="${esc(s)}">${esc(s)}</button>`).join('')}
         </div>
-        <p class="pdp__size-error" role="alert" hidden>Please choose a size to add this item.</p>` : ''}
+        <p class="pdp__size-error" role="alert" hidden>Please choose a size to continue.</p>` : ''}
 
         ${!p.soldOut && p.stock != null && p.stock < 6 ? `<p class="pdp__stock">Only ${p.stock} left in stock</p>` : ''}
         <div class="pdp__actions">
-          <button class="btn btn--lg" data-add ${p.soldOut ? 'disabled' : ''}>${I.bag}<span>${p.soldOut ? 'Sold Out' : 'Add to Bag'}</span></button>
+          ${purchaseButtons}
           <button class="iconbtn iconbtn--square ${Store.isWished(p.id) ? 'is-active' : ''}" data-wish-btn aria-label="Wishlist">${I.heart.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.6"')}</button>
         </div>
 
-        <p class="pdp__assure">${I.truck}Free delivery in Karachi · PKR 200 elsewhere in Pakistan</p>
-        <p class="pdp__assure">${I.shield}Check before you pay · Free 7-day returns</p>
+        <p class="pdp__assure">${I.truck}<span>Usually arrives <strong>2–4 working days</strong> after confirmation.<br>Free in Karachi · PKR 200 elsewhere in Pakistan</span></p>
+        <p class="pdp__assure">${I.shield}Cash on delivery · Check before you pay</p>
+        <p class="pdp__assure">${I.refresh}<a href="returns.html">7-day exchanges · Free returns</a></p>
         <p class="pdp__assure">${I.support}<a href="https://wa.me/923141385681?text=${encodeURIComponent('I have a question about ' + p.name + ' ' + location.origin + '/' + window.LUNA.productPath(p))}" target="_blank" rel="noopener noreferrer">Ask about this item on WhatsApp</a></p>
 
         <div class="accordion">
           ${p.description ? accordion('Description', esc(p.description).replace(/\n/g, '<br>')) : ''}
           ${accordion('Care', 'Check the garment label for fabric details and washing instructions. Wash similar colours together.')}
 
-          ${accordion('Delivery & Returns', 'Cash on Delivery - check your order before you pay. Free delivery in Karachi, PKR 200 to other cities. Free 7-day returns on unworn items with tags attached. <a href="shipping.html">Delivery details</a> · <a href="returns.html">Returns policy</a>')}
+          ${accordion('Delivery & Returns', 'Remote areas may take longer. Request a free return or an exchange within 7 days of delivery. Keep items unworn, unwashed and undamaged with original tags and packaging. Exchanges depend on stock. <a href="shipping.html">Delivery details</a> · <a href="returns.html">Returns policy</a>')}
         </div>
       </div>
     </div>
 
     ${p.soldOut ? '' : `<div class="pdp-buybar" hidden>
-      <div><b>${formatPrice(p.price)}</b><small>Cash on delivery</small></div>
-      <button type="button" class="btn">Choose Options</button>
+      <div><b>${formatPrice(p.price)}</b><small data-selection></small></div>
+      ${purchaseButtons}
     </div>`}
     <section class="section container reviews" id="reviews" data-reviews>
       <div class="sec-head reviews__head">
@@ -189,11 +194,16 @@ window.LUNA.onReady(function () {
     }
     if (t && t.getAttribute('src') !== window.LUNA.thumb(src)) t.src = window.LUNA.thumb(src);
   }
+  const selection = root.querySelector('[data-selection]');
+  function updateSelection() {
+    if (selection) selection.textContent = [sel.color, sel.size].filter(Boolean).join(' · ') || 'Cash on delivery';
+  }
   function syncColorLabel() {
     const c = colorObj(pick[cur]);
     sel.colorId = pick[cur];
     sel.color = c ? c.name : '';
     nameEl.textContent = sel.color;
+    updateSelection();
     for (const button of swatchEl.children) {
       const active = button.dataset.cid === sel.colorId;
       button.classList.toggle('is-active', active);
@@ -301,34 +311,34 @@ window.LUNA.onReady(function () {
     });
     sizeError.hidden = true;
     sel.size = btn.dataset.size;
+    updateSelection();
   }));
   if (sizeBtns.length === 1) sizeBtns[0].click();
 
-  const add = root.querySelector('[data-add]');
   const bar = root.querySelector('.pdp-buybar');
-  if (bar) {
-    const jump = bar.querySelector('button');
-    jump.textContent = sizeBtns.length > 1 ? 'Choose Size' : 'View Options';
-    jump.addEventListener('click', () => {
-      (root.querySelector('.size.is-active') || sizeBtns[0] || add).focus({ preventScroll: true });
-      (root.querySelector('[data-sizes]') || add).scrollIntoView({ block: 'center' });
-    });
-    // Only show the shortcut before the real button enters the viewport.
+  if (bar && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      bar.hidden = entry.boundingClientRect.top < window.innerHeight;
-    }).observe(add);
+      bar.hidden = entry.isIntersecting;
+    }, { rootMargin: '-80px 0px 0px' }).observe(root.querySelector('.pdp__actions'));
   }
-  add.addEventListener('click', () => {
+  function purchase(buyNow) {
     if (hasSizes && !sel.size) {
       sizeError.hidden = false;
       sizeBtns[0].focus({ preventScroll: true });
-      sizeError.scrollIntoView({ block: 'center' });
+      root.querySelector('[data-sizes]').scrollIntoView({ block: 'center' });
       return;
     }
     if (p.hasColors && !sel.color) { window.LUNA.toast('Please select a color'); return; }
+    if (buyNow) {
+      const params = new URLSearchParams({ buy: p.id, size: sel.size || '', color: sel.colorId || '' });
+      location.assign('checkout.html?' + params);
+      return;
+    }
     if (!Store.addToCart(p.id, { size: sel.size, color: p.hasColors ? sel.color : null, qty: 1 })) return;
     window.LUNA.openDrawer('cart');
-  });
+  }
+  root.querySelectorAll('[data-add]').forEach((btn) => btn.addEventListener('click', () => purchase(false)));
+  root.querySelectorAll('[data-buy]').forEach((btn) => btn.addEventListener('click', () => purchase(true)));
 
   // Wishlist
   wishBtn.addEventListener('click', () => window.LUNA.onWish(wishBtn, p.id));
