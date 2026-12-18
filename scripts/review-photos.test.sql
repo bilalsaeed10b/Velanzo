@@ -17,10 +17,10 @@ begin
  if public.review_photo(fid) is not null then raise exception 'rejected leak'; end if;
 end $check$;
 set local role authenticated;
-do $ begin
+do $permissions$ begin
   if exists (select from public.review_photos) then raise exception 'non-admin preview access'; end if;
   if has_column_privilege('authenticated','public.review_photos','jpeg','UPDATE')
     or has_table_privilege('anon','public.review_photos','SELECT')
   then raise exception 'unexpected photo permission'; end if;
-end $;
+end $permissions$;
 rollback;
