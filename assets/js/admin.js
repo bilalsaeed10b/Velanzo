@@ -170,21 +170,24 @@
     state.inquiries = q.error ? [] : q.data;
     state.inqError = q.error ? 'Inquiries table not found - run supabase/schema5-inquiries-ratelimit.sql.' : '';
     updateInqBadge();
-    const r = await sb.from('reviews').select('*, products(name), orders(order_number)').order('created_at', { ascending: false }).limit(1000);
+    const r = await sb.from('reviews').select('*, products(name), orders(order_number), review_photos(id,status,position)').order('created_at', { ascending: false }).limit(1000);
     state.reviews = r.error ? [] : r.data;
-    state.revError = r.error ? 'Reviews table not found - run supabase/schema17-reviews.sql.' : '';
+    state.revError = r.error ? 'Could not load reviews. ' + r.error.message : '';
     updateRevBadge();
   }
 
+  const pendingPhotos = x => x.review_photos?.some(photo => photo.status === 'pending');
+  const needsReview = x => x.status === 'pending' || pendingPhotos(x);
   function updateRevBadge() {
-    const n = (state.reviews || []).filter((x) => x.status === 'pending').length;
+    const n = (state.reviews || []).filter(needsReview).length;
     const b = $('[data-rev-badge]');
     b.textContent = n; b.hidden = !n;
   }
 
   function renderReviews() {
     const filter = $('[data-rev-filter]').value;
-    const list = (state.reviews || []).filter((x) => !filter || x.status === filter);
+    const list = (state.reviews || []).filter((x) => filter === 'pending' ? needsReview(x)
+      : filter === 'photos' ? pendingPhotos(x) : !filter || x.status === filter);
     $('[data-rev-count]').textContent = `(${list.length})`;
     if (!list.length) {
       $('[data-rev-table]').innerHTML = `<tr><td class="adm-hint" style="padding:1.4rem">${esc(state.revError || 'No reviews here.')}</td></tr>`;
@@ -196,13 +199,61 @@
         <td>${new Date(x.created_at).toLocaleDateString()}</td>
         <td>${esc(x.products ? x.products.name : 'Deleted product')}${x.orders ? `<br><span class="adm-hint">${esc(x.orders.order_number)}</span>` : ''}</td>
         <td style="white-space:nowrap;color:#e0a100">${'★'.repeat(x.rating)}<span style="color:#ccc">${'★'.repeat(5 - x.rating)}</span></td>
-        <td style="max-width:420px"><b>${esc(x.author)}</b><p class="adm-msg" style="margin:.3rem 0 0">${esc(x.body)}</p></td>
+        <td style="max-width:420px"><b>${esc(x.author)}</b><p class="adm-msg" style="margin:.3rem 0 0">${esc(x.body)}</p>
+          ${(x.review_photos || []).sort((a,b) => a.position-b.position).map(photo => `
+            <div data-photo-row="${photo.id}" style="margin:12px 0;min-width:190px">
+              <button type="button" class="adm-btn adm-btn--ghost" data-preview-review>View photo ${photo.position}</button>
+              <span class="adm-tag">${esc(photo.status)}</span>
+              <div class="adm-actions" style="margin-top:6px">
+                ${photo.status !== 'approved' ? '<button class="adm-btn" data-photo-set="approved" disabled>Approve</button>' : ''}
+                ${photo.status !== 'rejected' ? '<button class="adm-btn adm-btn--ghost" data-photo-set="rejected">Reject</button>' : ''}
+              </div>
+            </div>`).join('')}
+        </td>
         <td><span class="adm-tag ${x.status === 'pending' ? 'adm-tag--new' : ''}">${label[x.status]}</span></td>
         <td><div class="adm-actions">
           ${x.status !== 'published' ? `<button class="adm-btn" data-rev-set="published" data-id="${x.id}">Publish</button>` : ''}
           ${x.status !== 'hidden' ? `<button class="adm-btn adm-btn--ghost" data-rev-set="hidden" data-id="${x.id}">Hide</button>` : ''}
           <button class="adm-btn adm-btn--danger" data-rev-del="${x.id}">Delete</button>
         </div></td></tr>`).join('');
+    $$('[data-photo-row]').forEach(row => {
+      const id = row.dataset.photoRow;
+      const preview = $('[data-preview-review]', row);
+      preview.onclick = async () => {
+        preview.disabled = true;
+        try {
+          const { data, error } = await sb.from('review_photos').select('jpeg').eq('id', id).single();
+          if (error) throw error;
+          const bytes = Uint8Array.from(data.jpeg.slice(2).match(/../g), pair => parseInt(pair,16));
+          const src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+          try {
+            const dlg = document.createElement('dialog');
+            dlg.style.cssText = 'margin:auto;border:0;padding:10px;max-width:95vw';
+            dlg.innerHTML = '<button class="adm-btn" autofocus>Close photo</button><img alt="Review photo" style="display:block;max-width:88vw;max-height:78vh;margin-top:8px">';
+            const img = $('img', dlg);
+            img.src = src;
+            await img.decode();
+            dlg.onclick = () => dlg.close();
+            dlg.onclose = () => dlg.remove();
+            document.body.append(dlg);
+            dlg.showModal();
+            const approve = $('[data-photo-set="approved"]', row);
+            if (approve) approve.disabled = false;
+          } finally { URL.revokeObjectURL(src); }
+        } catch { toast('Could not open this photo. Please retry.'); }
+        finally { preview.disabled = false; }
+      };
+      $$('[data-photo-set]', row).forEach(btn => btn.onclick = async () => {
+        const status = btn.dataset.photoSet;
+        btn.disabled = true;
+        const { error } = await sb.from('review_photos').update({ status }).eq('id',id).select('id').single();
+        if (error) { btn.disabled = false; return toast('Could not update this photo.'); }
+        const review = list.find(x => x.review_photos.some(photo => photo.id === id));
+        review.review_photos.find(photo => photo.id === id).status = status;
+        updateRevBadge(); renderReviews();
+        toast('Photo ' + status + '.');
+      });
+    });
     $$('[data-rev-set]').forEach((b) => b.addEventListener('click', async () => {
       const { data, error } = await sb.from('reviews').update({ status: b.dataset.revSet }).eq('id', b.dataset.id).select('id');
       if (error || !data.length) return toast('Update failed: ' + (error ? error.message : 'no permission'));

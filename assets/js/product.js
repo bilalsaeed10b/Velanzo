@@ -440,8 +440,39 @@ window.LUNA.onReady(function () {
       <article class="review">
         <div class="review__top">${stars(r.rating)}<time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time></div>
         <p class="review__body">${esc(r.body)}</p>
+        ${(r.photos || []).map((id, i) => `<button type="button" data-review-photo="${esc(id)}" hidden aria-label="Enlarge customer photo ${i+1}" style="margin:8px 8px 8px 0;cursor:zoom-in"><img alt="Customer photo ${i+1}" width="84" height="98" style="object-fit:cover;border-radius:5px"></button>`).join('')}
         <p class="review__by">${esc(r.author)} <span>Verified buyer</span></p>
       </article>`).join('');
+    const loadPhoto = async (button) => {
+      try {
+        const data = await window.LUNA.api('/rest/v1/rpc/review_photo', {
+          method: 'POST', body: JSON.stringify({ p_id: button.dataset.reviewPhoto }),
+        });
+        if (!data) return;
+        const img = button.querySelector('img');
+        img.src = 'data:image/jpeg;base64,' + data;
+        await img.decode();
+        button.hidden = false;
+        button.onclick = () => {
+          const viewer = document.createElement('dialog');
+          viewer.style.cssText = 'margin:auto;padding:0;border:0;max-width:96vw;background:#111';
+          viewer.innerHTML = '<button aria-label="Close photo" style="position:absolute;right:8px;top:8px;background:white;color:black;width:40px;height:40px;border-radius:50%;font-size:24px">×</button><img alt="Customer photo" style="max-width:95vw;max-height:88vh;display:block">';
+          viewer.querySelector('img').src = img.src;
+          viewer.onclick = () => viewer.close();
+          viewer.onclose = () => viewer.remove();
+          document.body.append(viewer);
+          viewer.showModal();
+        };
+      } catch { /* Leave the text readable if a photo is unavailable. */ }
+    };
+    const showPhotos = article => article.querySelectorAll('[data-review-photo]').forEach(loadPhoto);
+    const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        showPhotos(entry.target);
+      }
+    }, { rootMargin: '200px' });
+    listEl.querySelectorAll('.review').forEach(article => observer ? observer.observe(article) : showPhotos(article));
     // Rich results: only real, published reviews from this page.
     window.LUNA.setSEO({ jsonld: window.LUNA.seo.productSEO(p, window.LUNA.categories, data).jsonld });
   }
@@ -459,16 +490,70 @@ window.LUNA.onReady(function () {
       <div class="field"><label class="pdp__label" for="rv-contact">Phone or email used at checkout *</label><input class="input" id="rv-contact" name="contact" required maxlength="200" autocomplete="tel" spellcheck="false" /></div>
       <div class="field"><label class="pdp__label" for="rv-name">Your name *</label><input class="input" id="rv-name" name="name" required maxlength="60" autocomplete="name" /><small class="reviews__note">Shown as first name and last initial.</small></div>
       <div class="field"><label class="pdp__label" for="rv-body">Your review *</label><textarea class="textarea" id="rv-body" name="body" required minlength="10" maxlength="2000" placeholder="Fit, fabric, quality…"></textarea></div>
-      <p class="quote__err" data-review-err hidden></p>
+      <div class="field">
+        <label class="pdp__label" for="rv-photos">Add photos (optional)</label>
+        <input id="rv-photos" type="file" multiple accept="image/jpeg,image/png,image/webp" style="width:100%" aria-describedby="rv-hint">
+        <small id="rv-hint" class="reviews__note">Up to 3 JPG, PNG or WebP photos, 10 MB each. Only approved photos will be public.</small>
+        <div data-previews style="display:flex;gap:10px;flex-wrap:wrap"></div>
+      </div>
+      <p class="quote__err" data-review-err hidden role="alert"></p>
       <button type="submit" class="btn btn--block">Submit Review</button>
     </form>
     <div class="quote__form" data-review-done hidden>
       <div class="quote__head"><h3>Thank you!</h3><button type="button" class="iconbtn" aria-label="Close" data-review-close>&times;</button></div>
-      <p class="quote__sub">Your review has been received and will appear on this page shortly.</p>
+      <p class="quote__sub">We received your review. Our team checks reviews and photos separately before publishing them.</p>
     </div>`;
   document.body.appendChild(rdlg);
   const rform = rdlg.querySelector('[data-review-form]');
   const rerr = rdlg.querySelector('[data-review-err]');
+  const picker = rdlg.querySelector('#rv-photos');
+  const previews = rdlg.querySelector('[data-previews]');
+  const photos = [];
+  const sendReview = rform.querySelector('[type="submit"]');
+  async function compressPhoto(file) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10000000)
+      throw Error('Choose a JPG, PNG or WebP up to 10 MB.');
+    const image = new Image();
+    image.src = URL.createObjectURL(file);
+    try { await image.decode(); }
+    catch { throw Error('Could not read this photo. Please choose another.'); }
+    finally { URL.revokeObjectURL(image.src); }
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    for (const edge of [1024, 800, 600, 400]) {
+      const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const jpeg = canvas.toDataURL('image/jpeg', 0.8);
+      if (jpeg.startsWith('data:image/jpeg;base64,') && jpeg.length <= 204823) return jpeg;
+    }
+    throw Error('Please choose a smaller photo.');
+  }
+  function drawPreviews() {
+    previews.innerHTML = photos.map((src, i) => `<button type="button" aria-label="Remove photo ${i+1}" style="font-size:12px"><img src="${src}" alt="" width="72" height="72" style="display:block;object-fit:cover;border-radius:4px">Remove</button>`).join('');
+    previews.querySelectorAll('button').forEach((button, i) => {
+      button.onclick = () => { photos.splice(i,1); drawPreviews(); rerr.hidden = true; };
+    });
+  }
+  picker.onchange = async () => {
+    const files = [...picker.files];
+    picker.value = '';
+    picker.disabled = sendReview.disabled = true;
+    rerr.hidden = true;
+    try {
+      if (files.length + photos.length > 3) throw Error('Choose up to 3 photos in total.');
+      for (const file of files) photos.push(await compressPhoto(file));
+    } catch (e) {
+      rerr.textContent = e.message;
+      rerr.hidden = false;
+    } finally {
+      drawPreviews();
+      picker.disabled = sendReview.disabled = false;
+    }
+  };
   root.querySelector('[data-review-open]').addEventListener('click', () => {
     rform.hidden = false; rdlg.querySelector('[data-review-done]').hidden = true; rerr.hidden = true;
     rdlg.showModal();
@@ -486,19 +571,22 @@ window.LUNA.onReady(function () {
     if (f.name.value.trim().length < 2) return fail('Please enter your name.', f.name);
     if (f.body.value.trim().length < 10) return fail('Please write at least a sentence about the product.', f.body);
     const btn = rform.querySelector('[type="submit"]');
-    btn.disabled = true; btn.textContent = 'Sending…'; rerr.hidden = true;
+    if (btn.disabled) return;
+    picker.disabled = previews.inert = btn.disabled = true; btn.textContent = 'Sending…'; rerr.hidden = true;
     try {
-      await window.LUNA.api('/rest/v1/rpc/submit_review', {
+      await window.LUNA.api('/rest/v1/rpc/' + (photos.length ? 'submit_review_with_photos' : 'submit_review'), {
         method: 'POST',
         body: JSON.stringify({
           p_order_number: f.order.value.trim(), p_contact: f.contact.value.trim(), p_product_id: p.id,
           p_name: f.name.value.trim(), p_rating: rating, p_body: f.body.value.trim(),
+          p_photos: photos.length ? photos.map(src => src.split(',')[1]) : undefined,
         }),
       });
+      photos.length = 0; drawPreviews();
       rform.reset(); rform.hidden = true;
       rdlg.querySelector('[data-review-done]').hidden = false;
     } catch (err) {
       fail(/rate limit|too many/i.test(err.message) ? 'Too many attempts. Please try again later.' : err.message);
-    } finally { btn.disabled = false; btn.textContent = 'Submit Review'; }
+    } finally { picker.disabled = previews.inert = btn.disabled = false; btn.textContent = 'Submit Review'; }
   });
 });
