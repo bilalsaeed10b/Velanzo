@@ -18,6 +18,7 @@ window.LUNA.onReady(() => {
   const pieces = new Map();
   let items, index, filter, color, hoverTimer;
   const mobile = matchMedia('(max-width:680px)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
   const pad = n => String(n).padStart(2,'0');
   const wrap = n => (n % items.length + items.length) % items.length;
   const starting = filters.find(f => f[0] === params.get('rack')) || filters[0];
@@ -47,19 +48,29 @@ window.LUNA.onReady(() => {
     const image = new Image();
     image.alt = '';
     image.draggable = false;
-    image.onload = () => measure(image);
-    button.append(image);
+    const profile = document.createElement('canvas');
+    profile.setAttribute('aria-hidden','true');
+    image.onload = () => {
+      measure(image);
+      L.drawRackProfile(profile,p,image);
+    };
+    image.onerror = () => L.drawRackProfile(profile,p,image);
+    button.append(image,profile);
+    button.ontransitionend = e => {
+      if (e.target === button && e.propertyName === 'opacity' && button.classList.contains('away')) button.hidden = true;
+    };
     button.onclick = () => {
       if (dragged) return;
       if (p === items[index]) $('shop').click();
       else select(items.indexOf(p));
     };
+    // A moving hanger passing beneath a stationary pointer must not advance again.
     button.onpointermove = e => {
       if (e.pointerType !== 'mouse' || e.buttons || p === items[index] || !(e.movementX || e.movementY)) return;
       clearTimeout(hoverTimer);
       hoverTimer = setTimeout(() => {
         if (button.matches(':hover') && items.includes(p)) select(items.indexOf(p));
-      }, 230);
+      }, 140);
     };
     button.onpointerleave = () => clearTimeout(hoverTimer);
     pieces.set(p, button);
@@ -71,9 +82,9 @@ window.LUNA.onReady(() => {
     const width = stage.clientWidth;
     const height = stage.clientHeight - (mobile.matches ? 40 : 58);
     const center = Math.min(width * .58, height * .82);
-    const limit = mobile.matches ? 2 : Math.min(5, Math.max(2, Math.floor(width/235)));
+    const limit = mobile.matches ? 2 : Math.min(5, Math.max(2, Math.floor(width/275)));
     const side = Math.min(limit, Math.ceil((items.length-1)/2));
-    const gap = Math.min(height*.4,Math.max(29, (width * (mobile.matches ? .52 : .445) - center/2) / (side + .35)));
+    const gap = Math.min(height*.4,Math.max(29, (width * (mobile.matches ? .50 : .445) - center/2) / (side + .35)));
     const visible = new Set();
     for (let d = -Math.min(side, Math.floor((items.length-1)/2)); d <= side; d++) {
       const p = items[wrap(index+d)];
@@ -82,13 +93,20 @@ window.LUNA.onReady(() => {
       const img = button.firstChild;
       const main = !d;
       const source = main && color && p.mainGroups.find(g => g.byColor[color.id]);
-      const src = L.thumb(source ? source.byColor[color.id] : p.images[0]);
+      const src = (!main && img.getAttribute('src')) || L.thumb(source ? source.byColor[color.id] : p.images[0]);
       if (img.getAttribute('src') !== src) {
         img.style.removeProperty('--offset');
         img.src = src;
       }
       const x = main ? 0 : Math.sign(d) * (center/2 + gap * (Math.abs(d)-.38));
+      // Re-enter at the rail end instead of flying across the selected garment.
+      const previous = Number(button.dataset.slot);
+      const wraps = previous * d < 0 && Math.abs(previous-d) > side;
+      const entering = button.hidden || wraps || !button.hasAttribute('data-slot');
+      if (previous !== d) button.entry?.cancel();
+      button.dataset.slot = d;
       button.hidden = false;
+      button.classList.remove('away');
       button.classList.toggle('active',main);
       button.style.setProperty('--x',x+'px');
       // The flat-lay trouser cover needs a clip hanger. Replacement photos
@@ -96,13 +114,29 @@ window.LUNA.onReady(() => {
       button.classList.toggle('clipped',p.category === 'trousers' && p.images[0].includes('/d0e6dc76-'));
       button.style.setProperty('--width',center+'px');
       button.style.setProperty('--hit',Math.min(center,gap)+'px');
-      const turn = Math.acos(Math.min(.42, gap / center * 1.08)) * 180 / Math.PI;
-      button.style.setProperty('--turn',(d<0 ? turn : -turn)+'deg');
+      button.style.setProperty('--profile',Math.min(height*.31,gap*1.52)+'px');
+      if (d) {
+        button.style.setProperty('--turn',(d<0 ? 68 : -68)+'deg');
+        button.style.setProperty('--facing',d<0 ? -1 : 1);
+      }
       button.style.zIndex = 10 - Math.abs(d);
+      if (entering && d && !reduceMotion.matches && button.animate) {
+        const offset = Math.sign(d)*gap*.68;
+        button.entry = button.animate([
+          {transform:'translateX(calc(-50% + '+(x+offset)+'px))',opacity:0},
+          {transform:'translateX(calc(-50% + '+x+'px))',opacity:1}
+        ],{duration:640,easing:'cubic-bezier(.22,.72,.2,1)'});
+      }
       button.tabIndex = -1;
       button.setAttribute('aria-label',(main ? 'Shop ' : 'Show ')+p.name);
     }
-    pieces.forEach((button,p) => { if (!visible.has(p)) button.hidden = true; });
+    pieces.forEach((button,p) => {
+      if (visible.has(p) || button.classList.contains('away')) return;
+      button.entry?.cancel();
+      button.classList.add('away');
+      if (reduceMotion.matches) button.hidden = true;
+      button.style.setProperty('--x',Math.sign(parseFloat(button.style.getPropertyValue('--x')))*(width/2+gap)+'px');
+    });
   }
 
   function choose(c) {
@@ -163,7 +197,7 @@ window.LUNA.onReady(() => {
   $('prev').onclick = () => select(index-1);
   $('next').onclick = () => select(index+1);
   $('shop').addEventListener('click', e => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || reduceMotion.matches) return;
     clearTimeout(hoverTimer);
     $('rack').classList.add('leaving');
   });
@@ -185,12 +219,19 @@ window.LUNA.onReady(() => {
     if (start === undefined || !e.isPrimary || Math.abs(e.clientX-start)<10) return;
     dragged = true;
     stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+    stage.style.setProperty('--drag', Math.tanh((e.clientX-start)/130)*48+'px');
   };
-  stage.onpointercancel = () => { start = undefined; };
+  function release() {
+    stage.classList.remove('dragging');
+    stage.style.removeProperty('--drag');
+    start = undefined;
+  }
+  stage.onpointercancel = release;
   stage.onpointerup = e => {
     if (start === undefined) return;
     const dx = e.clientX-start;
-    start = undefined;
+    release();
     if (Math.abs(dx)>32) select(index-Math.sign(dx));
   };
   $('rack').hidden = false;
