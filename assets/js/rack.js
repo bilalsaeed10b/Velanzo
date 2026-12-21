@@ -108,7 +108,7 @@ window.LUNA.onReady(() => {
       button.classList.toggle('clipped',p.category === 'trousers' && p.images[0].includes('/d0e6dc76-'));
       button.style.setProperty('--width',center+'px');
       button.style.setProperty('--hit',Math.min(center,gap)+'px');
-      const turn = Math.acos(Math.min(.42, gap / center * 1.08)) * 180 / Math.PI;
+      const turn = Math.acos(Math.min(.46, gap / center * 1.18)) * 180 / Math.PI;
       button.style.setProperty('--turn',(d<0 ? turn : -turn)+'deg');
       button.style.zIndex = 10 - Math.abs(d);
       if (entering && d && !reduceMotion.matches && button.animate) {
