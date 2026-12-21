@@ -48,14 +48,8 @@ window.LUNA.onReady(() => {
     const image = new Image();
     image.alt = '';
     image.draggable = false;
-    const profile = document.createElement('canvas');
-    profile.setAttribute('aria-hidden','true');
-    image.onload = () => {
-      measure(image);
-      L.drawRackProfile(profile,p,image);
-    };
-    image.onerror = () => L.drawRackProfile(profile,p,image);
-    button.append(image,profile);
+    image.onload = () => measure(image);
+    button.append(image);
     button.ontransitionend = e => {
       if (e.target === button && e.propertyName === 'opacity' && button.classList.contains('away')) button.hidden = true;
     };
@@ -82,9 +76,9 @@ window.LUNA.onReady(() => {
     const width = stage.clientWidth;
     const height = stage.clientHeight - (mobile.matches ? 40 : 58);
     const center = Math.min(width * .58, height * .82);
-    const limit = mobile.matches ? 2 : Math.min(5, Math.max(2, Math.floor(width/275)));
+    const limit = mobile.matches ? 2 : Math.min(5, Math.max(2, Math.floor(width/235)));
     const side = Math.min(limit, Math.ceil((items.length-1)/2));
-    const gap = Math.min(height*.4,Math.max(29, (width * (mobile.matches ? .50 : .445) - center/2) / (side + .35)));
+    const gap = Math.min(height*.4,Math.max(29, (width * (mobile.matches ? .52 : .445) - center/2) / (side + .35)));
     const visible = new Set();
     for (let d = -Math.min(side, Math.floor((items.length-1)/2)); d <= side; d++) {
       const p = items[wrap(index+d)];
@@ -114,11 +108,8 @@ window.LUNA.onReady(() => {
       button.classList.toggle('clipped',p.category === 'trousers' && p.images[0].includes('/d0e6dc76-'));
       button.style.setProperty('--width',center+'px');
       button.style.setProperty('--hit',Math.min(center,gap)+'px');
-      button.style.setProperty('--profile',Math.min(height*.31,gap*1.52)+'px');
-      if (d) {
-        button.style.setProperty('--turn',(d<0 ? 68 : -68)+'deg');
-        button.style.setProperty('--facing',d<0 ? -1 : 1);
-      }
+      const turn = Math.acos(Math.min(.42, gap / center * 1.08)) * 180 / Math.PI;
+      button.style.setProperty('--turn',(d<0 ? turn : -turn)+'deg');
       button.style.zIndex = 10 - Math.abs(d);
       if (entering && d && !reduceMotion.matches && button.animate) {
         const offset = Math.sign(d)*gap*.68;
