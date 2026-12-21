@@ -73,7 +73,6 @@
             <a class="nav__link" href="coming-soon.html?dept=custom">Custom Designs</a>
           </nav>
         </div>
-        <a class="logo" href="index.html" aria-label="Velanzo home">${logoHTML()}</a>
         <div class="header__right">
           <form class="search" role="search" onsubmit="return LUNA.doSearch(event)">
             <span class="search__icon">${I.search}</span>
@@ -91,6 +90,7 @@
             <span class="iconbtn__badge" data-cart-badge aria-hidden="true" hidden></span>
           </button>
         </div>
+        <a class="logo" href="/" aria-label="Velanzo home">${logoHTML()}</a>
       </div>
     </header>`;
   }

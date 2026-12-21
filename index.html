@@ -29,7 +29,8 @@
   <meta name="theme-color" content="#ffffff" />
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css" />
-  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/home.css?v=rail1" />
+  <link rel="stylesheet" href="assets/css/rack.css?v=rail1" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
   <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
@@ -48,7 +49,7 @@
   </script>
   <!-- End Meta Pixel Code -->
 </head>
-<body data-overlay-header="true">
+<body>
   <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
@@ -56,46 +57,32 @@
 
   <main>
     <h1 class="sr-only">Velanzo - Modern Clothing Brand in Karachi, Pakistan</h1>
-    <!-- Hero slider (same images) -->
-    <section class="hero" aria-label="Featured">
-      <div class="hero__slides">
-        <div class="hero__slide is-active">
-          <picture><source type="image/webp" srcset="assets/images/seasonal_sale_banner-640.webp 640w, assets/images/seasonal_sale_banner.webp 1264w" sizes="100vw" /><img class="hero__img" src="assets/images/seasonal_sale_banner.jpg" alt="Velanzo modern clothing collection" width="1264" height="848" fetchpriority="high" /></picture>
-          <div class="hero__content">
-            <div>
-              <p class="eyebrow hero__eyebrow">New Season 2026</p>
-              <h2 class="hero__title">Made for Every Style</h2>
-              <a class="btn btn--light hero__cta" href="collection.html">Shop Men</a>
-            </div>
-          </div>
-        </div>
-        <div class="hero__slide hero__slide--aside">
-          <picture><source type="image/webp" srcset="assets/images/custom_prints_stacked_banner-640.webp 640w, assets/images/custom_prints_stacked_banner.webp 1264w" sizes="100vw" /><img class="hero__img" src="assets/images/custom_prints_stacked_banner.jpg" alt="Custom printed t-shirts by Velanzo" width="1264" height="848" loading="lazy" /></picture>
-          <div class="hero__content">
-            <div>
-              <p class="eyebrow hero__eyebrow">Your Creativity</p>
-              <h2 class="hero__title">Custom Designs</h2>
-              <a class="btn btn--light hero__cta" href="coming-soon.html?dept=custom">Custom Designs</a>
-            </div>
-          </div>
-        </div>
-        <div class="hero__slide">
-          <picture><source type="image/webp" srcset="assets/images/menswear_outfit_banner2-640.webp 640w, assets/images/menswear_outfit_banner2.webp 1264w" sizes="100vw" /><img class="hero__img" src="assets/images/menswear_outfit_banner2.jpg" alt="Velanzo clothing manufacturing and wholesale" width="1264" height="848" loading="lazy" /></picture>
-          <div class="hero__content">
-            <div>
-              <p class="eyebrow hero__eyebrow">We offer Manufacturing and Bulk Orders</p>
-              <h2 class="hero__title">Manufacturing &amp; Wholesaling</h2>
-              <button type="button" class="btn btn--light hero__cta" data-quote-open>Get Quotation</button>
-            </div>
-          </div>
-        </div>
+    <section class="studio" aria-label="Interactive clothing rack">
+      <div class="rack-nav">
+        <h2>The Rack</h2>
+        <div id="filters" aria-label="Filter the rack" role="group"></div>
+        <a href="collection.html" data-rack-grid><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Grid view</a>
       </div>
-      <div class="hero__dots">
-        <button class="hero__dot is-active" aria-label="Slide 1"></button>
-        <button class="hero__dot" aria-label="Slide 2"></button>
-        <button class="hero__dot" aria-label="Slide 3"></button>
+      <div id="rack" data-featured="1bb8a0fd-6ab3-418f-b650-c053dc990882" hidden>
+        <div id="stage" role="group" aria-label="Browse garments. Swipe or use the left and right arrow keys." tabindex="0">
+          <div class="rail"></div>
+          <div id="pieces"></div>
+        </div>
+        <div class="controls">
+          <button id="prev" aria-label="Previous product">←</button>
+          <span id="count"></span>
+          <button id="next" aria-label="Next product">→</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h3 id="name"></h3>
+          <div id="price"></div>
+        </div>
+        <div id="colors" role="group" aria-label="Choose colour"></div>
+        <a class="shop" id="shop">Shop now <span>↗</span></a>
       </div>
+      <p id="fallback"><a href="collection.html">Shop the full collection →</a></p>
     </section>
+    <div class="assurance">Cash on delivery <span>·</span> Check before you pay <span>·</span> 7-day exchanges</div>
 
     <!-- NEW IN (FEAR-style feature grid) -->
     <section class="section container">
@@ -188,9 +175,10 @@
   <script src="assets/js/data.js?v=20261217b" defer></script>
   <script src="assets/js/analytics.js" defer></script>
   <script src="assets/js/store.js?v=20261217b" defer></script>
-  <script src="assets/js/home-ui.js" defer></script>
+  <script src="assets/js/home-ui.js?v=rail1" defer></script>
   <script src="assets/js/home-footer.js" defer></script>
-  <script src="assets/js/home.js" defer></script>
+  <script src="assets/js/home.js?v=rail1" defer></script>
+  <script src="assets/js/rack.js?v=rail1" defer></script>
   <script src="assets/js/inquiry.js" defer></script>
   <script src="assets/js/home-fx.js" defer></script>
 </body>

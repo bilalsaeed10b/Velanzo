@@ -14,6 +14,9 @@ window.LUNA.onReady(() => {
       .map(c => [c.slug,c.label,p => p.category === c.slug]),
   ].filter(([, , match]) => available.some(match));
   const params = new URLSearchParams(location.search);
+  const grid = document.querySelector('[data-grid]');
+  const gridLink = document.querySelector('[data-rack-grid]');
+  const state = grid ? params : new URLSearchParams(history.state?.rackSelection);
   const stage = $('stage');
   const pieces = new Map();
   let items, index, filter, color, hoverTimer;
@@ -21,8 +24,8 @@ window.LUNA.onReady(() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
   const pad = n => String(n).padStart(2,'0');
   const wrap = n => (n % items.length + items.length) % items.length;
-  const starting = filters.find(f => f[0] === params.get('rack')) || filters[0];
-  const saved = params.get('piece');
+  const starting = filters.find(f => f[0] === state.get('rack')) || filters[0];
+  const saved = state.get('piece') || $('rack').dataset.featured;
 
   // Measure the hook inset on light catalogue backgrounds without changing
   // the source image. External photos can still render without canvas access.
@@ -135,12 +138,12 @@ window.LUNA.onReady(() => {
     color = c;
     $('colors').dataset.label = c?.name || '';
     for (const b of $('colors').children) b.setAttribute('aria-pressed',b.dataset.id === c?.id);
-    const url = new URL(location.href);
-    url.searchParams.set('rack',filter[0]);
-    url.searchParams.set('piece',p.id);
-    if (c) url.searchParams.set('color',c.id);
-    else url.searchParams.delete('color');
-    history.replaceState(null,'',url);
+    state.set('rack',filter[0]);
+    state.set('piece',p.id);
+    if (c) state.set('color',c.id);
+    else state.delete('color');
+    if (grid) history.replaceState(history.state,'','?'+state+location.hash);
+    else history.replaceState({...history.state, rackSelection: state.toString()},'');
     $('shop').href = L.productPath(p) + (c ? '?color='+encodeURIComponent(c.id) : '');
     layout();
   }
@@ -174,9 +177,15 @@ window.LUNA.onReady(() => {
     if ($('filters').scrollWidth > $('filters').clientWidth) {
       $('filters').scrollLeft += current.getBoundingClientRect().left - (window.innerWidth-current.offsetWidth)/2;
     }
-    document.querySelector('[data-grid]').innerHTML = items.map(L.productCardHTML).join('');
+    if (grid) grid.innerHTML = items.map(L.productCardHTML).join('');
+    if (gridLink) {
+      const slug = f[0];
+      gridLink.href = ['all','new'].includes(slug) ? 'collection.html'
+        : ['hoodies','sweatshirts'].includes(slug) ? 'collection.html?q='+slug
+        : L.collectionPath(slug);
+    }
     const found = initial ? items.findIndex(p => p.id === saved) : -1;
-    select(found >= 0 ? found : Math.floor((items.length-1)/2), initial && params.get('color'));
+    select(found >= 0 ? found : Math.floor((items.length-1)/2), initial && state.get('color'));
   }
   for (const f of filters) {
     const b = document.createElement('button');
