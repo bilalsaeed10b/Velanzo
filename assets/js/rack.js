@@ -1,0 +1,200 @@
+// Keep the rack local to this page. Product pages own sizing, cart and checkout.
+window.LUNA.onReady(() => {
+  const L = window.LUNA;
+  const $ = id => document.getElementById(id);
+  const available = L.products.filter(p => !p.soldOut && p.images.length);
+  if (!available.length) return;
+
+  const filters = [
+    ['all', 'All pieces', () => true],
+    ['new', 'New in', p => p.badge === 'new'],
+    ['hoodies', 'Hoodies', p => /hoodie/i.test(p.name)],
+    ['sweatshirts', 'Sweatshirts', p => p.category === 'sweatshirt' && !/hoodie/i.test(p.name)],
+    ...L.categories.filter(c => !['all','sweatshirt'].includes(c.slug))
+      .map(c => [c.slug,c.label,p => p.category === c.slug]),
+  ].filter(([, , match]) => available.some(match));
+  const params = new URLSearchParams(location.search);
+  const stage = $('stage');
+  const pieces = new Map();
+  let items, index, filter, color, hoverTimer;
+  const mobile = matchMedia('(max-width:680px)');
+  const pad = n => String(n).padStart(2,'0');
+  const wrap = n => (n % items.length + items.length) % items.length;
+  const starting = filters.find(f => f[0] === params.get('rack')) || filters[0];
+  const saved = params.get('piece');
+
+  // Measure the hook inset on light catalogue backgrounds without changing
+  // the source image. External photos can still render without canvas access.
+  function measure(img) {
+    if (!img.naturalWidth || new URL(img.src).origin !== location.origin) return;
+    const sample = document.createElement('canvas');
+    sample.width = 80;
+    sample.height = 160;
+    const ctx = sample.getContext('2d');
+    ctx.drawImage(img,0,0,80,160);
+    const pixels = ctx.getImageData(29,0,22,26).data;
+    for (let i=0; i<pixels.length; i+=4) {
+      if (pixels[i+3]>120 && pixels[i]+pixels[i+1]+pixels[i+2]<680) {
+        img.style.setProperty('--offset',-Math.floor(i/88)/1.6+'%');
+        break;
+      }
+    }
+  }
+
+  function makePiece(p) {
+    const button = document.createElement('button');
+    button.className = 'piece';
+    const image = new Image();
+    image.alt = '';
+    image.draggable = false;
+    image.onload = () => measure(image);
+    button.append(image);
+    button.onclick = () => {
+      if (dragged) return;
+      if (p === items[index]) $('shop').click();
+      else select(items.indexOf(p));
+    };
+    button.onpointermove = e => {
+      if (e.pointerType !== 'mouse' || e.buttons || p === items[index] || !(e.movementX || e.movementY)) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        if (button.matches(':hover') && items.includes(p)) select(items.indexOf(p));
+      }, 230);
+    };
+    button.onpointerleave = () => clearTimeout(hoverTimer);
+    pieces.set(p, button);
+    $('pieces').append(button);
+    return button;
+  }
+
+  function layout() {
+    const width = stage.clientWidth;
+    const height = stage.clientHeight - (mobile.matches ? 40 : 58);
+    const center = Math.min(width * .58, height * .82);
+    const limit = mobile.matches ? 2 : Math.min(5, Math.max(2, Math.floor(width/235)));
+    const side = Math.min(limit, Math.ceil((items.length-1)/2));
+    const gap = Math.min(height*.4,Math.max(29, (width * (mobile.matches ? .52 : .445) - center/2) / (side + .35)));
+    const visible = new Set();
+    for (let d = -Math.min(side, Math.floor((items.length-1)/2)); d <= side; d++) {
+      const p = items[wrap(index+d)];
+      visible.add(p);
+      const button = pieces.get(p) || makePiece(p);
+      const img = button.firstChild;
+      const main = !d;
+      const source = main && color && p.mainGroups.find(g => g.byColor[color.id]);
+      const src = L.thumb(source ? source.byColor[color.id] : p.images[0]);
+      if (img.getAttribute('src') !== src) {
+        img.style.removeProperty('--offset');
+        img.src = src;
+      }
+      const x = main ? 0 : Math.sign(d) * (center/2 + gap * (Math.abs(d)-.38));
+      button.hidden = false;
+      button.classList.toggle('active',main);
+      button.style.setProperty('--x',x+'px');
+      // The flat-lay trouser cover needs a clip hanger. Replacement photos
+      // with their own hanger automatically use the regular treatment.
+      button.classList.toggle('clipped',p.category === 'trousers' && p.images[0].includes('/d0e6dc76-'));
+      button.style.setProperty('--width',center+'px');
+      button.style.setProperty('--hit',Math.min(center,gap)+'px');
+      const turn = Math.acos(Math.min(.42, gap / center * 1.08)) * 180 / Math.PI;
+      button.style.setProperty('--turn',(d<0 ? turn : -turn)+'deg');
+      button.style.zIndex = 10 - Math.abs(d);
+      button.tabIndex = -1;
+      button.setAttribute('aria-label',(main ? 'Shop ' : 'Show ')+p.name);
+    }
+    pieces.forEach((button,p) => { if (!visible.has(p)) button.hidden = true; });
+  }
+
+  function choose(c) {
+    const p = items[index];
+    color = c;
+    $('colors').dataset.label = c?.name || '';
+    for (const b of $('colors').children) b.setAttribute('aria-pressed',b.dataset.id === c?.id);
+    const url = new URL(location.href);
+    url.searchParams.set('rack',filter[0]);
+    url.searchParams.set('piece',p.id);
+    if (c) url.searchParams.set('color',c.id);
+    else url.searchParams.delete('color');
+    history.replaceState(null,'',url);
+    $('shop').href = L.productPath(p) + (c ? '?color='+encodeURIComponent(c.id) : '');
+    layout();
+  }
+
+  function select(i, preferred) {
+    clearTimeout(hoverTimer);
+    index = wrap(i);
+    const p = items[index];
+    $('count').textContent = pad(index+1)+' / '+pad(items.length);
+    $('prev').hidden = $('next').hidden = items.length < 2;
+    $('name').textContent = p.name;
+    $('price').innerHTML = L.formatPrice(p.price)+(p.compareAt ? '<del>'+L.formatPrice(p.compareAt)+'</del>' : '');
+    const colors = p.hasColors ? p.colors : [];
+    $('colors').replaceChildren(...colors.map(c => {
+      const b = document.createElement('button');
+      b.title = c.name;
+      b.setAttribute('aria-label',c.name);
+      b.dataset.id = c.id;
+      b.style.setProperty('--swatch', /^#[a-f0-9]{3,8}$/i.test(c.hex) ? c.hex : '#aaa');
+      b.onclick = () => choose(c);
+      return b;
+    }));
+    choose(colors.find(c => c.id === preferred) || colors.find(c => c.id === p.mainGroups[0]?.mainColorId) || colors[0]);
+  }
+
+  function browse(f, initial=false) {
+    filter = f;
+    items = available.filter(f[2]);
+    for (const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.slug === f[0]);
+    const current = $('filters').querySelector('[aria-pressed=true]');
+    if ($('filters').scrollWidth > $('filters').clientWidth) {
+      $('filters').scrollLeft += current.getBoundingClientRect().left - (window.innerWidth-current.offsetWidth)/2;
+    }
+    document.querySelector('[data-grid]').innerHTML = items.map(L.productCardHTML).join('');
+    const found = initial ? items.findIndex(p => p.id === saved) : -1;
+    select(found >= 0 ? found : Math.floor((items.length-1)/2), initial && params.get('color'));
+  }
+  for (const f of filters) {
+    const b = document.createElement('button');
+    b.textContent = f[1];
+    b.dataset.slug = f[0];
+    b.onclick = () => browse(f);
+    $('filters').append(b);
+  }
+  $('prev').onclick = () => select(index-1);
+  $('next').onclick = () => select(index+1);
+  $('shop').addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    clearTimeout(hoverTimer);
+    $('rack').classList.add('leaving');
+  });
+  window.addEventListener('pageshow', () => $('rack').classList.remove('leaving'));
+  stage.onkeydown = e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      select(index + (e.key === 'ArrowRight' ? 1 : -1));
+    } else if (e.key === 'Enter') $('shop').click();
+  };
+  let start, dragged = false;
+  stage.onpointerdown = e => {
+    if (!e.isPrimary) return;
+    clearTimeout(hoverTimer);
+    dragged = false;
+    start = e.clientX;
+  };
+  stage.onpointermove = e => {
+    if (start === undefined || !e.isPrimary || Math.abs(e.clientX-start)<10) return;
+    dragged = true;
+    stage.setPointerCapture(e.pointerId);
+  };
+  stage.onpointercancel = () => { start = undefined; };
+  stage.onpointerup = e => {
+    if (start === undefined) return;
+    const dx = e.clientX-start;
+    start = undefined;
+    if (Math.abs(dx)>32) select(index-Math.sign(dx));
+  };
+  $('rack').hidden = false;
+  $('fallback').hidden = true;
+  browse(starting,true);
+  window.addEventListener('resize',layout);
+});

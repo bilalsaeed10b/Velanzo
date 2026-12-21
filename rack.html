@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>The Rack | Velanzo</title>
+  <link rel="icon" href="favicon.ico">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/rack.css">
+</head>
+<body>
+  <div data-slot="header"></div>
+  <main>
+    <section class="studio" aria-label="Interactive clothing rack">
+      <div class="rack-nav">
+        <h1>The Rack</h1>
+        <div id="filters" aria-label="Filter the rack" role="group"></div>
+        <a href="#browse"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Grid view</a>
+      </div>
+      <div id="rack" hidden>
+        <div id="stage" role="group" aria-label="Browse garments. Swipe or use the left and right arrow keys." tabindex="0">
+          <div class="rail"></div>
+          <div id="pieces"></div>
+        </div>
+        <div class="controls">
+          <button id="prev" aria-label="Previous product">←</button>
+          <span id="count"></span>
+          <button id="next" aria-label="Next product">→</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="name"></h2>
+          <div id="price"></div>
+        </div>
+        <div id="colors" role="group" aria-label="Choose colour"></div>
+        <a class="shop" id="shop">Shop now <span>↗</span></a>
+      </div>
+      <p id="fallback"><a href="collection.html">Shop the full collection →</a></p>
+    </section>
+    <div class="assurance">Cash on delivery <span>·</span> Check before you pay <span>·</span> 7-day exchanges</div>
+    <section id="browse" class="container section">
+      <div class="sec-head"><h2 class="sec-title">On the rack</h2><a href="collection.html">View all →</a></div>
+      <div data-grid class="grid-products"></div>
+    </section>
+    <a class="flagship" href="contact.html"><span>Visit our store</span> Korangi, Karachi ↗</a>
+  </main>
+  <div data-slot="footer"></div>
+  <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+  <script src="assets/js/catalog.js" defer></script>
+  <script src="assets/js/data.js?v=20261217b" defer></script>
+  <script src="assets/js/store.js?v=20261217b" defer></script>
+  <script src="assets/js/ui.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/inquiry.js" defer></script>
+  <script src="assets/js/rack.js" defer></script>
+</body>
+</html>
