@@ -60,6 +60,7 @@
       <div class="container header__inner">
         <div class="header__left">
           <button class="hamburger" data-open="mmenu" aria-label="Menu">${I.menu}</button>
+          <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-controls="product-search" aria-expanded="false" aria-label="Search">${I.search}</button>
           <nav class="nav">
             <a class="nav__link" href="collection.html?c=all&dept=men">Men</a>
             <a class="nav__link" href="coming-soon.html?dept=women">Women</a>
@@ -73,12 +74,13 @@
             <a class="nav__link" href="coming-soon.html?dept=custom">Custom Designs</a>
           </nav>
         </div>
+        <a class="logo" href="/" aria-label="Velanzo home">${logoHTML()}</a>
         <div class="header__right">
-          <form class="search" role="search" onsubmit="return LUNA.doSearch(event)">
+          <form class="search" id="product-search" role="search" onsubmit="return LUNA.doSearch(event)">
             <span class="search__icon">${I.search}</span>
             <input type="search" name="q" placeholder="Search" aria-label="Search products" />
+            <button class="search__submit" type="submit">Search</button>
           </form>
-          <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-label="Search">${I.search}</button>
           <button class="iconbtn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">${I.moon}${I.sun}</button>
           <a class="iconbtn" href="account.html" aria-label="Account">${I.user}</a>
           <button class="iconbtn" data-open="wishlist" aria-label="Wishlist">
@@ -90,7 +92,6 @@
             <span class="iconbtn__badge" data-cart-badge aria-hidden="true" hidden></span>
           </button>
         </div>
-        <a class="logo" href="/" aria-label="Velanzo home">${logoHTML()}</a>
       </div>
     </header>`;
   }
@@ -239,16 +240,29 @@
     document.body.style.overflow = '';
   }
   function wireDrawers() {
+    const search = document.querySelector('#product-search');
+    const toggle = document.querySelector('[data-open="search-mobile"]');
+    function setSearch(open) {
+      if (!search || !toggle) return;
+      search.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) search.querySelector('input').focus();
+    }
     document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search, [data-open="search-mobile"]')) setSearch(false);
       const opener = e.target.closest('[data-open]');
       if (opener) {
         const t = opener.dataset.open;
-        if (t === 'search-mobile') { LUNA.focusSearch(); return; }
+        if (t === 'search-mobile') { setSearch(!search.classList.contains('is-open')); return; }
         openDrawer(t);
       }
       if (e.target.closest('[data-close]') || e.target.matches('[data-overlay]')) closeDrawers();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawers(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (search?.classList.contains('is-open')) { setSearch(false); toggle.focus(); }
+      closeDrawers();
+    });
   }
   window.LUNA.openDrawer = openDrawer;
   window.LUNA.closeDrawers = closeDrawers;
@@ -403,10 +417,6 @@
     const q = new FormData(e.target).get('q').trim();
     if (q) location.href = `collection.html?c=all&dept=men&q=${encodeURIComponent(q)}`;
     return false;
-  };
-  window.LUNA.focusSearch = () => {
-    const inp = document.querySelector('.search input');
-    if (inp) inp.focus();
   };
 
   /* ---------- React to state changes ---------- */

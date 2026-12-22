@@ -1,7 +1,7 @@
 body { font-family:var(--font-body); }
 .studio {
-  --paper:#f7f6f2; --height:clamp(255px,41svh,515px);
-  background:radial-gradient(ellipse at 50% 46%,#fff 0%,var(--paper) 74%);
+  --paper:var(--cream,#f8f2e8); --height:clamp(255px,41svh,515px);
+  background:var(--paper);
   color:#16161a; padding:0 0 32px;text-align:center;
 }
 :root:not([data-theme="dark"]) body:has(#browse) .header {background:transparent;border:0}
@@ -14,9 +14,12 @@ body { font-family:var(--font-body); }
 #filters [aria-pressed=true] {color:#111;border-color:currentColor}
 #stage {position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;height:calc(var(--height) + 58px);cursor:grab}
 #stage:active {cursor:grabbing}
-#pieces {position:absolute;inset:0;transform:translateX(var(--drag,0));transition:transform .42s cubic-bezier(.22,.72,.2,1);mix-blend-mode:multiply}
+#pieces {position:absolute;inset:0;transform:translateX(0);transition:transform .42s cubic-bezier(.22,.72,.2,1);mix-blend-mode:multiply}
 #stage.dragging #pieces {transition:none}
-#stage {background:radial-gradient(ellipse at 50% 46%,#fff 0%,var(--paper) 90%)}
+#stage {background:var(--paper);contain:layout paint}
+#stage.economy .piece,#stage.economy .piece img {--glide:.28s ease-out}
+#stage.economy .piece:not(.active) img {transform:scaleX(var(--scale)) scale(.89)}
+#stage.economy .piece.active img {transform:none}
 .rail {position:absolute;top:35px;left:5%;right:5%;height:7px;border-radius:5px;
   background:linear-gradient(#8e8e8d,#fafaf8 23%,#a9aaa7 53%,#73736e 80%,#bdbdb9);
   box-shadow:0 5px 8px #28251e20}
@@ -32,7 +35,7 @@ body { font-family:var(--font-body); }
   transition:transform var(--glide)}
 .piece.active img {transform:perspective(5200px) rotateY(0deg) scale(1)}
 .piece:not(.active):hover img {transform:perspective(5200px) rotateY(var(--turn)) scale(.94)}
-.piece:after {content:"";position:absolute;bottom:5%;left:37%;width:26%;height:3%;border-radius:50%;background:#312a221a;filter:blur(7px);transition:all .4s}
+.piece:after {content:"";position:absolute;bottom:5%;left:37%;width:26%;height:3%;border-radius:50%;background:radial-gradient(ellipse,#312a2220,transparent 70%)}
 .piece.active:after {bottom:-2%;width:82%;left:9%}
 .piece img {position:relative;top:var(--offset,0px)}
 .piece.clipped img {padding-top:calc(var(--height)*.09);top:0}

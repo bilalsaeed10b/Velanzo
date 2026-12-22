@@ -102,3 +102,31 @@
 
   color-scheme: dark;
 }
+
+/* The storefront shares these overrides across the two header templates. */
+:root:not([data-theme="dark"]) body:not(.adm) {
+  --cream: #f8f2e8;
+  --bg: var(--cream);
+  --bg-muted: #efe6d8;
+  --bg-muted-2: #e7dbc9;
+  --line: #e4d9c9;
+  --line-2: #d5c6b1;
+  --surface: #fffaf2;
+  --glass: rgba(248,242,232,.9);
+  --veil: rgba(248,242,232,.65);
+}
+.logo__img--default { mix-blend-mode: multiply; }
+.header .header__inner { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+@media (min-width: 901px) { .header .header__right .search { min-width: 0; max-width: 240px; } }
+.header .search input { min-width: 0; }
+.header .header__right .iconbtn { flex: none; }
+@media (min-width: 901px) and (max-width: 1160px) {
+  .header .nav { gap: .9rem; }
+  .header .nav__link { font-size: 12px; }
+  .header .header__right { gap: 0; }
+}
+@media (max-width: 620px) {
+  .header .header__inner { gap: 4px; padding-inline: 8px; }
+  .header .header__right { gap: 0; }
+  .header .header__right .iconbtn { width: clamp(34px,11vw,42px); }
+}

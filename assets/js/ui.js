@@ -60,6 +60,7 @@
       <div class="container header__inner">
         <div class="header__left">
           <button class="hamburger" data-open="mmenu" aria-label="Menu">${I.menu}</button>
+          <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-controls="product-search" aria-expanded="false" aria-label="Search">${I.search}</button>
           <nav class="nav" aria-label="Main">
             <div class="nav__item">
               <a class="nav__link" href="collection.html">Men</a>
@@ -77,7 +78,6 @@
             <input type="search" name="q" placeholder="Search" aria-label="Search products" />
             <button class="search__submit" type="submit">Search</button>
           </form>
-          <button class="iconbtn iconbtn--mobile-search" data-open="search-mobile" aria-controls="product-search" aria-expanded="false" aria-label="Search">${I.search}</button>
           <button class="iconbtn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">${I.moon}${I.sun}</button>
           <a class="iconbtn" href="account.html" aria-label="Account">${I.user}</a>
           <button class="iconbtn" data-open="wishlist" aria-label="Wishlist">
