@@ -8,11 +8,11 @@ window.LUNA.onReady(async function () {
   if (new URLSearchParams(location.search).get('design') !== '1') return checkout();
   root.querySelector('[data-co-loading]').textContent = 'Loading Custom Designs...';
   try {
-    const studio = await import('./designer.js');
+    const studio = await import('./designer.js?v=photo2');
     studio.start(root,checkout);
   } catch (err) {
     console.error(err);
-    root.innerHTML = '<div class="co-done"><h1>Preview unavailable</h1><p>Check your connection and enable WebGL in your browser to use Custom Designs.</p><button class="btn" onclick="location.reload()">Try again</button></div>';
+    root.innerHTML = '<div class="co-done"><h1>Preview unavailable</h1><p>Please check your connection or send your design via <a href="https://wa.me/923141385681">WhatsApp</a> or <a href="https://www.instagram.com/velanzoclothing/">Instagram</a>.</p><button class="btn" onclick="location.reload()">Try again</button></div>';
   }
 });
 
@@ -101,6 +101,7 @@ function checkout(custom) {
       itemsEl.insertAdjacentHTML('beforeend',`
         <div class="co-sum-row"><span>Printing (${formatPrice(fee)} each)</span><span>${formatPrice(fee*item.qty)}</span></div>
         <img class="design-proof" src="data:image/jpeg;base64,${design.preview}" alt="Your final print placement">
+        ${design.settings.source==='estimate' ? '<p class="co-note"><b>Estimated back view.</b> Actual cut, details and colour may vary.</p>' : ''}
         <label><input type="checkbox" data-approve> I approve this ${design.settings.side} print and its placement.</label>`);
     }
     syncCity();

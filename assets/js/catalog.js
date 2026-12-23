@@ -167,6 +167,11 @@
     const allImages = Array.isArray(row.images) && row.images.length
       ? row.images.map((url) => localPhotos.get(url) || url) : [''];
     const ic = Array.isArray(row.image_colors) ? row.image_colors : [];
+    const backs = {};
+    for (const tag of ic) {
+      const id = toId(tag?.color);
+      if (id && typeof tag.back === 'string' && tag.back) backs[id] = localPhotos.get(tag.back) || tag.back;
+    }
     const mains = [], variants = [], legacySeq = {};
     allImages.forEach((url, i) => {
       const t = ic[i];
@@ -204,6 +209,7 @@
       compareAt: row.compare_at > row.price ? row.compare_at : null,
       discount: row.compare_at > row.price ? Math.round((row.compare_at - row.price) / row.compare_at * 100) : 0,
       colors, // [{id, name, hex}]
+      backs,
       hasColors: Array.isArray(row.colors) && row.colors.length > 0, // false -> 'Default' placeholder only
       sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['One Size'],
       sizeChart: row.size_chart && Array.isArray(row.size_chart.rows) && row.size_chart.rows.length ? row.size_chart : null,

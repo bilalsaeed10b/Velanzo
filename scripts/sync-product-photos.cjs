@@ -50,12 +50,12 @@ async function publishedSources(project, key) {
   const sources = new Set();
   for (let offset = 0; ; offset += 500) {
     const url = new URL('/rest/v1/products', project);
-    url.search = new URLSearchParams({ select: 'images', active: 'is.true', order: 'id.asc', limit: 500, offset });
+    url.search = new URLSearchParams({ select: 'images,image_colors', active: 'is.true', order: 'id.asc', limit: 500, offset });
     const response = await fetch(url, { headers: { apikey: key }, signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
     const rows = await response.json();
     if (!Array.isArray(rows) || (!offset && !rows.length)) throw new Error('Missing public catalog');
-    for (const row of rows) for (const source of row.images || []) {
+    for (const row of rows) for (const source of [...(row.images || []), ...(row.image_colors || []).map(tag => tag?.back).filter(Boolean)]) {
       if (sourceKey(source, project)) sources.add(source);
       else console.warn('Skipping photo outside supported public Storage paths.');
     }

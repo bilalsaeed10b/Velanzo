@@ -491,9 +491,9 @@
         const cid = toColorId(t.trim());
         variants.push({ url, colorId: cid, main: (legacySeq[cid] = (legacySeq[cid] || 0) + 1) - 1 });
       } else if (t && typeof t === 'object' && Number.isInteger(t.main)) {
-        variants.push({ url, colorId: toColorId(t.color), main: t.main });
+        variants.push({ url, colorId: toColorId(t.color), main: t.main, back: t.back });
       } else if (t && typeof t === 'object' && t.color) {
-        mains.push({ url, colorId: toColorId(t.color) });
+        mains.push({ url, colorId: toColorId(t.color), back: t.back });
       } else {
         mains.push({ url, colorId: '' }); // legacy colorless main
       }
@@ -636,6 +636,9 @@
       return `<option value="" ${curId ? '' : 'selected'} disabled>Pick color…</option>` +
         avail.map((c) => `<option value="${esc(c.id)}" ${c.id === curId ? 'selected' : ''}>${esc(label(c.id))}</option>`).join('');
     };
+    const backControl = (photo,key) => photo.back
+      ? `<button type="button" class="adm-hint" data-back-remove="${key}" title="Remove back photo"><img src="${esc(previewPhoto(photo.back))}" alt="Back" width="50" height="60" style="object-fit:contain">Remove back</button>`
+      : `<button type="button" class="adm-hint" data-back-add="${key}">+ Add back</button>`;
     $('[data-image-list]').innerHTML = g.mains.map((m, mi) => {
       const vs = g.variants.map((v, vi) => ({ ...v, vi })).filter((v) => v.main === mi);
       return `
@@ -648,6 +651,7 @@
             <button type="button" data-main-del="${mi}" title="Remove photo and its color images">✕</button>
           </div>
           <select class="adm-img-color" data-main-color="${mi}" title="Main photo color">${optionsFor(m.colorId)}</select>
+          ${backControl(m,'m'+mi)}
         </div>
         <div class="adm-variants">
           ${vs.map((v) => `
@@ -657,6 +661,7 @@
               <button type="button" data-variant-del="${v.vi}" title="Remove color image">✕</button>
             </div>
             <select class="adm-img-color" data-variant-color="${v.vi}" title="Color image's color">${optionsFor(v.colorId)}</select>
+            ${backControl(v,'v'+v.vi)}
           </div>`).join('')}
           <button type="button" class="adm-addtile" data-add-variant="${mi}" title="Add a color image for this photo">+</button>
         </div>
@@ -664,6 +669,9 @@
     }).join('') +
     `<button type="button" class="adm-addtile adm-addtile--main" data-add-main>+ ${g.mains.length ? 'Add photo' : 'Upload first photo'}</button>`;
 
+    const photoFor = key => (key[0] === 'm' ? g.mains : g.variants)[Number(key.slice(1))];
+    $$('[data-back-add]').forEach(b => b.onclick=()=>pickFiles({type:'back',photo:photoFor(b.dataset.backAdd)}));
+    $$('[data-back-remove]').forEach(b => b.onclick=()=>{ delete photoFor(b.dataset.backRemove).back; renderImages(); });
     $('[data-add-main]').addEventListener('click', () => pickFiles({ type: 'main' }));
     $$('[data-add-variant]').forEach((b) => b.addEventListener('click', () =>
       pickFiles({ type: 'variant', main: +b.dataset.addVariant })));
@@ -719,6 +727,7 @@
 
   function pickFiles(target) {
     state.uploadTarget = target;
+    $('[data-image-input]').multiple = target.type !== 'back';
     $('[data-image-input]').click();
   }
 
@@ -746,7 +755,8 @@
       }
       const data = { publicUrl: url };
       // No color yet - the user picks it from the dropdown (no auto-assign).
-      if (target.type === 'variant') state.gallery.variants.push({ url: data.publicUrl, colorId: '', main: target.main });
+      if (target.type === 'back') target.photo.back = url;
+      else if (target.type === 'variant') state.gallery.variants.push({ url: data.publicUrl, colorId: '', main: target.main });
       else state.gallery.mains.push({ url: data.publicUrl, colorId: '' });
       renderImages();
     }
@@ -792,7 +802,7 @@
       colors, // [{id, name, hex}]
       images: [...g.mains.map((m) => m.url), ...g.variants.map((v) => v.url)],
       // mains store { color:<colorId> }; color images store { color:<colorId>, main:<slotIndex> }
-      image_colors: [...g.mains.map((m) => ({ color: m.colorId })), ...g.variants.map((v) => ({ color: v.colorId, main: v.main }))],
+      image_colors: [...g.mains.map((m) => ({ color: m.colorId, back:m.back })), ...g.variants.map((v) => ({ color: v.colorId, main: v.main, back:v.back }))],
       active: form.active.checked,
       sold_out: form.sold_out.checked,
       stock: form.stock.value === '' ? null : Math.max(0, parseInt(form.stock.value, 10) || 0),
@@ -1019,28 +1029,27 @@
     if (!design?.thumb) return '';
     return `<button class="design-thumb" type="button" data-show-design="${order.id}">
       <img src="data:image/jpeg;base64,${esc(design.thumb)}" alt="Approved print for ${esc(order.order_number)}">
-      View 3D design</button>`;
+      View design</button>`;
   }
 
   async function showDesign(btn) {
     const order = state.orders.find(o => o.id === btn.dataset.showDesign);
     if (!order || btn.disabled) return;
     btn.disabled=true;
-    let model;
     const dialog=document.createElement('dialog');
     dialog.className='design-view';
     dialog.setAttribute('aria-label','Custom design');
     dialog.innerHTML=`<header><strong>${esc(order.order_number)} · Custom design</strong><button type="button">Close</button></header>
       <p role="status">Loading design...</p><div hidden>
         <section><div>Approved preview<img alt="Customer approved preview"></div>
-        <div>3D model · Drag to rotate<canvas aria-label="Rotatable print mockup"></canvas></div></section>
+        <div>Print artwork<img class="print-file" alt="Uploaded artwork"></div></section>
         <footer><a download="${esc(order.order_number)}-print.png">Download print PNG</a>
           <a download="${esc(order.order_number)}-proof.jpg">Download preview</a>
-          <button type="button">Reset view</button><input type="range" min="70" max="175" value="100" aria-label="Zoom"></footer>
+          </footer>
       </div>`;
     document.body.append(dialog);
     $('header button',dialog).onclick=()=>dialog.close();
-    dialog.onclose=()=>{ model?.dispose(); dialog.remove(); btn.disabled=false; };
+    dialog.onclose=()=>{ dialog.remove(); btn.disabled=false; };
     dialog.showModal();
     const status=$('[role=status]',dialog);
     try {
@@ -1049,25 +1058,14 @@
       if (error || !data) throw Error('Unable to load the design. Check your admin session.');
       const s=data.settings, item=order.order_items[0];
       const leg=['denim','trousers'].includes(s.kind) ? (s.leg===1?' / left leg':' / right leg') : '';
-      status.textContent=[item.name,item.color,item.size,'Qty '+item.qty,s.side+leg,'Print '+s.scale+'%',
+      status.textContent=[item.name,item.color,item.size,'Qty '+item.qty,(s.source==='estimate'?'Estimated back':s.side)+leg,'Print '+s.scale+'%',
         'X '+s.x+' / Y '+s.y,money(data.print_fee)+' printing per item'].filter(Boolean).join(' · ');
       const [artFile,proofFile]=$$('a',dialog);
-      artFile.href='data:image/png;base64,'+data.art;
+      $('.print-file',dialog).src=artFile.href='data:image/png;base64,'+data.art;
       $('img',dialog).src=proofFile.href='data:image/jpeg;base64,'+data.preview;
       $('div',dialog).hidden=false;
-      const image=new Image();
-      image.src=artFile.href;
-      const [{viewer}]=await Promise.all([import('./garment-v1.js'),image.decode()]);
-      if (!dialog.open) return;
-      model=viewer($('canvas',dialog));
-      model.update(s,image);
-      model.face(s.side);
-      const zoom=$('input',dialog);
-      zoom.oninput=()=>model.zoom(zoom.value/100);
-      $('footer button',dialog).onclick=()=>{model.face(s.side);zoom.value=100;model.zoom(1);};
     } catch(e) {
-      if ($('div',dialog).hidden) status.textContent=e.message;
-      else $('canvas',dialog).parentElement.textContent='3D preview unavailable. Use the saved customer preview.';
+      status.textContent=e.message;
     }
   }
 
