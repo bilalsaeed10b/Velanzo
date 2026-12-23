@@ -1,7 +1,7 @@
 body { font-family:var(--font-body); }
 .studio {
-  --paper:var(--cream,#f8f2e8); --height:clamp(255px,41svh,515px);
-  background:var(--paper);
+  --paper:#f7f6f2; --height:clamp(255px,41svh,515px);
+  background:radial-gradient(ellipse at 50% 46%,#fff 0%,var(--paper) 74%);
   color:#16161a; padding:0 0 32px;text-align:center;
 }
 :root:not([data-theme="dark"]) body:has(#browse) .header {background:transparent;border:0}
@@ -16,7 +16,7 @@ body { font-family:var(--font-body); }
 #stage:active {cursor:grabbing}
 #pieces {position:absolute;inset:0;transform:translateX(0);transition:transform .42s cubic-bezier(.22,.72,.2,1);mix-blend-mode:multiply}
 #stage.dragging #pieces {transition:none}
-#stage {background:var(--paper);contain:layout paint}
+#stage {background:radial-gradient(ellipse at 50% 46%,#fff 0%,var(--paper) 90%);contain:layout paint}
 #stage.economy .piece,#stage.economy .piece img {--glide:.28s ease-out}
 #stage.economy .piece:not(.active) img {transform:scaleX(var(--scale)) scale(.89)}
 #stage.economy .piece.active img {transform:none}

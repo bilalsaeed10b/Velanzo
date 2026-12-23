@@ -104,18 +104,6 @@
 }
 
 /* The storefront shares these overrides across the two header templates. */
-:root:not([data-theme="dark"]) body:not(.adm) {
-  --cream: #f8f2e8;
-  --bg: var(--cream);
-  --bg-muted: #efe6d8;
-  --bg-muted-2: #e7dbc9;
-  --line: #e4d9c9;
-  --line-2: #d5c6b1;
-  --surface: #fffaf2;
-  --glass: rgba(248,242,232,.9);
-  --veil: rgba(248,242,232,.65);
-}
-.logo__img--default { mix-blend-mode: multiply; }
 .header .header__inner { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 @media (min-width: 901px) { .header .header__right .search { min-width: 0; max-width: 240px; } }
 .header .search input { min-width: 0; }
@@ -144,7 +132,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: var(--bg-muted);
+  background: #efe6d8;
   mix-blend-mode: multiply;
 }
 :root:not([data-theme="dark"]) .fcard.is-sold .fcard__img { filter: grayscale(.3); }
