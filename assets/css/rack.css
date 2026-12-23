@@ -61,7 +61,8 @@ body { font-family:var(--font-body); }
 .shop {display:inline-flex;align-items:center;justify-content:center;gap:35px;background:#16161a;color:white;height:46px;width:212px;transition:background .2s}
 .shop:hover {background:#37373b}
 .shop span {font-size:17px}
-.assurance {background:var(--ink);color:var(--bg);gap:18px;font-size:12px;padding:15px 0}
+.assurance {background:var(--ink);color:var(--bg);gap:20px;font-size:16px;font-weight:500;padding:16px 12px}
+.assurance span + span {border-left:1px solid currentColor;padding-left:20px}
 .flagship {display:grid;gap:8px;text-align:center;background:var(--bg-muted);padding:50px 0;font:600 28px var(--font-display)}
 #browse {scroll-margin-top:var(--header-h)}
 #browse .sec-head a {font-size:14px}
@@ -78,12 +79,12 @@ body { font-family:var(--font-body); }
   .rail {left:-10px;right:-10px;height:5px;top:25px}
   .piece {top:21px}
   #stage {height:calc(var(--height) + 40px)}
-  .assurance {font-size:clamp(9px,2.64vw,12px);gap:6px}
+  .assurance {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:clamp(13px,3.5vw,15px);gap:0;padding:14px 0;line-height:1.35}
+  .assurance span,.assurance span + span {padding:0 6px;text-wrap:balance;align-self:stretch;display:grid;place-items:center}
   .shop {width:min(78%,340px)}
 }
 @media(max-width:360px){
   #browse .sec-head {flex-wrap:wrap}
-  .assurance {flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:no-preference){
   #rack.leaving .piece.active img {transform:scale(1.08)}

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/tokens.css" />
-  <link rel="stylesheet" href="assets/css/admin.css?v=a8afe89" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=msg21" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
   <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
@@ -116,12 +116,13 @@
       <section data-panel="orders" hidden>
         <div class="adm-panel-head">
           <h2>Orders <span class="adm-count" data-order-count></span></h2>
+          <div><button class="adm-btn" type="button" data-new-message>+ Messaging order</button>
           <select class="adm-select" data-order-filter>
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
-          </select>
+          </select></div>
         </div>
         <div class="adm-table-wrap"><table class="adm-table" data-order-table></table></div>
       </section>
@@ -169,6 +170,32 @@
   </div>
 
   <!-- ======== PRODUCT EDITOR ======== -->
+  <dialog class="adm-dialog" data-message-order aria-labelledby="message-title">
+    <form class="adm-editor" autocomplete="off">
+      <div class="adm-editor__head">
+        <h3 id="message-title">New messaging order</h3>
+        <button type="button" class="adm-btn adm-btn--ghost" data-dismiss>Cancel</button>
+      </div>
+      <div class="adm-editor__grid">
+        <label>Channel<select name="channel"><option>WhatsApp</option><option>Instagram</option><option>Messenger</option><option>Other</option></select></label>
+        <label>Customer name<input name="customer" required maxlength="120"></label>
+        <label>Phone<input name="phone" type="tel" required maxlength="40"></label>
+        <label>Email (optional)<input name="email" type="email" maxlength="254"></label>
+        <label>City<input name="city" required maxlength="100"></label>
+        <label>Shipping (PKR)<input name="shipping" required type="number" min="0" value="200"></label>
+        <label class="span2">Delivery address<textarea name="address" required maxlength="500" rows="2"></textarea></label>
+        <div class="span2" data-lines></div>
+        <div class="span2"><button type="button" class="adm-btn adm-btn--ghost" data-add-line>+ Add another item</button></div>
+        <span class="adm-hint span2">Saved as pending, unpaid and cash on delivery. Only catalog items with stock tracking deduct inventory. No customer notification is sent.</span>
+      </div>
+      <p class="adm-error" data-message-error role="alert" hidden></p>
+      <div class="adm-editor__foot">
+        <strong data-message-total aria-live="polite"></strong>
+        <button class="adm-btn" type="submit">Save order</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="adm-dialog" data-ad-links aria-labelledby="ad-title">
     <form method="dialog" class="adm-editor">
       <div class="adm-editor__head">
@@ -268,7 +295,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="assets/js/supabase-config.js"></script>
   <script src="assets/js/catalog.js"></script>
-  <script src="assets/js/admin.js?v=photos19"></script>
+  <script src="assets/js/admin.js?v=msg21"></script>
   <script src="assets/js/fx.js"></script>
 </body>
 </html>

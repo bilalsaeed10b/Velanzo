@@ -897,6 +897,122 @@
 
   const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
+  const messageDialog = $('[data-message-order]');
+  const messageForm = $('form', messageDialog);
+  const lines = $('[data-lines]', messageForm);
+  const customer = messageForm.elements;
+  const saveMessage = $('[type=submit]', messageForm);
+  const messageError = $('[data-message-error]', messageForm);
+  let requestId, manualShipping;
+
+  function updateMessageTotal() {
+    let sum = Number(customer.shipping.value);
+    for (const line of lines.children) {
+      sum += Number(line.elements.price.value) * Number(line.elements.qty.value);
+    }
+    $('[data-message-total]').textContent = 'Total ' + money(sum);
+  }
+
+  function refreshLines() {
+    [...lines.children].forEach((line,i) => {
+      $('legend',line).textContent = 'Item ' + (i+1);
+      $('button',line).hidden = lines.children.length === 1;
+    });
+    $('[data-add-line]').disabled = lines.children.length >= 50;
+    updateMessageTotal();
+  }
+
+  function addLine() {
+    const line = document.createElement('fieldset');
+    line.innerHTML = `<legend></legend>
+      <label class="span2">Article<select name="article" required>
+        <option value="">Choose an article</option><option value="custom">Custom item</option>
+        ${state.products.filter(p => p.active).map(p => {
+          const out = p.sold_out || p.stock === 0;
+          return `<option value="${esc(p.id)}" ${out ? 'disabled' : ''}>${esc(p.name)}${out ? ' (sold out)' : p.stock == null ? '' : ' ('+p.stock+' left)'}</option>`;
+        }).join('')}
+      </select></label>
+      <label class="span2" hidden>Custom item description<textarea name="description" maxlength="300" rows="2" disabled required></textarea></label>
+      <label data-size></label><label data-color></label>
+      <label>Quantity<input name="qty" type="number" min="1" max="20" required value="1"></label>
+      <label>Unit price (PKR)<input name="price" type="number" min="0" required></label>
+      <button type="button" class="adm-btn adm-btn--ghost">Remove item</button>`;
+    lines.append(line);
+    const fields = line.elements;
+    function variant(key, label, options, custom) {
+      const holder = $('[data-'+key+']',line);
+      holder.hidden = !custom && !options.length;
+      holder.textContent = label;
+      const input = document.createElement(custom ? 'input' : 'select');
+      input.name = key;
+      if (custom) input.maxLength = key === 'size' ? 60 : 80;
+      else {
+        input.required = !!options.length;
+        if (options.length > 1) input.add(new Option('Choose', ''));
+        options.forEach(value => input.add(new Option(value,value)));
+      }
+      holder.append(input);
+    }
+    fields.article.onchange = () => {
+      const custom = fields.article.value === 'custom';
+      const p = state.products.find(x => x.id === fields.article.value);
+      fields.description.disabled = fields.description.parentElement.hidden = !custom;
+      variant('size','Size',p?.sizes || [],custom);
+      variant('color','Colour',(p?.colors || []).map(c => c.name),custom);
+      fields.price.value = p?.price ?? '';
+      updateMessageTotal();
+    };
+    fields.article.onchange();
+    $('button',line).onclick = () => { line.remove(); refreshLines(); };
+    refreshLines();
+  }
+
+  $('[data-new-message]').onclick = () => {
+    messageForm.reset();
+    lines.replaceChildren();
+    manualShipping = false;
+    requestId = crypto.randomUUID();
+    messageError.hidden = true;
+    addLine();
+    messageDialog.showModal();
+    $('.adm-editor__grid',messageForm).scrollTop = 0;
+  };
+  $('[data-dismiss]',messageForm).onclick = () => messageDialog.close();
+  messageDialog.oncancel = e => { if (saveMessage.disabled) e.preventDefault(); };
+  $('[data-add-line]').onclick = () => { addLine(); lines.lastElementChild.elements.article.focus(); };
+  messageForm.oninput = e => {
+    if (e.target === customer.shipping) manualShipping = true;
+    if (e.target === customer.city && !manualShipping) customer.shipping.value = /karachi/i.test(customer.city.value) ? 0 : 200;
+    updateMessageTotal();
+  };
+  messageForm.onsubmit = async e => {
+    e.preventDefault();
+    if (saveMessage.disabled) return;
+    const details = {};
+    for (const k of ['customer','phone','email','address','city','shipping','channel']) details[k] = customer[k].value.trim();
+    const items = [...lines.children].map(line => Object.fromEntries(
+      [...line.elements].filter(f => f.name && !f.disabled).map(f => [f.name,f.value.trim()])));
+    messageError.hidden = true;
+    saveMessage.disabled = messageForm.inert = true;
+    saveMessage.textContent = 'Saving...';
+    try {
+      const {data,error} = await sb.rpc('add_message_order',{p_id:requestId,p_customer:details,p_items:items});
+      if (error) throw error;
+      messageDialog.close();
+      state.orderFilter = $('[data-order-filter]').value = '';
+      toast('Order ' + data + ' saved');
+      await loadAll();
+      renderTab();
+    } catch (err) {
+      if (!messageDialog.open) return toast('Order saved. Refresh to reload orders.');
+      messageError.textContent = err.message || 'Could not save. Try again.';
+      messageError.hidden = false;
+    } finally {
+      saveMessage.disabled = messageForm.inert = false;
+      saveMessage.textContent = 'Save order';
+    }
+  };
+
   function renderOrders() {
     const list = state.orders.filter((o) => !state.orderFilter || o.status === state.orderFilter);
     $('[data-order-count]').textContent = `(${list.length})`;
@@ -909,7 +1025,7 @@
       list.map((o) => {
         const items = o.order_items || [];
         return `<tr>
-        <td><b>${esc(o.order_number)}</b></td>
+        <td><b>${esc(o.order_number)}</b>${o.message_channel ? `<br><span class="adm-tag">${esc(o.message_channel)}</span>` : ""}</td>
         <td>${new Date(o.created_at).toLocaleDateString()}</td>
         <td>${esc(o.customer_name)}</td>
         <td>${esc(o.city || '-')}</td>
@@ -936,7 +1052,7 @@
         <div>
           <span class="adm-label">Delivery</span>
           <p style="margin:.2rem 0">${esc(o.customer_name)}<br>${esc(o.address)}${o.city ? ', ' + esc(o.city) : ''}<br>
-          ${esc(o.phone || '')}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></p>
+          ${esc(o.phone || '')}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}</p>
           <span class="adm-hint">Last updated ${new Date(o.updated_at).toLocaleString()}</span>
         </div>
       </div></td></tr>`;
