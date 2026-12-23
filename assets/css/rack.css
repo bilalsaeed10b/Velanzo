@@ -71,7 +71,7 @@ body { font-family:var(--font-body); }
   #filters button {font-size:10px}
 }
 @media(max-width:680px){
-  .studio {--height:min(38vw,38svh);padding-bottom:24px}
+  .studio {--height:min(51vw,46svh);padding-bottom:24px}
   .rail {left:-10px;right:-10px;height:5px;top:25px}
   .piece {top:21px}
   #stage {height:calc(var(--height) + 40px)}

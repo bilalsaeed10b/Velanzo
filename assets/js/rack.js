@@ -90,7 +90,9 @@ window.LUNA.onReady(() => {
     // Give every hanger an equal, front-facing slot. Fit fewer on narrow rails.
     const limit = mobile.matches ? 1 : Math.min(economy ? 2 : 4, Math.max(1, Math.floor((width/(height*.73)-1)/2)));
     const side = Math.min(limit, Math.ceil((items.length-1)/2));
-    const gap = Math.min(height*.95, width*(mobile.matches ? .99 : .94)/(2*side+1));
+    // Let the outer garments peek in at the edges on phones.
+    const gap = mobile.matches ? Math.min(height*.95,width*.42)
+      : Math.min(height*.95,width*.94/(2*side+1));
     stage.style.setProperty('--width',Math.min(height*.82,gap*.94)+'px');
     const visible = new Set();
     for (let d = -Math.min(side, Math.floor((items.length-1)/2)); d <= side; d++) {
