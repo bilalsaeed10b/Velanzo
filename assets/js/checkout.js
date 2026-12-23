@@ -3,7 +3,20 @@
    Orders go through the Supabase `place_order` RPC: the server computes
    prices and shipping (client input is never trusted for totals).
    ============================================================ */
-window.LUNA.onReady(function () {
+window.LUNA.onReady(async function () {
+  const root = document.querySelector('[data-checkout]');
+  if (new URLSearchParams(location.search).get('design') !== '1') return checkout();
+  root.querySelector('[data-co-loading]').textContent = 'Loading Custom Designs...';
+  try {
+    const studio = await import('./designer.js');
+    studio.start(root,checkout);
+  } catch (err) {
+    console.error(err);
+    root.innerHTML = '<div class="co-done"><h1>Preview unavailable</h1><p>Check your connection and enable WebGL in your browser to use Custom Designs.</p><button class="btn" onclick="location.reload()">Try again</button></div>';
+  }
+});
+
+function checkout(custom) {
   const { Store, getProduct, formatPrice, esc } = window.LUNA;
   const root = document.querySelector('[data-checkout]');
   if (!root) return;
@@ -30,8 +43,12 @@ window.LUNA.onReady(function () {
   // A direct purchase is independent of the saved bag. Only carry the
   // selection in the URL and resolve product details from live inventory.
   const params = new URLSearchParams(location.search);
-  let directItem = null;
-  if (params.has('buy')) {
+  let directItem = custom?.item || null;
+  if (custom) {
+    const heading = form.querySelector('.co-head');
+    heading.innerHTML = '<h2>Your design</h2><button class="co-edit" type="button">Edit design</button>';
+    heading.querySelector('button').onclick = () => { if (!submitBtn.disabled) custom.edit(); };
+  } else if (params.has('buy')) {
     const product = getProduct(params.get('buy'));
     const size = params.get('size');
     const color = product?.colors.find((c) => c.id === params.get('color'));
@@ -46,7 +63,7 @@ window.LUNA.onReady(function () {
     heading.innerHTML = `<h2>Your order</h2><a class="co-edit" href="${esc(window.LUNA.productPath(product))}">Change selection</a>`;
   }
   const orderItems = () => directItem ? [directItem] : Store.cart;
-  const subtotal = () => directItem ? getProduct(directItem.id).price : Store.subtotal();
+  const subtotal = () => directItem ? (getProduct(directItem.id).price + (custom?.fee || 0)) * directItem.qty : Store.subtotal();
 
   const currentCity = () => (citySel.value === '__other' ? form.city_other.value.trim() : citySel.value);
 
@@ -64,7 +81,7 @@ window.LUNA.onReady(function () {
       checkoutStarted = true;
       window.LUNA.track('InitiateCheckout', {
         content_ids: cart.map((i) => i.id), content_type: 'product',
-        num_items: directItem ? 1 : Store.cartCount(), value: subtotal(), currency: 'PKR',
+        num_items: directItem ? directItem.qty : Store.cartCount(), value: subtotal(), currency: 'PKR',
       });
     }
     itemsEl.innerHTML = cart.map((item) => {
@@ -79,6 +96,13 @@ window.LUNA.onReady(function () {
         <div>${formatPrice(p.price * item.qty)}</div>
       </div>`;
     }).join('');
+    if (custom) {
+      const {design,item,fee}=custom;
+      itemsEl.insertAdjacentHTML('beforeend',`
+        <div class="co-sum-row"><span>Printing (${formatPrice(fee)} each)</span><span>${formatPrice(fee*item.qty)}</span></div>
+        <img class="design-proof" src="data:image/jpeg;base64,${design.preview}" alt="Your final print placement">
+        <label><input type="checkbox" data-approve> I approve this ${design.settings.side} print and its placement.</label>`);
+    }
     syncCity();
   }
 
@@ -160,6 +184,10 @@ window.LUNA.onReady(function () {
     const items = orderItems();
     if (submitBtn.disabled || !items.length) return;
     errEl.hidden = true;
+    if (custom && !form.querySelector('[data-approve]').checked) {
+      form.querySelector('[data-approve]').focus();
+      return showError('Please approve your design before placing the order.');
+    }
     const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
     const email = String(fd.get('email') || '').trim();
@@ -205,7 +233,7 @@ window.LUNA.onReady(function () {
     submitBtn.textContent = 'Placing order…';
     // Meta Conversions API: same event_id for the browser pixel and the server event (deduplication)
     const cookie = (n) => (document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')) || [])[1] || '';
-    const eventId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    const eventId = custom?.design.key || ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
     window.LUNA.logShopping?.('checkout_submit');
     const tracking = { ...window.LUNA.attribution, event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
     try {
@@ -214,16 +242,18 @@ window.LUNA.onReady(function () {
         p_items: items.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
         p_payment: 'cod',
       };
-      const place = (body) => window.LUNA.api('/rest/v1/rpc/place_order', { method: 'POST', body: JSON.stringify(body) });
+      if (custom) order.p_items[0].design = custom.design;
+      const place = (body) => window.LUNA.api(custom ? '/rest/v1/rpc/place_design_order' : '/rest/v1/rpc/place_order', { method: 'POST', body: JSON.stringify(body) });
       let result;
       try {
         result = await place({ ...order, p_tracking: tracking });
       } catch (err) {
         // Database not yet updated for the Conversions API (schema13): place the order without it.
-        if (!/p_tracking|PGRST202|Could not find the function/i.test(err.message || '')) throw err;
+        if (custom || !/p_tracking|PGRST202|Could not find the function/i.test(err.message || '')) throw err;
         result = await place(order);
       }
       const bought = order.p_items.map((i) => ({ id: i.id, quantity: i.qty }));
+      if (custom) { custom.finish(); custom=null; }
       if (!directItem) Store.clearCart();
       window.LUNA.track('Purchase', {
         content_ids: bought.map((i) => i.id), contents: bought, content_type: 'product',
@@ -233,7 +263,7 @@ window.LUNA.onReady(function () {
 
       root.innerHTML = `<div class="co-done">
         <h1 class="sec-title">Order Placed</h1>
-        <p style="color:var(--ink-2);margin-top:1rem">Thank you, ${esc(name)}. A confirmation has been emailed to you. Save your order number:</p>
+        <p style="color:var(--ink-2);margin-top:1rem">Thank you, ${esc(name)}. <strong>We will confirm your order by phone call or WhatsApp message.</strong> Please save your order number.</p>
         <div class="co-num">${esc(result.order_number)}</div>
         <p style="color:var(--ink-2)">Total: <b>${formatPrice(result.total)}</b>${result.shipping ? ` (incl. ${formatPrice(result.shipping)} shipping)` : ''} - Cash on Delivery</p>
         <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check your order before you pay. Free 7-day returns.</p>
@@ -247,4 +277,9 @@ window.LUNA.onReady(function () {
       showError(err.message || 'Could not place order. Please try again.');
     }
   });
-});
+  if (custom) return next => {
+    custom=next;
+    directItem=next.item;
+    renderSummary();
+  };
+}

@@ -71,7 +71,7 @@
                 <a href="coming-soon.html?dept=juniors&cat=girls">Girls</a>
               </div>
             </div>
-            <a class="nav__link" href="coming-soon.html?dept=custom">Custom Designs</a>
+            <a class="nav__link" href="checkout.html?design=1">Custom Designs</a>
           </nav>
         </div>
         <a class="logo" href="/" aria-label="Velanzo home">${logoHTML()}</a>
@@ -120,7 +120,7 @@
         <a class="mmenu__link" href="coming-soon.html?dept=juniors">Juniors <span class="soon-tag">Soon</span></a>
         <a class="mmenu__link mmenu__link--sub" href="coming-soon.html?dept=juniors&cat=boys">Boys</a>
         <a class="mmenu__link mmenu__link--sub" href="coming-soon.html?dept=juniors&cat=girls">Girls</a>
-        <a class="mmenu__link" href="coming-soon.html?dept=custom">Custom Designs <span class="soon-tag">Soon</span></a>
+        <a class="mmenu__link" href="checkout.html?design=1">Custom Designs</a>
         <a class="mmenu__link" href="collection.html?c=all&sale=1">Sale ${I.chevR}</a>
         <a class="mmenu__link" data-cat-link="footwear" href="collection.html?c=footwear&dept=men">Footwear ${I.chevR}</a>
         <a class="mmenu__link" href="track.html">Track Order ${I.chevR}</a>

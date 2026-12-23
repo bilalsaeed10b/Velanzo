@@ -22,7 +22,7 @@
           <a href="collection.html?c=all&dept=men">Men</a>
           <a href="coming-soon.html?dept=women">Women <span class="soon-tag">Soon</span></a>
           <a href="coming-soon.html?dept=juniors">Juniors <span class="soon-tag">Soon</span></a>
-          <a href="coming-soon.html?dept=custom">Custom Designs <span class="soon-tag">Soon</span></a>
+          <a href="checkout.html?design=1">Custom Designs</a>
           <a href="collection.html?c=all&sale=1">Sale</a>
           <a href="collection.html?c=footwear&dept=men" data-cat-link="footwear">Footwear</a>
         </div>

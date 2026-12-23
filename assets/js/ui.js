@@ -68,7 +68,7 @@
             </div>
             <a class="nav__link" href="collections/sale.html" data-sale-link>Sale</a>
             <a class="nav__link" href="contact.html">Our Store</a>
-            <a class="nav__link" href="contact.html" data-quote-open="inquiry">Custom Designs</a>
+            <a class="nav__link" href="checkout.html?design=1">Custom Designs</a>
           </nav>
         </div>
         <a class="logo" href="/" aria-label="Velanzo home">${logoHTML()}</a>
@@ -115,7 +115,7 @@
         <a class="mmenu__link" href="collection.html">Men ${I.chevR}</a>
         <a class="mmenu__link" href="collections/sale.html" data-sale-link>Sale ${I.chevR}</a>
         <a class="mmenu__link" href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer">WhatsApp us ${I.chevR}</a>
-        <a class="mmenu__link" href="contact.html" data-quote-open="inquiry" data-close>Custom Designs ${I.chevR}</a>
+        <a class="mmenu__link" href="checkout.html?design=1" data-close>Custom Designs ${I.chevR}</a>
         <a class="mmenu__link" href="track.html">Track Order ${I.chevR}</a>
         <a class="mmenu__link" href="about.html">About ${I.chevR}</a>
         <a class="mmenu__link" href="contact.html">Contact ${I.chevR}</a>

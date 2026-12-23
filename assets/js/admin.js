@@ -157,7 +157,7 @@
     const [p, c, o] = await Promise.all([
       sb.from('products').select('*').order('position').order('created_at', { ascending: false }),
       sb.from('categories').select('*').order('position'),
-      sb.from('orders').select('*, order_items(name, size, color, qty, price, image)').order('created_at', { ascending: false }),
+      sb.from('orders').select('*, order_items(name, size, color, qty, price, image), order_designs(thumb)').order('created_at', { ascending: false }),
     ]);
     if (p.error || c.error || o.error) {
       toast('Failed to load data: ' + (p.error || c.error || o.error).message);
@@ -1013,6 +1013,64 @@
     }
   };
 
+  // The list loads only a small proof. Full artwork is fetched on demand under admin RLS.
+  function designButton(order) {
+    const design = order.order_designs;
+    if (!design?.thumb) return '';
+    return `<button class="design-thumb" type="button" data-show-design="${order.id}">
+      <img src="data:image/jpeg;base64,${esc(design.thumb)}" alt="Approved print for ${esc(order.order_number)}">
+      View 3D design</button>`;
+  }
+
+  async function showDesign(btn) {
+    const order = state.orders.find(o => o.id === btn.dataset.showDesign);
+    if (!order || btn.disabled) return;
+    btn.disabled=true;
+    let model;
+    const dialog=document.createElement('dialog');
+    dialog.className='design-view';
+    dialog.setAttribute('aria-label','Custom design');
+    dialog.innerHTML=`<header><strong>${esc(order.order_number)} · Custom design</strong><button type="button">Close</button></header>
+      <p role="status">Loading design...</p><div hidden>
+        <section><div>Approved preview<img alt="Customer approved preview"></div>
+        <div>3D model · Drag to rotate<canvas aria-label="Rotatable print mockup"></canvas></div></section>
+        <footer><a download="${esc(order.order_number)}-print.png">Download print PNG</a>
+          <a download="${esc(order.order_number)}-proof.jpg">Download preview</a>
+          <button type="button">Reset view</button><input type="range" min="70" max="175" value="100" aria-label="Zoom"></footer>
+      </div>`;
+    document.body.append(dialog);
+    $('header button',dialog).onclick=()=>dialog.close();
+    dialog.onclose=()=>{ model?.dispose(); dialog.remove(); btn.disabled=false; };
+    dialog.showModal();
+    const status=$('[role=status]',dialog);
+    try {
+      const {data,error}=await sb.from('order_designs').select('settings,art,preview,print_fee').eq('order_id',order.id).single();
+      if (!dialog.open) return;
+      if (error || !data) throw Error('Unable to load the design. Check your admin session.');
+      const s=data.settings, item=order.order_items[0];
+      const leg=['denim','trousers'].includes(s.kind) ? (s.leg===1?' / left leg':' / right leg') : '';
+      status.textContent=[item.name,item.color,item.size,'Qty '+item.qty,s.side+leg,'Print '+s.scale+'%',
+        'X '+s.x+' / Y '+s.y,money(data.print_fee)+' printing per item'].filter(Boolean).join(' · ');
+      const [artFile,proofFile]=$$('a',dialog);
+      artFile.href='data:image/png;base64,'+data.art;
+      $('img',dialog).src=proofFile.href='data:image/jpeg;base64,'+data.preview;
+      $('div',dialog).hidden=false;
+      const image=new Image();
+      image.src=artFile.href;
+      const [{viewer}]=await Promise.all([import('./garment-v1.js'),image.decode()]);
+      if (!dialog.open) return;
+      model=viewer($('canvas',dialog));
+      model.update(s,image);
+      model.face(s.side);
+      const zoom=$('input',dialog);
+      zoom.oninput=()=>model.zoom(zoom.value/100);
+      $('footer button',dialog).onclick=()=>{model.face(s.side);zoom.value=100;model.zoom(1);};
+    } catch(e) {
+      if ($('div',dialog).hidden) status.textContent=e.message;
+      else $('canvas',dialog).parentElement.textContent='3D preview unavailable. Use the saved customer preview.';
+    }
+  }
+
   function renderOrders() {
     const list = state.orders.filter((o) => !state.orderFilter || o.status === state.orderFilter);
     $('[data-order-count]').textContent = `(${list.length})`;
@@ -1029,7 +1087,7 @@
         <td>${new Date(o.created_at).toLocaleDateString()}</td>
         <td>${esc(o.customer_name)}</td>
         <td>${esc(o.city || '-')}</td>
-        <td>${items.reduce((n, i) => n + i.qty, 0)}</td>
+        <td>${items.reduce((n, i) => n + i.qty, 0)}${designButton(o)}</td>
         <td>${money(o.total)}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
         <td><label class="adm-paid"><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''} /> ${o.paid ? 'Paid' : 'Unpaid'}</label></td>
         <td><select class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}">
@@ -1043,6 +1101,7 @@
       <tr class="adm-order-detail" data-order-detail="${o.id}" hidden><td colspan="9"><div class="inner">
         <div>
           <span class="adm-label">Items</span>
+          ${designButton(o)}
           ${items.map((it) => `<div class="adm-order-item">
             ${it.image ? `<img src="${esc(previewPhoto(it.image))}" alt="" loading="lazy"/>` : ''}
             <div style="flex:1">${esc(it.name)}<br><span class="adm-hint">${esc([it.size, it.color].filter(Boolean).join(' · '))} × ${it.qty}</span></div>
@@ -1058,6 +1117,7 @@
       </div></td></tr>`;
       }).join('');
 
+    $$('[data-show-design]').forEach(btn => btn.onclick=()=>showDesign(btn));
     $$('[data-order-open]').forEach((b) => b.addEventListener('click', () => {
       const row = $(`[data-order-detail="${b.dataset.orderOpen}"]`);
       row.hidden = !row.hidden;

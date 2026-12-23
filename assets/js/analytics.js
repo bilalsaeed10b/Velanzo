@@ -80,7 +80,7 @@
     if (queue.length) flush();
   }
   const attribution = { sid, device, source: ss.get('vz:src') || '', campaign: ss.get('vz:cmp') || '', ad: ss.get('vz:ad') || '' };
-  if (location.pathname.endsWith('/checkout.html')) attribution.route = q.has('buy') ? 'buy' : 'bag';
+  if (location.pathname.endsWith('/checkout.html')) attribution.route = (q.has('buy') || q.get('design') === '1') ? 'buy' : 'bag';
   let country = ss.get('vz:cc') || '';
   countryReady.then((cc) => { country = cc; });
   function log(event, extra) {

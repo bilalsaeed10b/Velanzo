@@ -35,6 +35,7 @@ window.LUNA.onReady(function () {
           <span style="color:var(--ink-2)">Placed ${new Date(o.placed_at).toLocaleDateString()}</span>
         </div>
         ${steps}
+        ${o.status === 'pending' ? '<p>We will confirm your order by phone call or WhatsApp message.</p>' : ''}
         ${items}
         ${o.shipping ? `<div class="tr-total" style="font-weight:400"><span>Shipping</span><span>${formatPrice(o.shipping)}</span></div>` : ''}
         <div class="tr-total"><span>Total (Cash on Delivery)</span><span>${formatPrice(o.total)}</span></div>
