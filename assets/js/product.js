@@ -412,7 +412,7 @@ window.LUNA.onReady(function () {
   document.querySelector('meta[property="product:price:amount"]')?.setAttribute('content', String(p.price));
   root.querySelector('[data-rating]').href = location.pathname + location.search + '#reviews';
 
-  /* ---------- Reviews (verified buyers only; see supabase/schema17-reviews.sql) ---------- */
+  /* ---------- Reviews (moderated guest photos, see supabase/schema20-guest-photo-reviews.sql) ---------- */
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
   const stars = (r) => `<span class="stars" style="--r:${Math.max(0, Math.min(5, r)) / 5 * 100}%" role="img" aria-label="${r} out of 5 stars"><span>${STAR.repeat(5)}</span><span class="stars__fill">${STAR.repeat(5)}</span></span>`;
   const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -428,20 +428,20 @@ window.LUNA.onReady(function () {
     const count = data ? data.count : 0;
     if (!count) {
       ratingEl.hidden = true;
-      summaryEl.innerHTML = '<p class="reviews__empty">No reviews yet. Bought this? Once your order is delivered, you can be the first to review it.</p>';
+      summaryEl.innerHTML = '<p class="reviews__empty">No reviews yet. Be the first to share a rating and photo.</p>';
       listEl.innerHTML = '';
       return;
     }
     const avg = Number(data.average);
     ratingEl.hidden = false;
     ratingEl.innerHTML = `${stars(avg)}<span>${avg.toFixed(1)} (${count} review${count > 1 ? 's' : ''})</span>`;
-    summaryEl.innerHTML = `<div class="reviews__avg"><b>${avg.toFixed(1)}</b>${stars(avg)}<span>Based on ${count} verified review${count > 1 ? 's' : ''}</span></div>`;
+    summaryEl.innerHTML = `<div class="reviews__avg"><b>${avg.toFixed(1)}</b>${stars(avg)}<span>Based on ${count} review${count > 1 ? 's' : ''}</span></div>`;
     listEl.innerHTML = data.reviews.map((r) => `
       <article class="review">
         <div class="review__top">${stars(r.rating)}<time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time></div>
-        <p class="review__body">${esc(r.body)}</p>
+        ${r.body ? `<p class="review__body">${esc(r.body)}</p>` : ''}
         ${(r.photos || []).map((id, i) => `<button type="button" data-review-photo="${esc(id)}" hidden aria-label="Enlarge customer photo ${i+1}" style="margin:8px 8px 8px 0;cursor:zoom-in"><img alt="Customer photo ${i+1}" width="84" height="98" style="object-fit:cover;border-radius:5px"></button>`).join('')}
-        <p class="review__by">${esc(r.author)} <span>Verified buyer</span></p>
+        <p class="review__by">${esc(r.author)}</p>
       </article>`).join('');
     const loadPhoto = async (button) => {
       try {
@@ -483,17 +483,13 @@ window.LUNA.onReady(function () {
   rdlg.className = 'quote';
   rdlg.innerHTML = `<form class="quote__form" data-review-form novalidate>
       <div class="quote__head"><h3 tabindex="-1" autofocus>Review this product</h3><button type="button" class="iconbtn" aria-label="Close" data-review-close>&times;</button></div>
-      <p class="quote__sub">For customers whose order has been delivered. Use the order number from your confirmation and the phone or email you ordered with.</p>
       <div class="field"><span class="pdp__label" id="rv-stars-l">Your rating *</span>
         <div class="rate-pick" role="radiogroup" aria-labelledby="rv-stars-l">${[5, 4, 3, 2, 1].map((n) => `<label><input type="radio" name="rating" value="${n}" required><span aria-hidden="true">${STAR}</span><span class="sr-only">${n} star${n > 1 ? 's' : ''}</span></label>`).join('')}</div></div>
-      <div class="field"><label class="pdp__label" for="rv-order">Order number *</label><input class="input" id="rv-order" name="order" required maxlength="20" placeholder="VZ-XXXXXXXX" autocapitalize="characters" spellcheck="false" /></div>
-      <div class="field"><label class="pdp__label" for="rv-contact">Phone or email used at checkout *</label><input class="input" id="rv-contact" name="contact" required maxlength="200" autocomplete="tel" spellcheck="false" /></div>
-      <div class="field"><label class="pdp__label" for="rv-name">Your name *</label><input class="input" id="rv-name" name="name" required maxlength="60" autocomplete="name" /><small class="reviews__note">Shown as first name and last initial.</small></div>
-      <div class="field"><label class="pdp__label" for="rv-body">Your review *</label><textarea class="textarea" id="rv-body" name="body" required minlength="10" maxlength="2000" placeholder="Fit, fabric, quality…"></textarea></div>
+      <div class="field"><label class="pdp__label" for="rv-body">Your review (optional)</label><textarea class="textarea" id="rv-body" name="body" maxlength="2000" placeholder="Fit, fabric, quality…"></textarea></div>
       <div class="field">
-        <label class="pdp__label" for="rv-photos">Add photos (optional)</label>
-        <input id="rv-photos" type="file" multiple accept="image/jpeg,image/png,image/webp" style="width:100%" aria-describedby="rv-hint">
-        <small id="rv-hint" class="reviews__note">Up to 3 JPG, PNG or WebP photos, 10 MB each. Only approved photos will be public.</small>
+        <label class="pdp__label" for="rv-photos">Photos *</label>
+        <input id="rv-photos" type="file" required multiple accept="image/jpeg,image/png,image/webp" style="width:100%" aria-describedby="rv-hint">
+        <small id="rv-hint" class="reviews__note">Add 1 to 3 JPG, PNG or WebP photos, 10 MB each. Only approved photos will be public.</small>
         <div data-previews style="display:flex;gap:10px;flex-wrap:wrap"></div>
       </div>
       <p class="quote__err" data-review-err hidden role="alert"></p>
@@ -533,6 +529,7 @@ window.LUNA.onReady(function () {
     throw Error('Please choose a smaller photo.');
   }
   function drawPreviews() {
+    picker.required = !photos.length;
     previews.innerHTML = photos.map((src, i) => `<button type="button" aria-label="Remove photo ${i+1}" style="font-size:12px"><img src="${src}" alt="" width="72" height="72" style="display:block;object-fit:cover;border-radius:4px">Remove</button>`).join('');
     previews.querySelectorAll('button').forEach((button, i) => {
       button.onclick = () => { photos.splice(i,1); drawPreviews(); rerr.hidden = true; };
@@ -566,20 +563,17 @@ window.LUNA.onReady(function () {
     const fail = (m, el) => { rerr.textContent = m; rerr.hidden = false; rerr.scrollIntoView({ block: 'nearest' }); if (el) el.focus(); };
     const rating = +(rform.querySelector('input[name="rating"]:checked') || {}).value || 0;
     if (!rating) return fail('Please choose a star rating.');
-    if (!f.order.value.trim()) return fail('Please enter your order number.', f.order);
-    if (!f.contact.value.trim()) return fail('Please enter the phone or email you ordered with.', f.contact);
-    if (f.name.value.trim().length < 2) return fail('Please enter your name.', f.name);
-    if (f.body.value.trim().length < 10) return fail('Please write at least a sentence about the product.', f.body);
+    if (!photos.length) return fail('Please add at least one photo.', picker);
     const btn = rform.querySelector('[type="submit"]');
     if (btn.disabled) return;
     picker.disabled = previews.inert = btn.disabled = true; btn.textContent = 'Sending…'; rerr.hidden = true;
     try {
-      await window.LUNA.api('/rest/v1/rpc/' + (photos.length ? 'submit_review_with_photos' : 'submit_review'), {
+      await window.LUNA.api('/rest/v1/rpc/submit_photo_review', {
         method: 'POST',
         body: JSON.stringify({
-          p_order_number: f.order.value.trim(), p_contact: f.contact.value.trim(), p_product_id: p.id,
-          p_name: f.name.value.trim(), p_rating: rating, p_body: f.body.value.trim(),
-          p_photos: photos.length ? photos.map(src => src.split(',')[1]) : undefined,
+          p_product_id: p.id,
+          p_rating: rating, p_body: f.body.value.trim(),
+          p_photos: photos.map(src => src.split(',')[1]),
         }),
       });
       photos.length = 0; drawPreviews();
