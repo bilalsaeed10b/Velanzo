@@ -87,15 +87,11 @@ window.LUNA.onReady(() => {
   let width, stageHeight;
   function layout() {
     const height = stageHeight - (mobile.matches ? 40 : 58);
-    const center = Math.min(width * .58, height * .82);
-    const limit = mobile.matches ? (economy ? 1 : 2) : Math.min(economy ? 3 : 5, Math.max(2, Math.floor(width/235)));
+    // Give every hanger an equal, front-facing slot. Fit fewer on narrow rails.
+    const limit = mobile.matches ? 1 : Math.min(economy ? 2 : 4, Math.max(1, Math.floor((width/(height*.73)-1)/2)));
     const side = Math.min(limit, Math.ceil((items.length-1)/2));
-    const gap = Math.min(height*.4,Math.max(29, (width * (mobile.matches ? .52 : .445) - center/2) / (side + .35)));
-    const scale = Math.min(.46, gap / center * 1.18);
-    const turn = Math.acos(scale) * 180 / Math.PI;
-    stage.style.setProperty('--scale',scale);
-    stage.style.setProperty('--width',center+'px');
-    stage.style.setProperty('--hit',Math.min(center,gap)+'px');
+    const gap = Math.min(height*.95, width*(mobile.matches ? .99 : .94)/(2*side+1));
+    stage.style.setProperty('--width',Math.min(height*.82,gap*.94)+'px');
     const visible = new Set();
     for (let d = -Math.min(side, Math.floor((items.length-1)/2)); d <= side; d++) {
       const p = items[wrap(index+d)];
@@ -110,7 +106,7 @@ window.LUNA.onReady(() => {
         img.src = src;
         img.style.setProperty('--offset', offsets.get(img.src) || '0%');
       }
-      const x = main ? 0 : Math.sign(d) * (center/2 + gap * (Math.abs(d)-.38));
+      const x = d * gap;
       // Re-enter at the rail end instead of flying across the selected garment.
       const previous = Number(button.dataset.slot);
       const wraps = previous * d < 0 && Math.abs(previous-d) > side;
@@ -124,7 +120,6 @@ window.LUNA.onReady(() => {
       // The flat-lay trouser cover needs a clip hanger. Replacement photos
       // with their own hanger automatically use the regular treatment.
       button.classList.toggle('clipped',p.category === 'trousers' && p.images[0].includes('/d0e6dc76-'));
-      button.style.setProperty('--turn',(d<0 ? turn : -turn)+'deg');
       button.style.zIndex = 10 - Math.abs(d);
       if (entering && d && !economy && !reduceMotion.matches && button.animate) {
         const offset = Math.sign(d)*gap*.68;

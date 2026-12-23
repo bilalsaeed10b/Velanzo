@@ -1,6 +1,6 @@
 body { font-family:var(--font-body); }
 .studio {
-  --paper:#f7f6f2; --height:clamp(255px,41svh,515px);
+  --paper:#f7f6f2; --height:min(36vw,clamp(255px,41svh,515px));
   background:radial-gradient(ellipse at 50% 46%,#fff 0%,var(--paper) 74%);
   color:#16161a; padding:0 0 32px;text-align:center;
 }
@@ -18,8 +18,6 @@ body { font-family:var(--font-body); }
 #stage.dragging #pieces {transition:none}
 #stage {background:radial-gradient(ellipse at 50% 46%,#fff 0%,var(--paper) 90%);contain:layout paint}
 #stage.economy .piece,#stage.economy .piece img {--glide:.28s ease-out}
-#stage.economy .piece:not(.active) img {transform:scaleX(var(--scale)) scale(.89)}
-#stage.economy .piece.active img {transform:none}
 .rail {position:absolute;top:35px;left:5%;right:5%;height:7px;border-radius:5px;
   background:linear-gradient(#8e8e8d,#fafaf8 23%,#a9aaa7 53%,#73736e 80%,#bdbdb9);
   box-shadow:0 5px 8px #28251e20}
@@ -31,20 +29,16 @@ body { font-family:var(--font-body); }
   mix-blend-mode:multiply;cursor:pointer;outline-offset:4px}
 .piece.away {opacity:0;visibility:hidden;transition:transform var(--glide),opacity .22s,visibility 0s .24s}
 .piece img {height:100%;width:100%;object-fit:contain;transform-origin:50% 0;pointer-events:none;
-  object-position:center top;transform:perspective(5200px) rotateY(var(--turn)) scale(.89);
+  object-position:center top;
   transition:transform var(--glide)}
-.piece.active img {transform:perspective(5200px) rotateY(0deg) scale(1)}
-.piece:not(.active):hover img {transform:perspective(5200px) rotateY(var(--turn)) scale(.94)}
 .piece:after {content:"";position:absolute;bottom:5%;left:37%;width:26%;height:3%;border-radius:50%;background:radial-gradient(ellipse,#312a2220,transparent 70%)}
 .piece.active:after {bottom:-2%;width:82%;left:9%}
 .piece img {position:relative;top:var(--offset,0px)}
 .piece.clipped img {padding-top:calc(var(--height)*.09);top:0}
 .piece.clipped:before {content:"";position:absolute;top:0;left:calc(50% - 24px);width:48px;height:12%;background:center top/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40' preserveAspectRatio='none'%3E%3Cpath d='M17 8a7 7 0 1 1 10 6q-3 1-3 6v8M2 28h44M4 28v12M44 28v12' stroke='%23777774' stroke-width='1.4' fill='none'/%3E%3C/svg%3E")}
 .piece.active:active img {transform:scale(1.035)}
-.piece:not(.active) {pointer-events:none}
-.piece.clipped:before {z-index:1;transform:scaleX(.45);height:15%;transition:transform var(--glide)}
-.piece.clipped.active:before {transform:scaleX(1.9)}
-.piece:not(.active):after {pointer-events:auto;top:0;bottom:0;left:calc(50% - var(--hit)/2);width:var(--hit);height:100%;background:none;filter:none;border-radius:0;transition:none}
+.piece.clipped:before {z-index:1;width:34%;left:33%;height:15%}
+.piece:not(.active):after {display:none}
 .controls,#colors,.assurance {display:flex;align-items:center;justify-content:center}
 .controls {gap:16px}
 .controls button {width:44px;height:40px;font:22px Arial}
@@ -75,7 +69,7 @@ body { font-family:var(--font-body); }
   #filters button {font-size:10px}
 }
 @media(max-width:680px){
-  .studio {--height:min(68vw,38svh);padding-bottom:24px}
+  .studio {--height:min(38vw,38svh);padding-bottom:24px}
   .rail {left:-10px;right:-10px;height:5px;top:25px}
   .piece {top:21px}
   #stage {height:calc(var(--height) + 40px)}
