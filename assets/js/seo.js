@@ -63,11 +63,15 @@
     const detail = [summary, sizes].find((text) => text && prefix.length + text.length + service.length < 158);
     const desc = prefix + (detail ? detail + ' ' : '') + service;
     const stock = p.soldOut ? 'OutOfStock' : p.stock != null && p.stock < 6 ? 'LimitedAvailability' : 'InStock';
+    // A single Product describes the default gallery selection.
+    const cover = p.mainGroups?.[0];
+    const colorId = cover?.mainColorId || cover?.colorIds?.[0] || p.colors?.[0]?.id;
+    const color = p.hasColors && p.colors.find(c => c.id === colorId)?.name;
     const product = {
       '@type': 'Product', '@id': url + '#product', name, sku: p.id, url,
       image: images, description: p.description || desc, brand: { '@type': 'Brand', name: 'Velanzo' },
       ...(category ? { category: category.label } : {}),
-      ...(p.hasColors ? { color: p.colors.map((c) => c.name) } : {}),
+      ...(color ? { color } : {}),
       size: p.sizes,
       offers: {
         '@type': 'Offer', url, priceCurrency: 'PKR', price: p.price,

@@ -64,6 +64,7 @@ for (const url of urls) {
     productCount++;
     const product = graph.find((g) => g['@type'] === 'Product');
     assert.equal(product?.url, url, file);
+    if ('color' in product) assert(typeof product.color === 'string' && product.color.trim(), file + ' needs one cover color');
     assert.equal(product.offers.url, url, file);
     assert.equal(product.offers.priceCurrency, 'PKR');
     assert.deepEqual(product.image, gallery.get(url), file + ' sitemap and product photos disagree');
