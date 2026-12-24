@@ -9,12 +9,12 @@
 
   const collections = {
     all: ['Men’s Clothing', 'Shop sweatshirts, hoodies, long-sleeve shirts, high necks, jeans and trousers from Velanzo in Karachi.'],
-    sweatshirt: ['Men’s Sweatshirts & Hoodies', 'Compare crewnecks, cropped hoodies, half zips and full-zip hoodies. Check each size chart for the right fit.'],
-    tops: ['Men’s High Necks & Half Necks', 'Choose a high neck for extra coverage or a half neck for a lighter layer under a shirt or jacket.'],
+    sweatshirt: ['Men’s Hoodies & Sweatshirts', 'Choose a boxy crop hoodie to wear with wide-leg jeans, a half-zip pullover for layering or a full-zip hoodie to wear open.'],
+    tops: ['High Necks & Half Necks for Men', 'Choose a high neck for extra coverage or a half neck for a lower collar under a shirt or jacket.'],
     jeans: ['Men’s Wide-Leg Jeans', 'Explore washed denim with a relaxed, wide-leg cut. Compare colours and waist sizes before ordering.'],
     shirts: ['Men’s Long-Sleeve Shirts', 'Shop long-sleeve polo shirts with open collars, textured finishes and contrast trim.'],
     activewear: ['Men’s Activewear', 'Shop relaxed sweatshirts for warm-ups, cool evenings and everyday layering.'],
-    trousers: ['Men’s Trousers', 'Explore baggy trousers and wide-leg sweatpants with adjustable waistbands and practical pockets.'],
+    trousers: ['Men’s Baggy Trousers', 'Explore baggy trousers and wide-leg sweatpants with adjustable waistbands and practical pockets.'],
     sale: ['Men’s Clothing Sale', 'Shop discounted menswear and compare prices, sizes and colours. Sale items qualify for free 7-day returns.'],
   };
 
@@ -30,8 +30,13 @@
     const { slug, label } = category;
     const [name, intro] = collections[slug] || [label, `Browse ${label} from Velanzo in Karachi. Compare available sizes, colours and prices.`];
     const url = absolute(collectionPath(slug));
-    const title = `${name} Online in Pakistan | Velanzo`;
-    const desc = intro + ' Cash on delivery across Pakistan.';
+    const title = slug === 'sale' ? 'Men’s Clothing Sale in Pakistan | Velanzo' : `Buy ${name} Online in Pakistan | Velanzo`;
+    const prices = products.filter(p => !p.soldOut && p.price > 0).map(p => Number(p.price));
+    const low = Math.min(...prices);
+    const price = prices.length ? (Math.max(...prices) > low ? ' from ' : ' for ') + formatPrice(low) : '';
+    const desc = prices.length
+      ? `Shop ${slug === 'sale' ? 'discounted menswear' : name}${price}. Free delivery in Karachi, cash on delivery across Pakistan and free 7-day returns.`
+      : intro + ' Cash on delivery across Pakistan.';
     const image = absolute(products[0]?.images[0] || 'assets/images/og-image.jpg');
     return { title, name, intro, desc, url, image, jsonld: {
       '@context': 'https://schema.org',
@@ -48,31 +53,36 @@
     } };
   }
 
-  function productSEO(p, categories, reviews) {
+  function productSEO(p, categories, reviews, selection) {
     const name = titleCase(p.name);
     const url = absolute(productPath(p));
     const category = categories.find((c) => c.slug === p.category && c.slug !== 'all');
     const trail = [shop];
     if (category) trail.push({ name: category.label, url: absolute(collectionPath(category.slug)) });
     const images = [...new Set(p.allImages.filter(Boolean).map(absolute))];
-    const title = name + (name.length <= 40 ? ' in Pakistan' : '') + ' | Velanzo';
+    const searchName = name.replace(/Premium (Half|Full) Zipper Hoodie/i, '$1-Zip Hoodie')
+      .replace(/Premium Halfneck$/i, 'Half High Neck').replace(/Premium Baggy Trousers \(Back Pocket\)/i, 'Baggy Trousers with Back Pocket')
+      .replace(/Men’s Crop Hoodie/i, 'Crop Hoodie for Men');
+    const title = (p.soldOut || searchName.length > 36 ? '' : 'Buy ') + searchName + (searchName.length <= 45 ? ' in Pakistan' : '') + ' | Velanzo';
     const summary = p.description.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?]) /)[0];
     const prefix = `${name} · ${formatPrice(p.price)}. `;
-    const service = p.soldOut ? 'Currently sold out.' : 'Cash on delivery in Pakistan.';
+    const service = p.soldOut ? 'Currently sold out.' : 'Cash on delivery in Pakistan. Free 7-day returns.';
     const sizes = p.sizes.length > 1 ? 'Sizes ' + p.sizes.join(', ') + '.' : p.sizes[0] + '.';
     const detail = [summary, sizes].find((text) => text && prefix.length + text.length + service.length < 158);
     const desc = prefix + (detail ? detail + ' ' : '') + service;
     const stock = p.soldOut ? 'OutOfStock' : p.stock != null && p.stock < 6 ? 'LimitedAvailability' : 'InStock';
     // A single Product describes the default gallery selection.
     const cover = p.mainGroups?.[0];
-    const colorId = cover?.mainColorId || cover?.colorIds?.[0] || p.colors?.[0]?.id;
+    const colorId = selection?.colorId || cover?.mainColorId || cover?.colorIds?.[0] || p.colors?.[0]?.id;
     const color = p.hasColors && p.colors.find(c => c.id === colorId)?.name;
+    const selectedPhoto = selection?.colorId && p.mainGroups.find(g => g.byColor[colorId])?.byColor[colorId];
+    if (selectedPhoto) images.sort((a,b) => Number(b === absolute(selectedPhoto)) - Number(a === absolute(selectedPhoto)));
     const product = {
       '@type': 'Product', '@id': url + '#product', name, sku: p.id, url,
       image: images, description: p.description || desc, brand: { '@type': 'Brand', name: 'Velanzo' },
       ...(category ? { category: category.label } : {}),
       ...(color ? { color } : {}),
-      size: p.sizes,
+      size: selection?.size || p.sizes,
       offers: {
         '@type': 'Offer', url, priceCurrency: 'PKR', price: p.price,
         availability: 'https://schema.org/' + stock, itemCondition: 'https://schema.org/NewCondition',

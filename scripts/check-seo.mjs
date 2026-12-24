@@ -14,6 +14,22 @@ const gallery = new Map(entries.map(([, loc, body]) => [
   decode(loc), [...body.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) => decode(m[1])),
 ]));
 const sitemap = new Set(urls);
+const shoppingIds = new Set(), shoppingLinks = new Set(), shoppingGroups = new Map();
+for (const [, body] of read('google-shopping.xml').matchAll(/<item>([^]*?)<\/item>/g)) {
+  const fields = Object.fromEntries([...body.matchAll(/<g:(\w+)>(.*?)<\/g:\1>/g)].map(([, k, v]) => [k, decode(v)]));
+  const { id, link, canonical_link: page, image_link: image, item_group_id: sku } = fields;
+  assert(id && id.length <= 50 && !shoppingIds.has(id), 'Duplicate or invalid Google product ID');
+  assert(!shoppingLinks.has(link) && gallery.has(page) && gallery.get(page).includes(image), link);
+  const url = new URL(link);
+  assert.equal(url.searchParams.get('size'), fields.size);
+  if (fields.color) assert(url.searchParams.get('color'));
+  url.search = '';
+  assert.equal(url.href, page);
+  shoppingIds.add(id);
+  shoppingLinks.add(link);
+  if (!shoppingGroups.has(sku)) shoppingGroups.set(sku, []);
+  shoppingGroups.get(sku).push(fields);
+}
 assert(sitemap.has(site) && sitemap.size === urls.length, 'Missing homepage or duplicate sitemap URL');
 assert(read('robots.txt').includes('Sitemap: ' + site + 'sitemap.xml'));
 const titles = new Set(), descriptions = new Set(), links = new Map();
@@ -64,6 +80,13 @@ for (const url of urls) {
     productCount++;
     const product = graph.find((g) => g['@type'] === 'Product');
     assert.equal(product?.url, url, file);
+    const offers = shoppingGroups.get(product.sku);
+    assert(offers?.length, 'Missing from Google Shopping: ' + file);
+    for (const item of offers) {
+      assert.equal(item.canonical_link, url);
+      assert.equal(item.sale_price || item.price, Number(product.offers.price).toFixed(2) + ' PKR');
+      assert.equal(item.availability, product.offers.availability.endsWith('/OutOfStock') ? 'out_of_stock' : 'in_stock');
+    }
     if ('color' in product) assert(typeof product.color === 'string' && product.color.trim(), file + ' needs one cover color');
     assert.equal(product.offers.url, url, file);
     assert.equal(product.offers.priceCurrency, 'PKR');

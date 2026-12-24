@@ -34,7 +34,7 @@ jobs:
       - name: Commit if changed
         id: refresh
         run: |
-          git add -A sitemap.xml p collections collection.html assets/images/products assets/js/catalog.js scripts/photo-cache.json
+          git add -A google-shopping.xml sitemap.xml p collections collection.html assets/images/products assets/js/catalog.js scripts/photo-cache.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"

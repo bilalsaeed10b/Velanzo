@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import catalog from '../assets/js/catalog.js';
 import seo from '../assets/js/seo.js';
+import { merchantFeed } from './merchant-feed.mjs';
 
 const { esc, productPath, collectionPath, thumb, srcset, formatPrice } = catalog;
 const { site, collectionSEO, productSEO, titleCase } = seo;
@@ -189,7 +190,9 @@ ${urls.join('\n')}
 </urlset>
 `;
 
+const feed = merchantFeed(products, categories);
 for (const dir of ['p', 'collections']) mkdirSync(path(dir), { recursive: true });
+writeFileSync(path('google-shopping.xml'), feed);
 for (const [file, content] of pages) writeFileSync(path(file), content);
 writeFileSync(path('sitemap.xml'), sitemap);
 // Retire only generated pages that disappeared from a successful catalog fetch.

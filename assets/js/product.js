@@ -322,7 +322,7 @@ window.LUNA.onReady(function () {
   function recordSelection(event) {
     window.LUNA.logShopping?.(event, { product_id: p.id, color: sel.color || null, size: sel.size });
   }
-  sizeBtns.forEach((btn) => btn.addEventListener('click', () => {
+  function selectSize(btn) {
     sizeBtns.forEach((b) => {
       b.classList.toggle('is-active', b === btn);
       b.setAttribute('aria-pressed', String(b === btn));
@@ -330,9 +330,13 @@ window.LUNA.onReady(function () {
     sizeError.hidden = true;
     sel.size = btn.dataset.size;
     updateSelection();
+  }
+  sizeBtns.forEach((btn) => btn.addEventListener('click', () => {
+    selectSize(btn);
     if (sizeBtns.length > 1) recordSelection('select_size');
   }));
-  if (sizeBtns.length === 1) sizeBtns[0].click();
+  const preset = sizeBtns.length === 1 ? sizeBtns[0] : [...sizeBtns].find(b => b.dataset.size === qs.get('size'));
+  if (preset) selectSize(preset);
 
   const bar = root.querySelector('.pdp-buybar');
   if (bar && 'IntersectionObserver' in window) {
@@ -408,7 +412,8 @@ window.LUNA.onReady(function () {
 
   window.LUNA.track('ViewContent', { content_ids: [p.id], content_name: p.name, content_type: 'product', value: p.price, currency: 'PKR' });
 
-  window.LUNA.setSEO(seo);
+  const landingSelection = advertised || preset ? { colorId: advertised?.id, size: preset?.dataset.size } : null;
+  window.LUNA.setSEO(landingSelection ? window.LUNA.seo.productSEO(p, window.LUNA.categories, null, landingSelection) : seo);
   document.querySelector('meta[property="product:price:amount"]')?.setAttribute('content', String(p.price));
   root.querySelector('[data-rating]').href = location.pathname + location.search + '#reviews';
 
@@ -474,7 +479,7 @@ window.LUNA.onReady(function () {
     }, { rootMargin: '200px' });
     listEl.querySelectorAll('.review').forEach(article => observer ? observer.observe(article) : showPhotos(article));
     // Rich results: only real, published reviews from this page.
-    window.LUNA.setSEO({ jsonld: window.LUNA.seo.productSEO(p, window.LUNA.categories, data).jsonld });
+    window.LUNA.setSEO({ jsonld: window.LUNA.seo.productSEO(p, window.LUNA.categories, data, landingSelection).jsonld });
   }
   loadReviews();
 
