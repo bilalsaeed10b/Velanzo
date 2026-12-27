@@ -224,7 +224,6 @@
     };
   }
 
-  const parcelTag = '<span class="parcel-tag">Parcel opening allowed</span>';
   function productDetails(p) {
     const fabric = p.fabricType ? '<p class="fabric-type"><strong>Fabric Type</strong> ' + esc(p.fabricType) + '</p>' : '';
     const notice = '<p class="parcel-notice">Parcel is allowed to open</p>';
@@ -239,7 +238,7 @@
       (p.badge === 'new' ? '<span class="new-label">New</span>' : '') + '</span>';
   }
 
-  const catalog = { parcelTag, productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
+  const catalog = { productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
     collectionPath, catalogCategories, homeSelection, collectionItems, categoryLinks, fromRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else Object.assign(window.LUNA = window.LUNA || {}, catalog);

@@ -165,7 +165,7 @@ window.LUNA.onReady(() => {
     $('prev').hidden = $('next').hidden = items.length < 2;
     $('name').textContent = p.name;
     const price = $('price');
-    price.innerHTML = L.formatPrice(p.price)+(p.compareAt ? '<del>'+L.formatPrice(p.compareAt)+'</del>' : '') + L.offerTag(p) + (price.hasAttribute('data-show-parcel') ? L.parcelTag : '');
+    price.innerHTML = L.formatPrice(p.price)+(p.compareAt ? '<del>'+L.formatPrice(p.compareAt)+'</del>' : '') + L.offerTag(p);
     const colors = p.hasColors ? p.colors : [];
     $('colors').replaceChildren(...colors.map(c => {
       const b = document.createElement('button');
