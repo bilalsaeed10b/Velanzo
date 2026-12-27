@@ -1,5 +1,24 @@
-/* The existing header uses this offset for overlay pages. */
-body:has(.ny-sale) { --topbar-h: 68px; }
+/* Keep both rows in flow together so the menu always begins below the offer. */
+html:has(.ny-sale) {
+  --topbar-h: 68px;
+  --sale-offset: calc(var(--topbar-h) + var(--header-h));
+  scroll-padding-top: var(--sale-offset);
+}
+body:has(.ny-sale) { overflow-x: clip; }
+/* Lock the viewport for drawers without changing the sticky scroll container. */
+html:has(.ny-sale):has([data-overlay].is-open) { overflow: hidden; }
+body:has(.ny-sale):has([data-overlay].is-open) { overflow: clip visible !important; }
+[data-slot="header"]:has(.ny-sale) {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  background: var(--bg);
+}
+[data-slot="header"]:has(.ny-sale) > .header { position: relative; }
+body:has(.ny-sale) :is(#browse, .reviews) { scroll-margin-top: 0; }
+@media (min-height: 601px) {
+  body:has(.ny-sale) .design-stage { top: var(--sale-offset); }
+}
 .topbar:has(.ny-sale) { min-height: var(--topbar-h); height: auto; }
 .topbar .ny-sale {
   position: relative;
@@ -53,7 +72,7 @@ body:has(.ny-sale) { --topbar-h: 68px; }
   color: #dfb777;
 }
 @media (max-width: 760px) {
-  body:has(.ny-sale) { --topbar-h: 88px; }
+  html:has(.ny-sale) { --topbar-h: 88px; }
   .topbar .ny-sale { flex-direction: column; gap: 8px; }
   .ny-offer { font-size: clamp(12px, 3.85vw, 17px); gap: .5em; letter-spacing: .025em; flex-wrap: wrap; }
   .ny-remaining { border: 0; padding: 0; gap: 10px; }
