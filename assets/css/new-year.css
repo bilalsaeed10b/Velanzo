@@ -30,20 +30,20 @@ body:has(.ny-sale) :is(#browse, .reviews) { scroll-margin-top: 0; }
   align-items: center;
   justify-content: center;
   gap: 2rem;
-  background: radial-gradient(ellipse at 50% 150%, #483323, transparent 65%), #141316;
-  color: #fff9ed;
+  background: #000;
+  color: #fff;
   text-decoration: none;
   font-weight: 700;
   line-height: 1.15;
 }
-.ny-sale:focus-visible { outline: 2px solid #ffda98; outline-offset: -4px; }
+.ny-sale:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .ny-offer, .ny-remaining, [data-sale-clock] {
   display: flex;
   justify-content: center;
   align-items: center;
 }
 .ny-offer { gap: .8em; font-size: clamp(16px, 1.5vw, 21px); letter-spacing: .045em; }
-.ny-offer strong, .ny-star { color: #ffda98; font-weight: 800; }
+.ny-offer strong, .ny-star { color: #fff; font-weight: 800; }
 .ny-star { font-size: 1.2em; }
 .ny-remaining {
   padding-left: 2rem;
@@ -62,14 +62,14 @@ body:has(.ny-sale) :is(#browse, .reviews) { scroll-margin-top: 0; }
   font-size: 10px;
   letter-spacing: .08em;
 }
-[data-sale-clock] b { color: #ffda98; font: 700 23px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+[data-sale-clock] b { color: #fff; font: 700 23px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 [data-sale-clock] span + span::before {
   content: ':';
   position: absolute;
   left: -9px;
   top: 2px;
   font-size: 16px;
-  color: #dfb777;
+  color: #bbb;
 }
 @media (max-width: 760px) {
   html:has(.ny-sale) { --topbar-h: 88px; }
@@ -86,7 +86,7 @@ body:has(.ny-sale) :is(#browse, .reviews) { scroll-margin-top: 0; }
     inset: 0 auto 0 0;
     width: 32%;
     z-index: -1;
-    background: linear-gradient(110deg, transparent 10%, #ffdc981c, transparent 90%);
+    background: linear-gradient(110deg, transparent 10%, #ffffff1c, transparent 90%);
     animation: ny-glint 8s ease-in-out infinite;
   }
   @keyframes ny-spark { 50% { transform: scale(1.24) rotate(90deg); } }
@@ -103,20 +103,20 @@ html:has(.ny-welcome[open]) { overflow: hidden; }
   max-width: none;
   overflow: visible;
   background: transparent;
-  color: #fff9ee;
+  color: #000;
   text-align: center;
   font-family: var(--font-body);
 }
-.ny-welcome::backdrop { background: rgba(10,9,12,.64); }
+.ny-welcome::backdrop { background: rgba(0,0,0,.64); }
 .ny-ticket {
   position: relative;
   max-height: 90vh;
   max-height: 90dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid #ac8a55;
-  border-radius: 18px;
-  background: radial-gradient(ellipse at 50% -8%, #604226 0, transparent 54%), #161518;
+  border: none;
+  border-radius: 4px;
+  background: #fff;
   box-shadow: 0 18px 70px #0005;
   padding-top: clamp(22px, 4vh, 38px);
 }
@@ -126,32 +126,32 @@ html:has(.ny-welcome[open]) { overflow: hidden; }
   top: 5px;
   width: 44px;
   height: 44px;
-  color: #fff6e6;
+  color: #000;
   font: 300 26px/1 var(--font-body);
 }
-.ny-ornament { display:flex; align-items:center; justify-content:center; gap:8px; color:#ffda98; font-size:13px; }
+.ny-ornament { display:flex; align-items:center; justify-content:center; gap:8px; color:#000; font-size:13px; }
 .ny-ornament span { font-size:31px; line-height:1; }
 .ny-ornament::before, .ny-ornament::after {
-  content:""; width:15%; height:1px; background:linear-gradient(90deg,transparent,#d2a667);
+  content:""; width:15%; height:1px; background:linear-gradient(90deg,transparent,#000);
 }
 .ny-ornament::after { transform:rotate(180deg); }
 #ny-title { font:700 14px/1.4 var(--font-display); letter-spacing:.19em; text-transform:uppercase; margin:16px 0 8px; }
 #ny-value {
-  color:#ffda98;
+  color:#000;
   font:900 clamp(49px,15vw,76px)/1.1 var(--font-display);
   letter-spacing:-.05em;
 }
 #ny-terms { padding:6px 14px 24px; font-size:clamp(16px,4vw,20px); font-weight:600; }
-#ny-terms small { display:inline-block; margin-top:7px; color:#dfd7ce; font:400 14px/1.45 var(--font-body); }
-.ny-stub { padding:22px 7%; border-top:1px dashed #b997647d; background:#ffffff04; }
+#ny-terms small { display:inline-block; margin-top:7px; color:#555; font:400 14px/1.45 var(--font-body); }
+.ny-stub { padding:22px 7%; border-top:1px dashed #bbb; }
 .ny-claim {
-  width:100%; padding:15px; background:#ffda98; color:#171318; border-radius:6px;
+  width:100%; padding:15px; background:#000; color:#fff; border-radius:2px;
   font:800 14px/1.3 var(--font-display); letter-spacing:.07em; text-transform:uppercase;
 }
 .ny-claim span { margin-left:8px; }
-.ny-claim:hover { background:#ffe6b9; }
-.ny-ticket button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-.ny-stub p { margin-top:12px; font-size:12px; color:#e3ddd5; }
+.ny-claim:hover { background:#282828; }
+.ny-ticket button:focus-visible { outline:2px solid #000; outline-offset:3px; }
+.ny-stub p { margin-top:12px; font-size:12px; color:#555; }
 @media (prefers-reduced-motion: no-preference) {
   .ny-welcome::backdrop { animation:ny-dim .32s ease-out both; }
   .ny-ticket { animation:ny-arrive .52s .32s cubic-bezier(.18,.85,.25,1) both; }
@@ -162,21 +162,21 @@ html:has(.ny-welcome[open]) { overflow: hidden; }
   }
   .ny-burst::before {
     content:""; position:absolute; width:min(140vw,800px); aspect-ratio:1;
-    background:radial-gradient(closest-side,#fff8cf 0,#ffd28399 20%,#edac451a 70%,transparent);
+    background:radial-gradient(closest-side,#fff 0,#ffffff99 20%,#ffffff1a 70%,transparent);
     animation:ny-glow .86s ease-out both;
   }
   .ny-burst::after {
     content:""; position:absolute; width:min(92vw,630px); height:3px;
-    background:linear-gradient(90deg,transparent,#ffdd94,#fffef4,#ffdd94,transparent);
-    box-shadow:0 0 18px #ffc770;
+    background:linear-gradient(90deg,transparent,#ffffff88,#fff,#ffffff88,transparent);
+    box-shadow:0 0 18px #fff;
     animation:ny-glow .58s ease-out both;
   }
   .ny-burst i {
-    position:absolute; width:16px; height:16px; background:#ffdf9a;
+    position:absolute; width:16px; height:16px; background:#fff;
     clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
     animation:ny-scatter 1.1s var(--delay) cubic-bezier(.15,.65,.27,1) both;
   }
-  .ny-burst i:nth-child(even) { width:9px; height:9px; background:#fff8e8; }
+  .ny-burst i:nth-child(even) { width:9px; height:9px; background:#fff; }
   @keyframes ny-dim { from { opacity:0; } to { opacity:1; } }
   @keyframes ny-arrive { from { opacity:0; transform:translateY(18px) scale(.92); } to { opacity:1; transform:none; } }
   @keyframes ny-glow { 0% { opacity:0; transform:scale(.1); } 35% { opacity:.88; } 100% { opacity:0; transform:scale(1); } }

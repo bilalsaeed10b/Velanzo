@@ -46,8 +46,8 @@
       const discount = saving(sub, count);
       const promo = discount
         ? `<div class="drawer__row"><span>Subtotal</span><span>${format(sub)}</span></div>
-           <div class="drawer__row" style="color:#216342"><span>New Year Sale · 25% off</span><span>−${format(discount)}</span></div>`
-        : active() && count === 1 ? '<p style="color:#216342;margin-bottom:.6rem">Add one more item for 25% off both. Same or different styles count.</p>' : '';
+           <div class="drawer__row" style="color:var(--ink);font-weight:600"><span>New Year Sale · 25% off</span><span>−${format(discount)}</span></div>`
+        : active() && count === 1 ? '<p style="color:var(--ink);font-weight:600;margin-bottom:.6rem">Add one more item for 25% off both. Same or different styles count.</p>' : '';
       return promo + `<div class="drawer__row total"><span>${discount ? 'After discount' : 'Subtotal'}</span><span>${format(sub - discount)}</span></div>`;
     },
   };
