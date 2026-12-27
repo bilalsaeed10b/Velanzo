@@ -34,7 +34,7 @@
     banner(ticker) {
       if (!active()) return '<div class="topbar__track">' + ticker + '</div>';
       // The header may mount after the first refresh or after a catalogue fetch.
-      queueMicrotask(refresh);
+      queueMicrotask(() => { refresh(); welcome(); });
       const digits = remaining(Date.now()).map((n, i) =>
         `<span><b>${n}</b>${labels[i]}</span>`).join('');
       return `<a class="ny-sale" href="collection.html" aria-label="New Year Sale. 25% off on 2 or more products. Ends January 3, 2027 at 5:17 PM Pakistan time.">
@@ -54,4 +54,76 @@
   refresh();
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', refresh);
+
+  // Presentation only. The order discount never depends on this dialog or session storage.
+  function welcome() {
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', welcome, { once: true });
+      return;
+    }
+    if (!active() || !document.querySelector('.ny-sale') ||
+        !/^\/(?:index\.html|rack\.html|collection\.html|(?:p|collections)\/[^/]+\.html)?$/.test(location.pathname) ||
+        location.hash || window.scrollY > 20 || document.querySelector('dialog[open], .is-open') ||
+        document.activeElement !== document.body || !window.HTMLDialogElement?.prototype.showModal) return;
+    const key = 'vz:new-year-2027:shown';
+    try { if (sessionStorage.getItem(key)) return; } catch { return; }
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ny-welcome';
+    dialog.setAttribute('aria-labelledby', 'ny-title ny-value');
+    dialog.setAttribute('aria-describedby', 'ny-terms');
+    dialog.innerHTML = `
+      <div class="ny-ticket">
+        <button type="button" class="ny-close" aria-label="Close offer">×</button>
+        <div class="ny-ornament" aria-hidden="true">✦ <span>✦</span> ✦</div>
+        <h2 id="ny-title">New Year Sale</h2>
+        <div id="ny-value">25% OFF</div>
+        <p id="ny-terms">On 2 or more products<br><small>Mix and match or buy two of a kind.</small></p>
+        <div class="ny-stub">
+          <button type="button" class="ny-claim" autofocus>Avail coupon <span aria-hidden="true">↗</span></button>
+          <p>Applied automatically at checkout.</p>
+        </div>
+      </div>`;
+    if (!reduced) {
+      const burst = document.createElement('div');
+      burst.className = 'ny-burst';
+      burst.setAttribute('aria-hidden', 'true');
+      const count = innerWidth < 600 ? 18 : 30;
+      for (let i = 0; i < count; i++) {
+        const spark = document.createElement('i');
+        const angle = i * 2 * Math.PI / count;
+        const radius = 32 + (i * 13 % 25);
+        spark.style.cssText = `--x:${Math.cos(angle) * radius}vw;--y:${Math.sin(angle) * radius}vh;--delay:${i * 47 % 190}ms`;
+        burst.append(spark);
+      }
+      dialog.append(burst);
+      setTimeout(() => burst.remove(), 1500);
+    }
+    document.body.append(dialog);
+    const close = () => {
+      if (!dialog.open || dialog.classList.contains('ny-leaving')) return;
+      if (reduced) return dialog.close();
+      dialog.classList.add('ny-leaving');
+      setTimeout(() => dialog.close(), 180);
+    };
+    dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog || e.target.closest('.ny-close')) close();
+      if (e.target.closest('.ny-claim')) {
+        close();
+        window.LUNA?.toast?.('25% off automatically on 2 or more products');
+      }
+    });
+    const dismiss = () => dialog.close();
+    window.addEventListener('vz:sale', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    dialog.addEventListener('close', () => {
+      window.removeEventListener('vz:sale', dismiss);
+      window.removeEventListener('pagehide', dismiss);
+      dialog.remove();
+    }, { once: true });
+    dialog.showModal();
+    try { sessionStorage.setItem(key, '1'); } catch { /* The offer still applies. */ }
+  }
 })();
