@@ -37,6 +37,7 @@ window.LUNA.onReady(function () {
         ${steps}
         ${o.status === 'pending' ? '<p>We will confirm your order by phone call or WhatsApp message.</p>' : ''}
         ${items}
+        ${o.discount ? `<div class="tr-total" style="color:#216342"><span>New Year Sale</span><span>−${formatPrice(o.discount)}</span></div>` : ''}
         ${o.shipping ? `<div class="tr-total" style="font-weight:400"><span>Shipping</span><span>${formatPrice(o.shipping)}</span></div>` : ''}
         <div class="tr-total"><span>Total (Cash on Delivery)</span><span>${formatPrice(o.total)}</span></div>
       </div>`;

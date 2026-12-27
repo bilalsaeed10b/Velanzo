@@ -54,8 +54,13 @@
     const msgs = ['Cash on delivery across Pakistan', 'Check before you pay', 'Free 7-day returns', 'Bulk orders and manufacturing', ig];
     // 4 copies so the loop never shows a gap on wide screens (track scrolls by half).
     const ticker = [].concat(msgs, msgs, msgs, msgs).map((m) => `<span class="topbar__msg">${m}</span>`).join('');
+    window.addEventListener('vz:sale', () => {
+      const bar = document.querySelector('.topbar');
+      if (bar) bar.innerHTML = window.VZSale.banner(ticker);
+      renderCart();
+    });
     return `
-    <div class="topbar"><div class="topbar__track">${ticker}</div></div>
+    <div class="topbar">${window.VZSale.banner(ticker)}</div>
     <header class="header ${overlay ? 'header--overlay' : ''}" id="site-header">
       <div class="container header__inner">
         <div class="header__left">
@@ -365,7 +370,7 @@
       </div>`;
     }).join('');
     foot.innerHTML = `
-      <div class="drawer__row total"><span>Subtotal</span><span>${formatPrice(Store.subtotal())}</span></div>
+      ${window.VZSale.cart(Store.subtotal(), Store.cartCount(), formatPrice)}
       <p style="color:var(--ink-2);font-size:var(--fs-sm);margin-bottom:1rem">Cash on delivery · Check before you pay<br>Free delivery in Karachi · PKR 200 elsewhere</p>
       ${document.querySelector('[data-checkout]') && !new URLSearchParams(location.search).has('buy')
         ? '<button class="btn btn--block btn--lg" data-close>Return to Checkout</button>'

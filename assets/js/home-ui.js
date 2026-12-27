@@ -54,8 +54,13 @@
     const msgs = ['New Arrivals', 'Check before payment and Free 7 day Returns', 'We offer Bulk Orders and Manufacturing', ig];
     // 4 copies so the loop never shows a gap on wide screens (track scrolls by half).
     const ticker = [].concat(msgs, msgs, msgs, msgs).map((m) => `<span class="topbar__msg">${m}</span>`).join('');
+    window.addEventListener('vz:sale', () => {
+      const bar = document.querySelector('.topbar');
+      if (bar) bar.innerHTML = window.VZSale.banner(ticker);
+      renderCart();
+    });
     return `
-    <div class="topbar"><div class="topbar__track">${ticker}</div></div>
+    <div class="topbar">${window.VZSale.banner(ticker)}</div>
     <header class="header ${overlay ? 'header--overlay' : ''}" id="site-header">
       <div class="container header__inner">
         <div class="header__left">
@@ -319,7 +324,7 @@
       </div>`;
     }).join('');
     foot.innerHTML = `
-      <div class="drawer__row total"><span>Subtotal</span><span>${formatPrice(Store.subtotal())}</span></div>
+      ${window.VZSale.cart(Store.subtotal(), Store.cartCount(), formatPrice)}
       <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-bottom:1rem">Cash on Delivery · Check before payment and Free 7 day Returns<br>Free delivery in Karachi · PKR 200 elsewhere</p>
       <a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>`;
   }

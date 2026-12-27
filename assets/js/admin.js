@@ -916,12 +916,16 @@
   let requestId, manualShipping;
 
   function updateMessageTotal() {
-    let sum = Number(customer.shipping.value);
+    let sum = 0, units = 0;
     for (const line of lines.children) {
       sum += Number(line.elements.price.value) * Number(line.elements.qty.value);
+      units += Number(line.elements.qty.value);
     }
-    $('[data-message-total]').textContent = 'Total ' + money(sum);
+    const discount = window.VZSale.saving(sum, units);
+    $('[data-message-total]').textContent = (discount ? 'New Year Sale −' + money(discount) + ' · ' : '') + 'Total ' + money(sum - discount + Number(customer.shipping.value));
+    return discount;
   }
+  window.addEventListener('vz:sale', updateMessageTotal);
 
   function refreshLines() {
     [...lines.children].forEach((line,i) => {
@@ -998,7 +1002,7 @@
   messageForm.onsubmit = async e => {
     e.preventDefault();
     if (saveMessage.disabled) return;
-    const details = {};
+    const details = { sale_saving: updateMessageTotal() };
     for (const k of ['customer','phone','email','address','city','shipping','channel']) details[k] = customer[k].value.trim();
     const items = [...lines.children].map(line => Object.fromEntries(
       [...line.elements].filter(f => f.name && !f.disabled).map(f => [f.name,f.value.trim()])));
@@ -1086,7 +1090,7 @@
         <td>${esc(o.customer_name)}</td>
         <td>${esc(o.city || '-')}</td>
         <td>${items.reduce((n, i) => n + i.qty, 0)}${designButton(o)}</td>
-        <td>${money(o.total)}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
+        <td>${money(o.total)}${o.new_year_discount ? '<br>New Year Sale -' + money(o.new_year_discount) : ''}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
         <td><label class="adm-paid"><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''} /> ${o.paid ? 'Paid' : 'Unpaid'}</label></td>
         <td><select class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}">
           ${(STATUSES.includes(o.status) ? STATUSES : [o.status, ...STATUSES]).map((s) => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}

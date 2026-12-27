@@ -8,7 +8,7 @@ window.LUNA.onReady(async function () {
   if (new URLSearchParams(location.search).get('design') !== '1') return checkout();
   root.querySelector('[data-co-loading]').textContent = 'Loading Custom Designs...';
   try {
-    const studio = await import('./designer.js?v=photo2');
+    const studio = await import('./designer.js?v=newyear27');
     studio.start(root,checkout);
   } catch (err) {
     console.error(err);
@@ -64,6 +64,8 @@ function checkout(custom) {
   }
   const orderItems = () => directItem ? [directItem] : Store.cart;
   const subtotal = () => directItem ? (getProduct(directItem.id).price + (custom?.fee || 0)) * directItem.qty : Store.subtotal();
+  const saving = () => window.VZSale.saving(subtotal(), directItem ? directItem.qty : Store.cartCount());
+  let displayedSaving = 0;
 
   const currentCity = () => (citySel.value === '__other' ? form.city_other.value.trim() : citySel.value);
 
@@ -81,7 +83,7 @@ function checkout(custom) {
       checkoutStarted = true;
       window.LUNA.track('InitiateCheckout', {
         content_ids: cart.map((i) => i.id), content_type: 'product',
-        num_items: directItem ? directItem.qty : Store.cartCount(), value: subtotal(), currency: 'PKR',
+        num_items: directItem ? directItem.qty : Store.cartCount(), value: subtotal() - saving(), currency: 'PKR',
       });
     }
     itemsEl.innerHTML = cart.map((item) => {
@@ -111,7 +113,11 @@ function checkout(custom) {
     const sub = subtotal();
     const city = currentCity();
     const ship = city.length >= 2 ? shippingFor(city) : null;
-    const total = ship === null ? null : formatPrice(sub + ship);
+    displayedSaving = saving();
+    const promo = root.querySelector('[data-co-sale]');
+    promo.style.display = displayedSaving ? 'flex' : 'none';
+    promo.lastElementChild.textContent = '−' + formatPrice(displayedSaving);
+    const total = ship === null ? null : formatPrice(sub - displayedSaving + ship);
     root.querySelector('[data-co-subtotal]').textContent = formatPrice(sub);
     root.querySelector('[data-co-shipping]').textContent = ship === null ? 'Select your city' : ship ? formatPrice(ship) : 'Free';
     root.querySelector('[data-co-total]').textContent = total || '—';
@@ -126,6 +132,9 @@ function checkout(custom) {
 
   // The cart can arrive asynchronously for a signed-in shopper.
   renderSummary();
+  window.addEventListener('vz:sale', () => {
+    if (document.contains(form) && !submitBtn.disabled) renderTotals();
+  });
   window.addEventListener('luna:change', () => {
     if (!directItem && document.contains(form) && !submitBtn.disabled) renderSummary();
   });
@@ -184,6 +193,10 @@ function checkout(custom) {
     e.preventDefault();
     const items = orderItems();
     if (submitBtn.disabled || !items.length) return;
+    if (displayedSaving !== saving()) {
+      renderTotals();
+      return showError('The offer has changed. Please check your updated total and submit again.');
+    }
     errEl.hidden = true;
     if (custom && !form.querySelector('[data-approve]').checked) {
       form.querySelector('[data-approve]').focus();
@@ -247,10 +260,10 @@ function checkout(custom) {
       const place = (body) => window.LUNA.api(custom ? '/rest/v1/rpc/place_design_order' : '/rest/v1/rpc/place_order', { method: 'POST', body: JSON.stringify(body) });
       let result;
       try {
-        result = await place({ ...order, p_tracking: tracking });
+        result = await place({ ...order, p_tracking: { ...tracking, sale_saving: displayedSaving } });
       } catch (err) {
         // Database not yet updated for the Conversions API (schema13): place the order without it.
-        if (custom || !/p_tracking|PGRST202|Could not find the function/i.test(err.message || '')) throw err;
+        if (custom || displayedSaving || !/p_tracking|PGRST202|Could not find the function/i.test(err.message || '')) throw err;
         result = await place(order);
       }
       const bought = order.p_items.map((i) => ({ id: i.id, quantity: i.qty }));
@@ -266,6 +279,7 @@ function checkout(custom) {
         <h1 class="sec-title">Order Placed</h1>
         <p style="color:var(--ink-2);margin-top:1rem">Thank you, ${esc(name)}. <strong>We will confirm your order by phone call or WhatsApp message.</strong> Please save your order number.</p>
         <div class="co-num">${esc(result.order_number)}</div>
+        ${result.discount ? `<p>You saved ${formatPrice(result.discount)} in the New Year Sale.</p>` : ''}
         <p style="color:var(--ink-2)">Total: <b>${formatPrice(result.total)}</b>${result.shipping ? ` (incl. ${formatPrice(result.shipping)} shipping)` : ''} - Cash on Delivery</p>
         <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check your order before you pay. Free 7-day returns.</p>
         <a class="btn btn--lg" style="margin-top:1.5rem" href="${trackLink(result.order_number, email)}">Track Your Order</a>

@@ -183,7 +183,8 @@ export function start(root, checkout) {
     settings.y=Number(f.y.value);
     view.paint(settings,art);
     button.disabled=uploading||loading;
-    button.textContent=uploading?'Preparing artwork…':'Review design · '+L.formatPrice((p.price+fee)*Number(f.qty.value));
+    const units=Number(f.qty.value), amount=(p.price+fee)*units;
+    button.textContent=uploading?'Preparing artwork…':'Review design · '+L.formatPrice(amount-window.VZSale.saving(amount,units));
     const colour=p.colors.find(c=>c.id===f.colour.value);
     const message=['Hi Velanzo, I’d like a custom print on '+p.name,p.hasColors?colour.name:'',f.size.value,settings.side+' print','Qty '+f.qty.value].filter(Boolean).join(' · ');
     $('[data-chat]').href='https://wa.me/923141385681?text='+encodeURIComponent(message);
