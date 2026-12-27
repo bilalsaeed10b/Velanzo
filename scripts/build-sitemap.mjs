@@ -154,7 +154,7 @@ function productBody(p, meta, reviews) {
         <p>Sizes: ${esc(p.sizes.join(', '))}</p>
         ${catalog.productDetails(p)}
         <h2 class="pdp__policies-title">Policies</h2>
-        <p class="pdp__assure"><span><a href="shipping.html">Cash on delivery across Pakistan</a>. Free in Karachi, PKR 200 elsewhere. <a href="returns.html">Free 7-day returns</a>.</span></p>
+        <p class="pdp__assure"><span><a href="shipping.html">Cash on delivery across Pakistan</a>. Free in Karachi, PKR 200 elsewhere. <a href="returns.html">7-day Free Returns</a>.</span></p>
         <noscript><p>Enable JavaScript to check current stock and order, or <a href="contact.html">contact the store</a>.</p></noscript>
       </div>
     </article>
