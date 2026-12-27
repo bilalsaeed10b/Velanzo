@@ -74,7 +74,7 @@ body:has(.ny-sale) :is(#browse, .reviews) { scroll-margin-top: 0; }
 @media (max-width: 760px) {
   html:has(.ny-sale) { --topbar-h: 88px; }
   .topbar .ny-sale { flex-direction: column; gap: 8px; }
-  .ny-offer { font-size: clamp(12px, 3.85vw, 17px); gap: .5em; letter-spacing: .025em; flex-wrap: wrap; }
+  .ny-offer { font-size: clamp(11px, 3.4vw, 17px); gap: .4em; letter-spacing: .015em; flex-wrap: wrap; }
   .ny-remaining { border: 0; padding: 0; gap: 10px; }
   [data-sale-clock] b { font-size: 21px; }
 }

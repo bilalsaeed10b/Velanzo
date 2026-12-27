@@ -37,8 +37,8 @@
       queueMicrotask(refresh);
       const digits = remaining(Date.now()).map((n, i) =>
         `<span><b>${n}</b>${labels[i]}</span>`).join('');
-      return `<a class="ny-sale" href="collection.html" aria-label="New Year Sale. Shop 25% off two or more items. Ends January 3, 2027 at 5:17 PM Pakistan time.">
-        <span class="ny-offer">New Year Sale <span class="ny-star" aria-hidden="true">✦</span> <strong>25% off 2+ items</strong></span>
+      return `<a class="ny-sale" href="collection.html" aria-label="New Year Sale. 25% off on 2 or more products. Ends January 3, 2027 at 5:17 PM Pakistan time.">
+        <span class="ny-offer">New Year Sale <span class="ny-star" aria-hidden="true">✦</span> <strong style="text-transform:none;letter-spacing:normal">25% off on 2 or more products</strong></span>
         <span class="ny-remaining">Ends in <span data-sale-clock role="timer" aria-live="off">${digits}</span></span>
       </a>`;
     },
