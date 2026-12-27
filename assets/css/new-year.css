@@ -1,0 +1,75 @@
+/* The existing header uses this offset for overlay pages. */
+body:has(.ny-sale) { --topbar-h: 68px; }
+.topbar:has(.ny-sale) { min-height: var(--topbar-h); height: auto; }
+.topbar .ny-sale {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  min-height: var(--topbar-h);
+  padding: 9px 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: radial-gradient(ellipse at 50% 150%, #483323, transparent 65%), #141316;
+  color: #fff9ed;
+  text-decoration: none;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.ny-sale:focus-visible { outline: 2px solid #ffda98; outline-offset: -4px; }
+.ny-offer, .ny-remaining, [data-sale-clock] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ny-offer { gap: .8em; font-size: clamp(16px, 1.5vw, 21px); letter-spacing: .045em; }
+.ny-offer strong, .ny-star { color: #ffda98; font-weight: 800; }
+.ny-star { font-size: 1.2em; }
+.ny-remaining {
+  padding-left: 2rem;
+  border-left: 1px solid #ffffff40;
+  gap: 16px;
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+[data-sale-clock] { gap: 15px; }
+[data-sale-clock] span {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 34px;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+[data-sale-clock] b { color: #ffda98; font: 700 23px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+[data-sale-clock] span + span::before {
+  content: ':';
+  position: absolute;
+  left: -9px;
+  top: 2px;
+  font-size: 16px;
+  color: #dfb777;
+}
+@media (max-width: 760px) {
+  body:has(.ny-sale) { --topbar-h: 88px; }
+  .topbar .ny-sale { flex-direction: column; gap: 8px; }
+  .ny-offer { font-size: clamp(12px, 3.85vw, 17px); gap: .5em; letter-spacing: .025em; flex-wrap: wrap; }
+  .ny-remaining { border: 0; padding: 0; gap: 10px; }
+  [data-sale-clock] b { font-size: 21px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ny-star { animation: ny-spark 3s ease-in-out infinite; }
+  .ny-sale::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 32%;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 10%, #ffdc981c, transparent 90%);
+    animation: ny-glint 8s ease-in-out infinite;
+  }
+  @keyframes ny-spark { 50% { transform: scale(1.24) rotate(90deg); } }
+  @keyframes ny-glint { 0%, 40% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+}

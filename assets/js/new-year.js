@@ -5,6 +5,12 @@
   const saving = (amount, count) => active() && count >= 2 ? Math.round(amount / 4) : 0;
   let previous = active();
   let timer;
+  const labels = ['Days', 'Hrs', 'Min', 'Sec'];
+  function remaining(now) {
+    const seconds = Math.max(0, Math.ceil((end - now) / 1000));
+    return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+      Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, '0'));
+  }
   function refresh() {
     clearTimeout(timer);
     const now = Date.now();
@@ -12,13 +18,29 @@
       previous = active(now);
       window.dispatchEvent(new Event('vz:sale'));
     }
-    if (now < end) timer = setTimeout(refresh, Math.min(2147483647, (now < start ? start : end) - now + 10));
+    if (now >= end || document.hidden) return;
+    const clock = document.querySelector('[data-sale-clock]');
+    if (clock) {
+      const values = remaining(now);
+      clock.querySelectorAll('b').forEach((digit, i) => {
+        if (digit.textContent !== values[i]) digit.textContent = values[i];
+      });
+    }
+    const next = now < start ? start - now : clock ? 1000 - now % 1000 : end - now;
+    timer = setTimeout(refresh, Math.min(2147483647, next + 5));
   }
   window.VZSale = {
     active, saving,
     banner(ticker) {
       if (!active()) return '<div class="topbar__track">' + ticker + '</div>';
-      return `<a href="collection.html" style="width:100%;text-align:center;color:#fff7df;font-weight:700;letter-spacing:.045em;font-size:clamp(11px,3vw,14px);line-height:1.25;padding:0 4px">New Year Sale <span style="color:#e7bd76">✦</span> 25% off 2+ items</a>`;
+      // The header may mount after the first refresh or after a catalogue fetch.
+      queueMicrotask(refresh);
+      const digits = remaining(Date.now()).map((n, i) =>
+        `<span><b>${n}</b>${labels[i]}</span>`).join('');
+      return `<a class="ny-sale" href="collection.html" aria-label="New Year Sale. Shop 25% off two or more items. Ends January 3, 2027 at 5:17 PM Pakistan time.">
+        <span class="ny-offer">New Year Sale <span class="ny-star" aria-hidden="true">✦</span> <strong>25% off 2+ items</strong></span>
+        <span class="ny-remaining">Ends in <span data-sale-clock role="timer" aria-live="off">${digits}</span></span>
+      </a>`;
     },
     cart(sub, count, format) {
       const discount = saving(sub, count);
