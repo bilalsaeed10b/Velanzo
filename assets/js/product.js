@@ -96,6 +96,7 @@ window.LUNA.onReady(function () {
           <button class="iconbtn iconbtn--square ${Store.isWished(p.id) ? 'is-active' : ''}" data-wish-btn aria-label="Wishlist">${I.heart.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.6"')}</button>
         </div>
 
+        <h2 class="pdp__policies-title">Policies</h2>
         <p class="pdp__assure">${I.truck}<span>Usually arrives <strong>2–4 working days</strong> after confirmation.<br>Free in Karachi · PKR 200 elsewhere in Pakistan</span></p>
         <p class="pdp__assure">${I.shield}Cash on delivery · Check before you pay</p>
         <p class="pdp__assure">${I.refresh}<a href="returns.html">7-day exchanges · Free returns</a></p>
