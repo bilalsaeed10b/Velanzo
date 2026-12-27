@@ -4,6 +4,7 @@
   const active = (now = Date.now()) => now >= start && now < end;
   const saving = (amount, count) => active() && count >= 2 ? Math.round(amount / 4) : 0;
   let previous = active();
+  document.documentElement.classList.toggle('quantity-sale', previous);
   let timer;
   const labels = ['Days', 'Hrs', 'Min', 'Sec'];
   function remaining(now) {
@@ -16,6 +17,7 @@
     const now = Date.now();
     if (previous !== active(now)) {
       previous = active(now);
+      document.documentElement.classList.toggle('quantity-sale', previous);
       window.dispatchEvent(new Event('vz:sale'));
     }
     if (now >= end || document.hidden) return;

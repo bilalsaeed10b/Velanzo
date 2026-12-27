@@ -238,9 +238,10 @@
         </label>
         <label>Price (PKR) *<input name="price" type="number" min="0" step="1" required /></label>
         <label>Compare-at Price (PKR)<input name="compare_at" type="number" min="0" step="1" placeholder="Higher than price" />
-          <span class="adm-hint">Set this above the price to auto-show a “Save X%” sale badge.</span></label>
+          <span class="adm-hint">Set above the selling price to show the original price crossed out.</span></label>
         <label class="span2">Description<textarea name="description" rows="3" maxlength="2000" placeholder="Shown on the product page"></textarea></label>
         <label class="span2">Sizes (comma separated)<input name="sizes" placeholder="S, M, L, XL, XXL" value="S, M, L, XL, XXL" /></label>
+        <label class="span2">Fabric Type<input name="fabric_type" placeholder="e.g. 100% cotton fleece" /></label>
 
         <div class="span2">
           <span class="adm-label">Size Chart <span class="adm-hint">(optional, inches)</span></span>
@@ -295,9 +296,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="assets/js/supabase-config.js"></script>
-  <script src="assets/js/catalog.js?v=photo2"></script>
-  <script src="assets/js/new-year.js?v=27b"></script>
-  <script src="assets/js/admin.js?v=newyear27b"></script>
+  <script src="assets/js/catalog.js?v=fabric27"></script>
+  <script src="assets/js/new-year.js?v=fabric27"></script>
+  <script src="assets/js/admin.js?v=fabric27"></script>
   <script src="assets/js/fx.js"></script>
 </body>
 </html>

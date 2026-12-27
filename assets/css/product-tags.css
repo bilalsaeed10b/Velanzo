@@ -1,0 +1,30 @@
+.parcel-tag, .quantity-offer {
+  font: 600 12px/1.35 var(--font-display, sans-serif);
+  padding: 4px 7px;
+  letter-spacing: normal;
+}
+.parcel-tag {
+  display: inline-block;
+  margin-top: 7px;
+  color: #171717;
+  background: #fff;
+  border: 1px solid #ccc;
+}
+.product-terms { margin-bottom: 1.25rem; }
+.fabric-type { overflow-wrap: anywhere; }
+.fabric-type strong { margin-right: .4rem; }
+.quantity-sale .quantity-offer[hidden] {
+  display: inline-block !important;
+  color: #fff;
+  background: #000;
+  text-transform: uppercase;
+}
+.quantity-sale .new-label { display: none; }
+.prod__badge.card-offer { background: transparent; padding: 0; }
+.card-offer .new-label { background: #000; color: #fff; padding: 4px 7px; }
+#price .quantity-offer { margin-left: 8px; }
+#price .parcel-tag { display: block; width: fit-content; margin-inline: auto; }
+@media (max-width: 540px) {
+  .card-offer .quantity-offer, .parcel-tag { font-size: 11px; padding: 3px 5px; }
+  .prod__badge.card-offer { left: 6px; top: 10px; }
+}

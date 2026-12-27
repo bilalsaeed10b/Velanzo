@@ -145,14 +145,10 @@
 
   /* ---------- Standard product card (collection / related) ---------- */
   function productCardHTML(p) {
-    // A compare-at price above the selling price = on sale (drives the
-    // "Save X%" badge automatically, regardless of the badge field).
     const hasDiscount = p.compareAt && p.compareAt > p.price;
-    const badge = hasDiscount
-      ? `<span class="prod__badge prod__badge--sale">Save ${p.discount}%</span>`
-      : p.badge === 'new' ? `<span class="prod__badge">New</span>` : '';
+    const badge = window.LUNA.cardBadge(p);
     const priceHTML = hasDiscount
-      ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del><span class="off">Save ${p.discount}%</span>`
+      ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del>`
       : `<b>${formatPrice(p.price)}</b>`;
     const wished = Store.isWished(p.id) ? 'is-active' : '';
     const id = esc(p.id);
@@ -169,6 +165,7 @@
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
+        ${window.LUNA.parcelTag}
       </a>
     </article>`;
   }
@@ -180,9 +177,7 @@
     const hasDiscount = p.compareAt && p.compareAt > p.price;
     const dots = p.images.slice(0, 4).map((_, i) => `<span class="fdot ${i === 0 ? 'is-active' : ''}"></span>`).join('');
     // Top-left corner: sold-out takes priority, otherwise show the discount.
-    const corner = p.soldOut
-      ? `<span class="fcard__sold">Sold Out</span>`
-      : hasDiscount ? `<span class="prod__badge prod__badge--sale">Save ${p.discount}%</span>` : '';
+    const corner = window.LUNA.cardBadge(p);
     const priceHTML = hasDiscount
       ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del>`
       : `<b>${formatPrice(p.price)}</b>`;
@@ -200,6 +195,7 @@
       <div class="fcard__info">
         <a class="fcard__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
         <div class="fcard__price">${priceHTML}</div>
+        ${window.LUNA.parcelTag}
       </div>
     </article>`;
   }

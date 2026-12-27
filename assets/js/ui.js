@@ -154,12 +154,8 @@
   });
 
   function productCardHTML(p, index) {
-    // A compare-at price above the selling price = on sale (drives the
-    // "Save X%" badge automatically, regardless of the badge field).
     const hasDiscount = p.compareAt && p.compareAt > p.price;
-    const badge = p.soldOut ? '<span class="prod__badge">Sold Out</span>' : hasDiscount
-      ? `<span class="prod__badge prod__badge--sale">Save ${p.discount}%</span>`
-      : p.badge === 'new' ? `<span class="prod__badge">New</span>` : '';
+    const badge = window.LUNA.cardBadge(p);
     const priceHTML = hasDiscount
       ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del>`
       : `<b>${formatPrice(p.price)}</b>`;
@@ -179,6 +175,7 @@
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
+        ${window.LUNA.parcelTag}
       </a>
       ${p.soldOut ? '' : needsOptions(p)
         ? `<a class="prod__add" href="${window.LUNA.productPath(p)}">${bagLabel(p)}</a>`
@@ -193,9 +190,7 @@
     const hasDiscount = p.compareAt && p.compareAt > p.price;
     const dots = p.images.slice(0, 4).map((_, i) => `<span class="fdot ${i === 0 ? 'is-active' : ''}"></span>`).join('');
     // Top-left corner: sold-out takes priority, otherwise show the discount.
-    const corner = p.soldOut
-      ? `<span class="fcard__sold">Sold Out</span>`
-      : hasDiscount ? `<span class="prod__badge prod__badge--sale">Save ${p.discount}%</span>` : '';
+    const corner = window.LUNA.cardBadge(p);
     const priceHTML = hasDiscount
       ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del>`
       : `<b>${formatPrice(p.price)}</b>`;
@@ -215,6 +210,7 @@
       <div class="fcard__info">
         <h3 class="fcard__name"><a href="${window.LUNA.productPath(p)}">${esc(p.name)}</a></h3>
         <div class="fcard__price">${priceHTML}</div>
+        ${window.LUNA.parcelTag}
       </div>
     </article>`;
   }

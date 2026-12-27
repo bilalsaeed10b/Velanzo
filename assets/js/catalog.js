@@ -212,6 +212,7 @@
       backs,
       hasColors: Array.isArray(row.colors) && row.colors.length > 0, // false -> 'Default' placeholder only
       sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['One Size'],
+      fabricType: (row.fabric_type || '').trim(),
       sizeChart: row.size_chart && Array.isArray(row.size_chart.rows) && row.size_chart.rows.length ? row.size_chart : null,
       badge: row.badge || null,
       soldOut: !!row.sold_out || row.stock === 0,
@@ -223,7 +224,21 @@
     };
   }
 
-  const catalog = { esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
+  const parcelTag = '<span class="parcel-tag">Parcel opening allowed</span>';
+  function productDetails(p) {
+    const fabric = p.fabricType ? '<p class="fabric-type"><strong>Fabric Type</strong> ' + esc(p.fabricType) + '</p>' : '';
+    return '<div class="product-terms">' + fabric + parcelTag + '</div>';
+  }
+  function offerTag(p) {
+    return p.soldOut ? '' : '<span class="quantity-offer" hidden>25% off on 2</span>';
+  }
+  function cardBadge(p) {
+    if (p.soldOut) return '<span class="prod__badge">Sold Out</span>';
+    return '<span class="prod__badge card-offer">' + offerTag(p) +
+      (p.badge === 'new' ? '<span class="new-label">New</span>' : '') + '</span>';
+  }
+
+  const catalog = { parcelTag, productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
     collectionPath, catalogCategories, homeSelection, collectionItems, categoryLinks, fromRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else Object.assign(window.LUNA = window.LUNA || {}, catalog);

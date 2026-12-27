@@ -52,7 +52,7 @@ window.LUNA.onReady(function () {
 
   function priceHTML() {
     return hasDiscount
-      ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del><span class="off">Save ${p.discount}%</span>`
+      ? `<b>${formatPrice(p.price)}</b><del>${formatPrice(p.compareAt)}</del>`
       : `<b>${formatPrice(p.price)}</b>`;
   }
 
@@ -76,7 +76,7 @@ window.LUNA.onReady(function () {
         ${p.badge === 'new' && !p.soldOut ? '<span class="eyebrow">New Arrival</span>' : ''}
         <h1 class="pdp__title">${esc(seo.name)}</h1>
         <p class="pdp__sub">${esc(p.subtitle)}</p>
-        <div class="pdp__price">${priceHTML()}</div>
+        <div class="pdp__price">${priceHTML()}${window.LUNA.offerTag(p)}</div>
         ${p.description ? `<p class="pdp__intro">${esc(p.description.split(/\n|(?<=[.!?]) /)[0])}</p>` : ''}
         <a class="pdp__rating" href="#reviews" data-rating hidden></a>
 
@@ -88,6 +88,7 @@ window.LUNA.onReady(function () {
           ${p.sizes.map((s) => `<button class="size" aria-pressed="false" data-size="${esc(s)}">${esc(s)}</button>`).join('')}
         </div>
         <p class="pdp__size-error" role="alert" hidden>Please choose a size to continue.</p>` : ''}
+        ${window.LUNA.productDetails(p)}
 
         ${!p.soldOut && p.stock != null && p.stock < 6 ? `<p class="pdp__stock">Only ${p.stock} left in stock</p>` : ''}
         <div class="pdp__actions">

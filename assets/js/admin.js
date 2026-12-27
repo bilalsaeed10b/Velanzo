@@ -514,6 +514,7 @@
     form.price.value = p ? p.price : '';
     form.compare_at.value = p && p.compare_at ? p.compare_at : '';
     form.description.value = p ? (p.description || '') : '';
+    form.fabric_type.value = p?.fabric_type || '';
     form.sizes.value = p ? (p.sizes || []).join(', ') : 'S, M, L, XL, XXL';
     state.sc = scFromSaved(p && p.size_chart);
     renderSizeChart();
@@ -796,6 +797,7 @@
       badge: form.badge.value || null,
       price,
       compare_at: compareAt,
+      fabric_type: form.fabric_type.value.trim() || null,
       description: form.description.value.trim(),
       sizes,
       size_chart: sizeChartValue(),

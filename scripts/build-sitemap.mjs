@@ -93,8 +93,7 @@ function card(p, featured, index) {
   const href = productPath(p), label = esc(titleCase(p.name));
   const cls = featured ? 'fcard' : 'prod';
   const compare = p.compareAt ? `<del>${formatPrice(p.compareAt)}</del>` : '';
-  const tag = p.soldOut ? 'Sold Out' : p.compareAt ? `Save ${p.discount}%` : p.badge === 'new' ? 'New' : '';
-  const badge = tag ? `<span class="prod__badge${p.compareAt && !p.soldOut ? ' prod__badge--sale' : ''}">${tag}</span>` : '';
+  const badge = catalog.cardBadge(p);
   const loading = !featured && index < 2 ? (index === 0 ? 'fetchpriority="high"' : 'loading="eager"') : 'loading="lazy"';
   return `        <article class="${cls}" data-id="${esc(p.id)}">
           <a class="${cls}__media" href="${href}">${badge}<img class="${cls}__img" src="${esc(thumb(p.images[0]))}" alt="${label}" width="600" height="800" ${loading} /></a>
@@ -102,6 +101,7 @@ function card(p, featured, index) {
             <h3 class="${cls}__name">${label}</h3>
             ${featured ? '' : `<p class="prod__sub">${esc(p.subtitle)}</p>`}
             <div class="${cls}__price"><b>${formatPrice(p.price)}</b>${compare}</div>
+            ${catalog.parcelTag}
           </a>
           ${featured || p.soldOut ? '' : `<a class="prod__add" href="${href}">View Product</a>`}
         </article>`;
@@ -148,11 +148,12 @@ function productBody(p, meta, reviews) {
         ${p.badge === 'new' && !p.soldOut ? '<span class="eyebrow">New Arrival</span>' : ''}
         <h1 class="pdp__title">${esc(name)}</h1>
         <p class="pdp__sub">${esc(p.subtitle)}</p>
-        <div class="pdp__price"><b>${formatPrice(p.price)}</b>${p.compareAt ? `<del>${formatPrice(p.compareAt)}</del><span class="off">Save ${p.discount}%</span>` : ''}</div>
+        <div class="pdp__price"><b>${formatPrice(p.price)}</b>${p.compareAt ? `<del>${formatPrice(p.compareAt)}</del>` : ''}${catalog.offerTag(p)}</div>
         <p class="pdp__intro">${esc(p.description).replace(/\n/g, '<br>')}</p>
         <p>${p.soldOut ? 'Sold out' : 'In stock'}</p>
         ${colours ? `<p>Colours: ${esc(colours)}</p>` : ''}
         <p>Sizes: ${esc(p.sizes.join(', '))}</p>
+        ${catalog.productDetails(p)}
         <p><a href="shipping.html">Cash on delivery across Pakistan</a>. Free in Karachi, PKR 200 elsewhere. <a href="returns.html">Free 7-day returns</a>.</p>
         <noscript><p>Enable JavaScript to check current stock and order, or <a href="contact.html">contact the store</a>.</p></noscript>
       </div>
