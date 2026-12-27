@@ -175,7 +175,7 @@
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
-        ${window.LUNA.parcelTag}
+        ${document.querySelector('[data-pdp]') ? '' : window.LUNA.parcelTag}
       </a>
       ${p.soldOut ? '' : needsOptions(p)
         ? `<a class="prod__add" href="${window.LUNA.productPath(p)}">${bagLabel(p)}</a>`

@@ -227,7 +227,13 @@
   const parcelTag = '<span class="parcel-tag">Parcel opening allowed</span>';
   function productDetails(p) {
     const fabric = p.fabricType ? '<p class="fabric-type"><strong>Fabric Type</strong> ' + esc(p.fabricType) + '</p>' : '';
-    return '<div class="product-terms">' + fabric + parcelTag + '</div>';
+    const notice = `<div class="parcel-notice">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/>
+      </svg>
+      Parcel is allowed to open
+    </div>`;
+    return '<div class="product-terms">' + fabric + notice + '</div>';
   }
   function offerTag(p) {
     return p.soldOut ? '' : '<span class="quantity-offer" hidden>25% off on 2</span>';

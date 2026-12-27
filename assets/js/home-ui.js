@@ -165,7 +165,6 @@
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
-        ${window.LUNA.parcelTag}
       </a>
     </article>`;
   }
@@ -195,7 +194,6 @@
       <div class="fcard__info">
         <a class="fcard__name" href="${window.LUNA.productPath(p)}">${esc(p.name)}</a>
         <div class="fcard__price">${priceHTML}</div>
-        ${window.LUNA.parcelTag}
       </div>
     </article>`;
   }
