@@ -175,6 +175,7 @@
         <h3 class="prod__name">${esc(p.name)}</h3>
         <p class="prod__sub">${esc(p.subtitle)}</p>
         <div class="prod__price">${priceHTML}</div>
+        ${window.LUNA.cardFabric(p)}
       </a>
       ${p.soldOut ? '' : needsOptions(p)
         ? `<a class="prod__add" href="${window.LUNA.productPath(p)}">${bagLabel(p)}</a>`
@@ -209,6 +210,7 @@
       <div class="fcard__info">
         <h3 class="fcard__name"><a href="${window.LUNA.productPath(p)}">${esc(p.name)}</a></h3>
         <div class="fcard__price">${priceHTML}</div>
+        ${window.LUNA.cardFabric(p)}
       </div>
     </article>`;
   }

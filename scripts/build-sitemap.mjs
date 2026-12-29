@@ -101,6 +101,7 @@ function card(p, featured, index) {
             <h3 class="${cls}__name">${label}</h3>
             ${featured ? '' : `<p class="prod__sub">${esc(p.subtitle)}</p>`}
             <div class="${cls}__price"><b>${formatPrice(p.price)}</b>${compare}</div>
+            ${catalog.cardFabric(p)}
           </a>
           ${featured || p.soldOut ? '' : `<a class="prod__add" href="${href}">View Product</a>`}
         </article>`;

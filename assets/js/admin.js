@@ -531,7 +531,9 @@
     form.price.value = p ? p.price : '';
     form.compare_at.value = p && p.compare_at ? p.compare_at : '';
     form.description.value = p ? (p.description || '') : '';
-    form.fabric_type.value = p?.fabric_type || '';
+    const fabric = window.LUNA.fabricFields(p || {});
+    form.fabric_type.value = fabric.fabricType;
+    form.gsm.value = fabric.gsm;
     form.sizes.value = p ? (p.sizes || []).join(', ') : 'S, M, L, XL, XXL';
     state.sc = scFromSaved(p && p.size_chart);
     renderSizeChart();
@@ -815,6 +817,7 @@
       price,
       compare_at: compareAt,
       fabric_type: form.fabric_type.value.trim() || null,
+      gsm: form.gsm.value.trim() || null,
       description: form.description.value.trim(),
       sizes,
       size_chart: sizeChartValue(),

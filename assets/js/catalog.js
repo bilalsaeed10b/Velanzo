@@ -213,7 +213,7 @@
       backs,
       hasColors: Array.isArray(row.colors) && row.colors.length > 0, // false -> 'Default' placeholder only
       sizes: Array.isArray(row.sizes) && row.sizes.length ? row.sizes : ['One Size'],
-      fabricType: (row.fabric_type || '').trim(),
+      ...fabricFields(row),
       sizeChart: row.size_chart && Array.isArray(row.size_chart.rows) && row.size_chart.rows.length ? row.size_chart : null,
       badge: row.badge || null,
       soldOut: !!row.sold_out || row.stock === 0,
@@ -225,13 +225,29 @@
     };
   }
 
+  function fabricFields(row) {
+    const fabricType = (row.fabric_type || '').trim();
+    // A weight alone was sometimes entered in Fabric Type before GSM had its own field.
+    const legacy = fabricType.match(/^gsm\s*:\s*(\d+(?:\s*[-–]\s*\d+)?)$/i);
+    const gsm = (row.gsm || legacy?.[1] || '').trim().replace(/^gsm\s*:?\s*|\s*gsm$/gi, '');
+    return { fabricType: legacy ? '' : fabricType, gsm };
+  }
+  function fabricText(p) {
+    const weight = p.gsm && p.gsm.replace(/(\d)\s*[-–]\s*(?=\d)/g, '$1–');
+    return esc([p.fabricType, weight && weight + '\u00a0GSM'].filter(Boolean).join(' · '));
+  }
+  function cardFabric(p) {
+    const text = fabricText(p);
+    return text ? '<p class="card-fabric">' + text + '</p>' : '';
+  }
   function productDetails(p) {
-    const fabric = p.fabricType ? '<p class="fabric-type"><strong>Fabric Type</strong> ' + esc(p.fabricType) + '</p>' : '';
+    const text = fabricText(p);
+    const fabric = text ? '<p class="fabric-type"><strong>' + (p.fabricType ? 'Fabric Type' : 'Fabric weight') + '</strong> ' + text + '</p>' : '';
     const notice = '<p class="parcel-notice">Parcel is allowed to open</p>';
     return '<div class="product-terms">' + fabric + notice + '</div>';
   }
   function offerTag(p) {
-    return p.soldOut ? '' : '<span class="quantity-offer" hidden>25% off on 2</span>';
+    return p.soldOut ? '' : '<span class="quantity-offer" hidden>25% off <span>2+ items</span></span>';
   }
   function cardBadge(p) {
     if (p.soldOut) return '<span class="prod__badge">Sold Out</span>';
@@ -239,7 +255,7 @@
       (p.badge === 'new' ? '<span class="new-label">New</span>' : '') + '</span>';
   }
 
-  const catalog = { productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
+  const catalog = { fabricFields, cardFabric, productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
     collectionPath, catalogCategories, homeSelection, collectionItems, categoryLinks, fromRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else Object.assign(window.LUNA = window.LUNA || {}, catalog);

@@ -41,8 +41,8 @@
     const signal = AbortSignal.timeout?.(15000);
     // Keep live prices and inventory on every catalog read. Only the product
     // page renders descriptions and size charts.
-    const cardFields = 'id,name,category_slug,fit,dept,price,compare_at,badge,colors,sizes,images,image_colors,sold_out,stock';
-    const fields = document.querySelector('[data-pdp]') ? cardFields + ',description,size_chart,fabric_type' : cardFields;
+    const cardFields = 'id,name,category_slug,fit,dept,price,compare_at,badge,colors,sizes,images,image_colors,sold_out,stock,fabric_type,gsm';
+    const fields = document.querySelector('[data-pdp]') ? cardFields + ',description,size_chart' : cardFields;
     const [prows, crows] = await Promise.all([
       api(`/rest/v1/products?active=is.true&select=${fields}&order=position.asc,created_at.desc`, { signal }),
       api('/rest/v1/categories?select=slug,name&order=position.asc', { signal }),
