@@ -62,30 +62,60 @@
   })();
 
   /* ---------- Sending (small batches, survives page close) ---------- */
+  const pendingKey='vz:outbox';
   const queue = [];
-  let timer = null;
-  function flush() {
-    clearTimeout(timer);
-    timer = null;
-    if (!queue.length) return;
-    const batch = queue.splice(0, 20).map((e) => ({ ...e, country }));
+  if (enabled) {
     try {
-      fetch(cfg.url + '/rest/v1/rpc/log_events', {
-        method: 'POST',
-        keepalive: true,
-        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_events: batch }),
-      }).catch(() => {});
-    } catch (e) {}
-    if (queue.length) flush();
+      const items=JSON.parse(ss.get(pendingKey)||'[]');
+      if (Array.isArray(items)) queue.push(...items.filter(e=>e && e.eid && Date.now()-e.queued<86400000).slice(-100));
+    } catch {}
+  } else ss.set(pendingKey,'[]');
+  const persist=()=>ss.set(pendingKey,JSON.stringify(queue));
+  const uuid=()=>crypto.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const n=crypto.getRandomValues(new Uint8Array(1))[0]&15;
+    return (c==='x'?n:8|(n&3)).toString(16);
+  });
+  let sending=false, failures=0;
+  let timer = null;
+  async function flush() {
+    clearTimeout(timer);
+    timer=null;
+    if (sending || !queue.length || !enabled) return;
+    sending=true;
+    const batch=queue.slice(0,20).map(e=>({...e,country:e.country||country}));
+    try {
+      const res=await fetch(cfg.url+'/rest/v1/rpc/log_events',{
+        method:'POST',keepalive:true,
+        headers:{apikey:cfg.anonKey, Authorization:'Bearer '+cfg.anonKey,'Content-Type':'application/json'},
+        body:JSON.stringify({p_events:batch})
+      });
+      if (!res.ok) throw Error('Analytics HTTP '+res.status);
+      queue.splice(0,batch.length);
+      failures=0;
+    } catch (err) {
+      console.warn('Visit reporting delayed',err.message);
+      failures++;
+      if (!queue.some(e=>e.event==='analytics_retry')) queue.push({...attribution,event:'analytics_retry',eid:uuid(),queued:Date.now()});
+    } finally {
+      persist();
+      sending=false;
+      if (queue.length && failures<5) timer=setTimeout(flush,failures?1000*2**failures:0);
+    }
   }
+  addEventListener('online',()=>{ failures=0; flush(); });
   const attribution = { sid, device, source: ss.get('vz:src') || '', campaign: ss.get('vz:cmp') || '', ad: ss.get('vz:ad') || '' };
   if (location.pathname.endsWith('/checkout.html')) attribution.route = (q.has('buy') || q.get('design') === '1') ? 'buy' : 'bag';
   let country = ss.get('vz:cc') || '';
   countryReady.then((cc) => { country = cc; });
   function log(event, extra) {
     if (!enabled) return;
-    queue.push({ ...attribution, event, path: location.pathname, country, ...extra });
+    const eid=uuid();
+    if (queue.length<100) queue.push({ ...attribution, event, path: location.pathname, country, ...extra,eid,queued:Date.now() });
+    persist();
+    const custom={select_size:'SelectSize',buy_now:'BuyNow'}[event];
+    if (custom && window.fbq) {
+      try { window.fbq('trackCustom',custom,{content_ids:[extra?.product_id],size:extra?.size},{eventID:eid}); } catch {}
+    }
     if (event === 'buy_now' || event === 'purchase') return flush();
     if (!timer) timer = setTimeout(flush, 1500);
   }
@@ -107,11 +137,12 @@
           log(ev, { product_id: id, value: Math.round(Number(d.value) || 0) || null });
         }
       } catch (e) {}
-      return orig.apply(this, arguments);
+      if (!enabled) return;
+      return orig.call(this,name,data,{...opts,eventID:opts?.eventID || uuid()});
     };
     L._vzHooked = true;
     L.logShopping = log;
-    if (enabled) L.attribution = attribution;
+    L.attribution = enabled ? attribution : {exclude_meta:true};
   }
   hook();
   log('page_view');

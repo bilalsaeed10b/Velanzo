@@ -16,10 +16,10 @@ window.LUNA.onReady(function () {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function render(o) {
-    const cancelled = o.status === 'cancelled';
+    const cancelled = ['cancelled','refused','returned'].includes(o.status);
     const reached = Math.max(0, STEPS.indexOf(o.status));
     const steps = cancelled
-      ? `<div class="tr-cancel">This order was cancelled. Contact us if this is unexpected.</div>`
+      ? `<div class="tr-cancel">This order was ${esc(o.status)}. Contact us if this is unexpected.</div>`
       : `<div class="tr-steps">${STEPS.map((s, i) =>
           `<div class="tr-step ${i <= reached ? 'is-done' : ''}">${LABELS[s]}</div>`).join('')}</div>`;
     const items = (o.items || []).map((it) => `<div class="tr-line">

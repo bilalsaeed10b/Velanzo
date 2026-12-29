@@ -16,6 +16,12 @@
   </style>
   <!-- Meta Pixel Code -->
   <script>
+  (function () {
+  const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i.test(navigator.userAgent);
+  let staff = false;
+  try { staff = localStorage.getItem('vz:notrack') === '1'; } catch {}
+  if (local || staff || bot) return;
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -25,7 +31,8 @@
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1481007437569774');
-  fbq('track', 'PageView');
+  fbq('track','PageView',{}, {eventID:crypto.randomUUID?.() || 'pv-'+Date.now()+'-'+Math.random()});
+  })();
   </script>
   <!-- End Meta Pixel Code -->
 </head>

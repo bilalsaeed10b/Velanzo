@@ -78,6 +78,12 @@
   <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
   <!-- Meta Pixel Code -->
   <script>
+  (function () {
+  const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i.test(navigator.userAgent);
+  let staff = false;
+  try { staff = localStorage.getItem('vz:notrack') === '1'; } catch {}
+  if (local || staff || bot) return;
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -87,7 +93,8 @@
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1481007437569774');
-  fbq('track', 'PageView');
+  fbq('track','PageView',{}, {eventID:crypto.randomUUID?.() || 'pv-'+Date.now()+'-'+Math.random()});
+  })();
   </script>
   <!-- End Meta Pixel Code -->
   <link rel="stylesheet" href="assets/css/new-year.css?v=fabric27" />
@@ -184,7 +191,7 @@
   <script src="assets/js/auth.js" defer></script>
   <script src="assets/js/catalog.js?v=oval30" defer></script>
   <script src="assets/js/data.js?v=fabric27" defer></script>
-  <script src="assets/js/analytics.js" defer></script>
+  <script src="assets/js/analytics.js?v=ops1" defer></script>
   <script src="assets/js/new-year.js?v=fabric27" defer></script>
   <script src="assets/js/store.js?v=20261217b" defer></script>
   <script src="assets/js/ui.js?v=oval30" defer></script>

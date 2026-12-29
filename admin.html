@@ -121,6 +121,12 @@
           <select class="adm-select" data-order-filter>
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="shipped">Shipped</option>
+            <option value="refused">Refused</option>
+            <option value="returned">Returned</option>
+            <option value="refunded">Refunded</option>
+            <option value="archived">Archived</option>
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
           </select></div>
@@ -179,6 +185,8 @@
       </div>
       <div class="adm-editor__grid">
         <label>Channel<select name="channel"><option>WhatsApp</option><option>Instagram</option><option>Messenger</option><option>Other</option></select></label>
+        <label>Campaign (optional)<input name="campaign" maxlength="100" placeholder="Exact Meta campaign name"></label>
+        <label>Ad (optional)<input name="ad" maxlength="100"></label>
         <label>Customer name<input name="customer" required maxlength="120"></label>
         <label>Phone<input name="phone" type="tel" required maxlength="40"></label>
         <label>Email (optional)<input name="email" type="email" maxlength="254"></label>
@@ -279,17 +287,17 @@
     </form>
   </dialog>
 
-  <!-- ======== DELETE ORDER CONFIRM ======== -->
-  <dialog class="adm-dialog adm-confirm" data-del-order>
-    <div class="adm-confirm__body">
-      <h3>Delete order <span data-del-order-num></span>?</h3>
-      <p>This permanently removes the order and its items. It cannot be undone.</p>
-      <p class="adm-hint" data-del-order-wait></p>
+  <dialog class="adm-dialog adm-confirm" data-change>
+    <form class="adm-editor adm-confirm__body" style="gap:1rem">
+      <h3 data-change-title></h3>
+      <p data-change-info></p>
+      <label>Reason or note<textarea name="reason" maxlength="300" rows="3"></textarea></label>
+      <p class="adm-hint" role="alert"></p>
       <div class="adm-editor__foot">
-        <button type="button" class="adm-btn adm-btn--ghost" data-del-order-cancel>Cancel</button>
-        <button type="button" class="adm-btn adm-btn--danger" data-del-order-ok disabled>Delete (5)</button>
+        <button type="button" class="adm-btn adm-btn--ghost" data-dismiss>Go back</button>
+        <button class="adm-btn" type="submit">Confirm change</button>
       </div>
-    </div>
+    </form>
   </dialog>
 
   <div class="adm-toast" data-toast></div>
@@ -298,7 +306,8 @@
   <script src="assets/js/supabase-config.js"></script>
   <script src="assets/js/catalog.js?v=oval30"></script>
   <script src="assets/js/new-year.js?v=fabric27"></script>
-  <script src="assets/js/admin.js?v=fabric27"></script>
+  <script src="assets/js/order-report.js?v=ops1"></script>
+  <script src="assets/js/admin.js?v=ops1"></script>
   <script src="assets/js/fx.js"></script>
 </body>
 </html>

@@ -153,11 +153,28 @@
 
   /* ================= DATA ================= */
 
+  async function fetchOrders() {
+    const rows = [];
+    for (;;) {
+      const {data,error} = await sb.from('orders')
+        .select('*, order_items(name, size, color, qty, price, image), order_designs(thumb)')
+        .order('created_at',{ascending:false}).order('id').range(rows.length,rows.length+199);
+      if (error) return { error };
+      if (!data.length) break;
+      const ctx = await sb.rpc('order_context',{p_ids:data.map(o=>o.id)});
+      if (ctx.error) return {error:ctx.error};
+      rows.push(...data.map(o=>({...o,...ctx.data?.[o.id]})));
+      if (data.length<200) break;
+    }
+    return {data:rows};
+  }
+
   async function loadAll() {
+    state.ana = null;
     const [p, c, o] = await Promise.all([
       sb.from('products').select('*').order('position').order('created_at', { ascending: false }),
       sb.from('categories').select('*').order('position'),
-      sb.from('orders').select('*, order_items(name, size, color, qty, price, image), order_designs(thumb)').order('created_at', { ascending: false }),
+      fetchOrders(),
     ]);
     if (p.error || c.error || o.error) {
       toast('Failed to load data: ' + (p.error || c.error || o.error).message);
@@ -907,7 +924,8 @@
 
   /* ================= ORDERS ================= */
 
-  const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+  const Ops = window.OrderReport;
+  const STATUSES = Object.keys(Ops.next);
 
   const messageDialog = $('[data-message-order]');
   const messageForm = $('form', messageDialog);
@@ -1005,7 +1023,7 @@
     e.preventDefault();
     if (saveMessage.disabled) return;
     const details = { sale_saving: updateMessageTotal() };
-    for (const k of ['customer','phone','email','address','city','shipping','channel']) details[k] = customer[k].value.trim();
+    for (const k of ['customer','phone','email','address','city','shipping','channel','campaign','ad']) details[k] = customer[k].value.trim();
     const items = [...lines.children].map(line => Object.fromEntries(
       [...line.elements].filter(f => f.name && !f.disabled).map(f => [f.name,f.value.trim()])));
     messageError.hidden = true;
@@ -1076,7 +1094,9 @@
   }
 
   function renderOrders() {
-    const list = state.orders.filter((o) => !state.orderFilter || o.status === state.orderFilter);
+    const button = (o,action,text) => `<button type="button" class="adm-btn adm-btn--ghost" data-id="${o.id}" data-action="${action}">${text}</button>`;
+    const list = state.orders.filter(o => state.orderFilter==='archived' ? o.archived_at :
+      !o.archived_at && (!state.orderFilter || (state.orderFilter==='refunded' ? o.refunded_at : o.status===state.orderFilter)));
     $('[data-order-count]').textContent = `(${list.length})`;
     if (!list.length) {
       $('[data-order-table]').innerHTML = '<tr><td class="adm-hint" style="padding:1.4rem">No orders yet.</td></tr>';
@@ -1093,13 +1113,16 @@
         <td>${esc(o.city || '-')}</td>
         <td>${items.reduce((n, i) => n + i.qty, 0)}${designButton(o)}</td>
         <td>${money(o.total)}${o.new_year_discount ? '<br>New Year Sale -' + money(o.new_year_discount) : ''}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
-        <td><label class="adm-paid"><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''} /> ${o.paid ? 'Paid' : 'Unpaid'}</label></td>
-        <td><select class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}">
-          ${(STATUSES.includes(o.status) ? STATUSES : [o.status, ...STATUSES]).map((s) => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}
+        <td>${o.refunded_at ? 'Refunded' : o.paid ? 'Paid' : 'Unpaid'}
+          ${o.archived_at || o.refunded_at ? '' : o.paid
+            ? (Ops.closed(o) ? button(o,'refund','Record refund') : '') + button(o,'unpaid','Correct payment')
+            : Ops.closed(o) ? '' : button(o,'paid','Mark paid')}</td>
+        <td><select aria-label="Order status" class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}" ${o.archived_at || !Ops.next[o.status]?.length ? 'disabled' : ''}>
+          ${[o.status,...(Ops.next[o.status]||[])].map(s => '<option value="'+esc(s)+'">'+esc(s[0].toUpperCase()+s.slice(1))+'</option>').join('')}
         </select></td>
         <td><div class="adm-actions">
           <button class="adm-btn adm-btn--ghost" data-order-open="${o.id}">Details</button>
-          <button class="adm-btn adm-btn--danger" data-order-del="${o.id}">Delete</button>
+          ${o.archived_at ? button(o,'restore','Restore') : Ops.canArchive(o) ? button(o,'archive','Archive') : ''}
         </div></td>
       </tr>
       <tr class="adm-order-detail" data-order-detail="${o.id}" hidden><td colspan="9"><div class="inner">
@@ -1113,6 +1136,9 @@
           </div>`).join('')}
         </div>
         <div>
+          <span class="adm-label">History · Pakistan time</span>
+          ${(o.history||[]).map(h=>`<p class="adm-hint">${Ops.time(h.at)} · <b>${esc(h.action)}</b> ${esc(h.reason)}</p>`).join('')}
+          <p>${esc([o.message_channel || 'Website',o.source,o.campaign,o.ad,o.route].filter(Boolean).join(' · '))}</p>
           <span class="adm-label">Delivery</span>
           <p style="margin:.2rem 0">${esc(o.customer_name)}<br>${esc(o.address)}${o.city ? ', ' + esc(o.city) : ''}<br>
           ${esc(o.phone || '')}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}</p>
@@ -1127,80 +1153,57 @@
       row.hidden = !row.hidden;
     }));
 
-    $$('[data-paid]').forEach((cb) => cb.addEventListener('change', async () => {
-      const id = cb.dataset.paid;
-      const paid = cb.checked;
-      const { data, error } = await sb.from('orders').update({ paid }).eq('id', id).select('id');
-      if (error || !data.length) {
-        cb.checked = !paid;
-        return toast('Update failed: ' + (error ? (/paid/.test(error.message) ? 'run supabase/schema7-order-paid.sql' : error.message) : 'no permission - sign in again'));
-      }
-      const o = state.orders.find((x) => x.id === id);
-      o.paid = paid;
-      cb.parentElement.lastChild.textContent = paid ? ' Paid' : ' Unpaid';
-      toast(`Order ${o.order_number} marked ${paid ? 'paid' : 'unpaid'}`);
-    }));
-
-    $$('[data-order-del]').forEach((b) => b.addEventListener('click', () => confirmDeleteOrder(b.dataset.orderDel)));
-
-    $$('[data-status]').forEach((sel) => sel.addEventListener('change', async () => {
-      const id = sel.dataset.status;
-      const status = sel.value;
-      const { data, error } = await sb.from('orders').update({ status }).eq('id', id).select('id');
-      if (error || !data.length) return toast('Update failed: ' + (error ? error.message : 'no permission - sign in again'));
-      const o = state.orders.find((x) => x.id === id);
-      o.status = status;
-      sel.className = `adm-select adm-status adm-status--${status}`;
-      toast(`Order ${o.order_number} → ${status}`);
-    }));
+    $$('[data-action]').forEach(button => button.onclick = () => {
+      const o = state.orders.find(x => x.id === button.dataset.id);
+      confirmChange(o,button.dataset.action);
+    });
+    $$('[data-status]').forEach(sel => sel.onchange = () => {
+      const o = state.orders.find(x => x.id === sel.dataset.status);
+      const action = sel.value;
+      sel.value = o.status;
+      if (action !== o.status) confirmChange(o,action);
+    });
   }
 
-  /* delete order: confirm dialog, button unlocks (red) after 5 seconds */
-  const delDlg = $('[data-del-order]');
-  const delOk = $('[data-del-order-ok]');
-  let delTimer = null, delId = null;
-
-  function confirmDeleteOrder(id) {
-    const o = state.orders.find((x) => x.id === id);
-    if (!o) return;
-    delId = id;
-    $('[data-del-order-num]').textContent = o.order_number;
-    let left = 5;
-    delOk.disabled = true;
-    delOk.classList.remove('is-armed');
-    delOk.textContent = `Delete (${left})`;
-    $('[data-del-order-wait]').textContent = 'Please wait 5 seconds before confirming.';
-    clearInterval(delTimer);
-    delTimer = setInterval(() => {
-      left--;
-      if (left > 0) { delOk.textContent = `Delete (${left})`; return; }
-      clearInterval(delTimer);
-      delOk.disabled = false;
-      delOk.classList.add('is-armed');
-      delOk.textContent = 'Delete Order';
-      $('[data-del-order-wait]').textContent = '';
-    }, 1000);
-    delDlg.showModal();
+  function confirmChange(o,action) {
+    const dialog = $('[data-change]');
+    const form = $('form',dialog);
+    const error = $('[role=alert]',form);
+    const save = $('[type=submit]',form);
+    const note = form.elements.reason;
+    note.required = ['cancelled','refused','returned','refund','unpaid','archive'].includes(action);
+    note.value = error.textContent = '';
+    note.placeholder = note.required ? 'Required' : 'Optional';
+    $('[data-change-title]',dialog).textContent = o.order_number+' · '+action;
+    const message = {
+      refund: 'Record a completed full refund. No money will be transferred.',
+      paid: 'Confirm the full amount has been collected.',
+      unpaid: 'Correct an accidental payment entry. This does not record a refund.',
+      archive: 'Hide from active orders. History and reporting will be retained.',
+      restore: 'Return this record to the order list without changing its status.',
+      confirmed: 'Confirm only after verifying the order with the customer.',
+    };
+    $('[data-change-info]',dialog).textContent = money(o.total)+' · '+(message[action] ||
+      'Change '+o.status+' to '+action+'. Payment is separate. This step cannot be undone here.');
+    $('[data-dismiss]',dialog).onclick = () => dialog.close();
+    dialog.oncancel = e => { if (save.disabled) e.preventDefault(); };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (save.disabled) return;
+      save.disabled = $('[data-dismiss]',dialog).disabled = true;
+      try {
+        const {error: failure} = await sb.rpc('manage_order',{p_id:o.id,p_revision:o.revision,p_action:action,p_reason:note.value.trim()});
+        if (failure) throw failure;
+        dialog.close();
+        state.ana = null;
+        await loadAll();
+        renderTab();
+        toast('Order updated');
+      } catch (err) { error.textContent = err.message; }
+      finally { save.disabled = $('[data-dismiss]',dialog).disabled = false; }
+    };
+    dialog.showModal();
   }
-
-  delDlg.addEventListener('close', () => { clearInterval(delTimer); delId = null; });
-  $('[data-del-order-cancel]').addEventListener('click', () => delDlg.close());
-
-  delOk.addEventListener('click', async () => {
-    if (!delId || delOk.disabled) return;
-    const id = delId;
-    delOk.disabled = true; delOk.textContent = 'Deleting…';
-    const { data, error } = await sb.from('orders').delete().eq('id', id).select('id');
-    if (error || !data.length) {
-      delDlg.close();
-      return toast('Delete failed: ' + (error ? error.message : 'no permission - run supabase/schema6-order-delete.sql'));
-    }
-    const o = state.orders.find((x) => x.id === id);
-    state.orders = state.orders.filter((x) => x.id !== id);
-    delDlg.close();
-    renderOrders();
-    toast(`Order ${o ? o.order_number : ''} deleted`);
-  });
 
   $('[data-order-filter]').addEventListener('change', (e) => {
     state.orderFilter = e.target.value;
@@ -1214,14 +1217,16 @@
 
   function renderDashboard() {
     const orders = state.orders;
-    const live = orders.filter((o) => o.status !== 'cancelled');
+    const live = orders.filter(o => !Ops.closed(o));
     const now = Date.now();
     const since = (days) => (o) => now - new Date(o.created_at) < days * DAY;
-    // Only orders flagged "Paid" count as money received.
-    const paidOrders = live.filter((o) => o.paid);
-    const revenue = paidOrders.reduce((n, o) => n + (o.total || 0), 0);
-    const rev30 = paidOrders.filter(since(30)).reduce((n, o) => n + (o.total || 0), 0);
-    const unpaid = live.filter((o) => !o.paid).reduce((n, o) => n + (o.total || 0), 0);
+    const totals = Ops.totals(orders);
+    const paidOrders = orders.filter(o => o.paid);
+    const revenue = totals.net;
+    const rev30 = orders.reduce((n,o)=>n+
+      (o.collected_at && now-new Date(o.collected_at)<30*DAY ? o.total : 0) -
+      (o.refunded_at && now-new Date(o.refunded_at)<30*DAY ? o.total : 0),0);
+    const unpaid = totals.outstanding;
     const byStatus = Object.fromEntries(STATUSES.map((s) => [s, orders.filter((o) => o.status === s).length]));
     const newInq = state.inquiries.filter((i) => i.status === 'new').length;
     const quotes30 = state.inquiries.filter((i) => i.kind === 'quotation' && since(30)(i)).length;
@@ -1233,7 +1238,7 @@
       const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (13 - k));
       return { d, n: 0, rev: 0 };
     });
-    live.forEach((o) => {
+    orders.forEach((o) => {
       const t = new Date(o.created_at); t.setHours(0, 0, 0, 0);
       const slot = days.find((x) => x.d.getTime() === t.getTime());
       if (slot) { slot.n++; slot.rev += o.total || 0; }
@@ -1258,17 +1263,19 @@
 
     $('[data-dash]').innerHTML = `
       <div class="adm-tiles">
-        ${tile('Received', money(revenue), `${money(rev30)} last 30 days · ${money(unpaid)} unpaid`)}
-        ${tile('Orders', orders.length, `${orders.filter(since(7)).length} in last 7 days`)}
+        ${tile('Net received', money(revenue), `${money(rev30)} last 30 days · ${money(unpaid)} unpaid`)}
+        ${tile('Gross collected', money(totals.gross), money(totals.refunds)+' refunded')}
+        ${tile('Returns',byStatus.returned,byStatus.refused+' refused · '+money(totals.due)+' refund due')}
+        ${tile('Orders placed', orders.length, `${orders.filter(since(7)).length} in last 7 days`)}
         ${tile('Pending orders', byStatus.pending, `${byStatus.confirmed + byStatus.shipped} confirmed or shipped · ${byStatus.delivered} delivered`)}
-        ${tile('Avg. order value', money(paidOrders.length ? Math.round(revenue / paidOrders.length) : 0), `${byStatus.cancelled} cancelled`)}
+        ${tile('Avg. paid order', money(paidOrders.length ? Math.round(revenue / paidOrders.length) : 0), `${byStatus.cancelled} cancelled`)}
         ${tile('New inquiries', newInq, `${quotes30} quotation requests in 30 days`)}
         ${tile('Products live', activeProducts, `${soldOut} sold out`)}
       </div>
 
       <div class="adm-dash-grid">
         <div class="adm-card adm-card--wide">
-          <h3>Orders per day <span class="adm-hint">last 14 days</span></h3>
+          <h3>Orders placed, including cancellations <span class="adm-hint">last 14 days</span></h3>
           <div class="adm-bars" role="img" aria-label="Orders per day over the last 14 days">
             ${days.map((x) => `<div class="adm-bar" tabindex="0" data-tip="${fmtDate(x.d)}: ${x.n} order${x.n === 1 ? '' : 's'} · ${money(x.rev)}">
               <span class="adm-bar__fill" style="height:${(x.n / max) * 100}%"></span>
@@ -1302,7 +1309,7 @@
   /* ================= ANALYTICS ================= */
 
   const COUNTRY = (cc) => { try { return cc === '??' ? 'Unknown' : new Intl.DisplayNames(['en'], { type: 'region' }).of(cc); } catch (e) { return cc; } };
-  const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+  const pct = (a, b) => (b ? Math.round(((a || 0) / b) * 1000) / 10 : 0);
   const SOURCE_NAMES = { direct: 'Direct / typed', facebook: 'Facebook', 'facebook.com': 'Facebook', instagram: 'Instagram', 'instagram.com': 'Instagram', google: 'Google', 'google.com': 'Google', 'google.com.pk': 'Google', ig: 'Instagram', fb: 'Facebook' };
   const srcName = (s) => SOURCE_NAMES[s] || s;
   function pageName(path) {
@@ -1337,7 +1344,7 @@
       r.cancelled, r.delivered, money(r.delivered_value)];
     return `
       <div class="adm-card adm-card--wide">
-        <h3>Storefront orders</h3>
+        <h3>All orders · website and messaging</h3>
         <div class="adm-row"><span>Placed</span><b>${report.orders}</b></div>
         <div class="adm-row"><span>Delivered</span><b>${report.delivered} · ${rate(report.delivered, report.orders)}</b></div>
         <div class="adm-row"><span>Cancelled</span><b>${report.cancelled} · ${rate(report.cancelled, report.orders)}</b></div>
@@ -1351,17 +1358,6 @@
       ${table('Campaigns and ads', ['Campaign','Source','Ad', ...measures],
         campaigns.map((r) => [r.campaign || 'Untagged',srcName(r.source),r.ad || '—',...metrics(r)]),
         'First landing in the visit. Order values include delivery fees.')}
-      ${campaigns.some((c) => c.delivered) ? `
-        <div class="adm-card adm-card--wide">
-          <h3>Delivered order profitability</h3>
-          <div class="adm-editor__grid">
-            <label class="span2">Campaign and ad<select data-cost-row>${campaigns.map((r, i) => r.delivered ?
-              `<option value="${i}">${esc([r.campaign || 'Untagged',r.source,r.ad].filter(Boolean).join(' · '))}</option>` : '').join('')}</select></label>
-            <label>Ad spend (PKR)<input type="number" min="0" data-spend></label>
-            <label>Goods, shipping, returns and other costs (PKR)<input type="number" min="0" data-costs></label>
-            <output class="span2" data-profit>Enter totals for the selected period. Inputs are temporary.</output>
-          </div>
-        </div>` : ''}
       ${table('Device conversion', ['Device',...measures], (report.devices || []).map((r) => [r.device,...metrics(r)]))}
       ${table('Product performance', ['Product','Viewed','Picked size','Added to bag','Buy Now','Buyers','Buyer / view'],
         (report.products || []).map((r) => [name(r.pid), r.views, r.sizes, r.carts, r.buys, r.buyers, rate(r.buyers,r.views)]),
@@ -1371,25 +1367,6 @@
         'Most selected combinations. Automatic defaults are excluded.')}`;
   }
 
-  function wireCosts(report) {
-    const selector = $('[data-cost-row]');
-    if (!selector) return;
-    const spend = $('[data-spend]');
-    const costs = $('[data-costs]');
-    function calculate() {
-      const row = report.campaigns[selector.value];
-      const ad = spend.valueAsNumber;
-      const other = costs.valueAsNumber;
-      const valid = ad >= 0 && other >= 0;
-      $('[data-profit]').textContent = valid
-        ? `Cost per delivered order ${money(Math.round(ad / row.delivered))} · Estimated profit ${money(row.delivered_value - ad - other)}`
-        : 'Enter totals for the selected period. Inputs are temporary.';
-    }
-    selector.onchange = () => { spend.value = costs.value = ''; calculate(); };
-    spend.oninput = costs.oninput = calculate;
-  }
-
-
   let analyticsRequest = 0;
   async function renderAnalytics(force) {
     const request = ++analyticsRequest;
@@ -1397,10 +1374,16 @@
     const days = +$('[data-ana-range]').value;
     if (!force && state.ana && state.ana.days === days) return drawAnalytics(state.ana);
     box.innerHTML = '<p class="adm-hint">Loading…</p>';
-    const [{ data, error }, conversion] = await Promise.all([
+    const range = Ops.range(days);
+    const [visits,conversion,orders,health,costs,meta] = await Promise.all([
       sb.rpc('analytics_summary', { p_days: days }),
       sb.rpc('conversion_summary', { p_days: days }),
+      fetchOrders(), sb.rpc('store_health',{p_days:days}),
+      sb.from('campaign_costs').select('*').eq('period_start',range.period_start).eq('period_end',range.period_end),
+      sb.from('meta_daily').select('*').gte('day',range.period_start).lte('day',range.period_end)
     ]);
+    const data = visits.data;
+    const error = visits.error || orders.error || health.error || costs.error || meta.error;
     if (request !== analyticsRequest) return;
     if (error) {
       box.innerHTML = `<div class="adm-setup">${/analytics_summary|function/i.test(error.message)
@@ -1408,6 +1391,8 @@
         : esc(error.message)}</div>`;
       return;
     }
+    state.orders = orders.data;
+    data.sales = {range,health:health.data,meta:meta.data,costs:costs.data,orders:orders.data.filter(o=>Ops.day(o.created_at)>=range.period_start && Ops.day(o.created_at)<=range.period_end)};
     data.conversion = conversion.data;
     state.ana = data;
     drawAnalytics(data);
@@ -1416,7 +1401,8 @@
   function drawAnalytics(a) {
     const t = a.totals || {};
     const tile = (label, value, sub) => `<div class="adm-tile"><span class="adm-tile__label">${label}</span><span class="adm-tile__value">${value}</span>${sub ? `<span class="adm-tile__sub">${sub}</span>` : ''}</div>`;
-    const daily = a.daily || [];
+    const {orders,health} = a.sales;
+    const daily = (a.daily || []).map(d=>({...d,orders:orders.filter(o=>Ops.day(o.created_at)===d.day).length}));
     const max = Math.max(1, ...daily.map((d) => d.visitors));
     const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const funnel = [
@@ -1424,7 +1410,8 @@
       ['Viewed a product', t.s_view],
       ['Added to bag', t.s_cart],
       ['Started checkout', t.s_checkout],
-      ['Placed an order', t.s_purchase],
+      ['Used Buy Now',health.buys],
+      ['Browser purchase signals', t.s_purchase],
     ];
     const bar = (n, of) => `<span class="adm-meter"><span style="width:${of ? Math.max(2, (n / of) * 100) : 0}%"></span></span>`;
     const list = (rows, empty) => rows.length ? rows.join('') : `<p class="adm-hint">${empty}</p>`;
@@ -1432,10 +1419,10 @@
 
     $('[data-ana]').innerHTML = `
       <div class="adm-tiles">
-        ${tile('Visitors', (t.visitors || 0).toLocaleString(), `${(t.page_views || 0).toLocaleString()} page views`)}
-        ${tile('Product views', (t.product_views || 0).toLocaleString(), `${t.s_view || 0} visitors looked at a product`)}
-        ${tile('Added to bag', t.s_cart || 0, `${pct(t.s_cart, totalV)}% of visitors`)}
-        ${tile('Tracked purchases', t.purchases || 0, `${pct(t.s_purchase, totalV)}% conversion · ${money(t.revenue)}`)}
+        ${tile('Visits', (t.visitors || 0).toLocaleString(), `${(t.page_views || 0).toLocaleString()} page views`)}
+        ${tile('Product views', (t.product_views || 0).toLocaleString(), `${t.s_view || 0} visits included a product`)}
+        ${tile('Added to bag', t.s_cart || 0, `${pct(t.s_cart, totalV)}% of visits`)}
+        ${tile('Orders placed', orders.length, orders.filter(o=>!o.message_channel).length+' website · '+orders.filter(o=>o.message_channel).length+' messaging')}
         ${tile('Inquiries sent', t.inquiries || 0, 'Inquire + Get Quotation')}
       </div>
 
@@ -1454,7 +1441,7 @@
         </div>
 
         <div class="adm-card adm-card--wide">
-          <h3>Shopping funnel <span class="adm-hint">visitors who reached each step</span></h3>
+          <h3>Shopping actions <span class="adm-hint">distinct visits per action · paths can differ</span></h3>
           ${funnel.map(([label, n], i) => `<div class="adm-funnel">
             <span>${label}</span>${bar(n || 0, totalV)}
             <b>${(n || 0).toLocaleString()}</b>
@@ -1464,7 +1451,7 @@
 
         <div class="adm-card">
           <h3>Where visitors come from</h3>
-          ${list((a.sources || []).map((s) => `<div class="adm-row"><span>${esc(srcName(s.source))}</span><b>${s.visitors} <span class="adm-hint">· ${s.buyers} ordered</span></b></div>`), 'No visits yet.')}
+          ${list((a.sources || []).map((s) => `<div class="adm-row"><span>${esc(srcName(s.source))}</span><b>${s.visitors} <span class="adm-hint">· ${s.buyers} browser purchase visits</span></b></div>`), 'No visits yet.')}
         </div>
 
         ${conversionReport(a.conversion)}
@@ -1481,7 +1468,7 @@
         </div>
       </div>
       <p class="adm-hint" style="margin-top:1rem">Visits are grouped by browser tab. A new ad campaign starts a new visit. Staff and detected bots are excluded from visit tracking.</p>`;
-    wireCosts(a.conversion);
+    Ops.mount($('[data-ana] .adm-dash-grid'),a.sales,{esc,money,sb,toast,refresh:()=>renderAnalytics(true)});
   }
 
   $('[data-ana-range]').addEventListener('change', () => renderAnalytics(true));
