@@ -1,3 +1,32 @@
+// Observe the in-flow slot so docking the bar never moves the scroll threshold.
+(() => {
+  const slot = document.querySelector('.benefits-slot');
+  if (!slot || !window.IntersectionObserver) return;
+  const bar = slot.querySelector('.assurance');
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      slot.style.height = bar.offsetHeight + 'px';
+    }).observe(bar);
+  }
+  // Include the area below the screen so a jump to the top also undocks the bar.
+  new IntersectionObserver(([entry]) => {
+    document.documentElement.classList.toggle('benefits-pinned',
+      !entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+  }, {rootMargin:'0px 0px 2000px'}).observe(slot);
+
+  // Leave the full width for the three labels as they pass the floating chat button.
+  let chatZone;
+  function watchChatZone() {
+    chatZone?.disconnect();
+    chatZone = new IntersectionObserver(([entry]) => {
+      document.documentElement.classList.toggle('benefits-near-chat', entry.isIntersecting);
+    }, {rootMargin:'-' + Math.max(0, innerHeight - 90) + 'px 0px -8px'});
+    chatZone.observe(slot);
+  }
+  watchChatZone();
+  window.addEventListener('resize', watchChatZone);
+})();
+
 // Keep the rack local to this page. Product pages own sizing, cart and checkout.
 window.LUNA.onReady(() => {
   const L = window.LUNA;
