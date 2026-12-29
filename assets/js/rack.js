@@ -3,35 +3,29 @@
   const slot = document.querySelector('.benefits-slot');
   if (!slot) return;
   const bar = slot.querySelector('.assurance');
+  const dock = bar.cloneNode(true);
+  dock.classList.add('benefits-dock');
+  dock.setAttribute('aria-hidden', 'true');
+  slot.append(dock);
   function syncDock() {
     const root = document.documentElement;
-    root.classList.toggle('benefits-pinned',
-      window.scrollY > 0 && slot.getBoundingClientRect().bottom <= root.clientHeight);
+    const rect = slot.getBoundingClientRect();
+    const gap = root.clientHeight - rect.bottom;
+    const pinned = window.scrollY > 0 && gap >= 0;
+    root.classList.toggle('benefits-pinned', pinned);
+    slot.classList.toggle('overlapping', pinned && gap < rect.height);
+    const chatGap = gap - (pinned ? rect.height : 0);
+    root.classList.toggle('benefits-near-chat', chatGap < 90 && chatGap + rect.height > 8);
   }
   window.addEventListener('scroll', syncDock, {passive:true});
   window.addEventListener('resize', syncDock);
   if (window.ResizeObserver) {
-    const observer = new ResizeObserver(() => {
-      slot.style.height = bar.offsetHeight + 'px';
-      syncDock();
-    });
+    const observer = new ResizeObserver(syncDock);
     observer.observe(bar);
     observer.observe(document.querySelector('.studio'));
   }
   syncDock();
 
-  // Leave the full width for the three labels as they pass the floating chat button.
-  if (!window.IntersectionObserver) return;
-  let chatZone;
-  function watchChatZone() {
-    chatZone?.disconnect();
-    chatZone = new IntersectionObserver(([entry]) => {
-      document.documentElement.classList.toggle('benefits-near-chat', entry.isIntersecting);
-    }, {rootMargin:'-' + Math.max(0, innerHeight - 90) + 'px 0px -8px'});
-    chatZone.observe(slot);
-  }
-  watchChatZone();
-  window.addEventListener('resize', watchChatZone);
 })();
 
 // Keep the rack local to this page. Product pages own sizing, cart and checkout.
