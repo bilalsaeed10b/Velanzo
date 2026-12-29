@@ -1,20 +1,27 @@
 // Observe the in-flow slot so docking the bar never moves the scroll threshold.
 (() => {
   const slot = document.querySelector('.benefits-slot');
-  if (!slot || !window.IntersectionObserver) return;
+  if (!slot) return;
   const bar = slot.querySelector('.assurance');
-  if (window.ResizeObserver) {
-    new ResizeObserver(() => {
-      slot.style.height = bar.offsetHeight + 'px';
-    }).observe(bar);
+  function syncDock() {
+    const root = document.documentElement;
+    root.classList.toggle('benefits-pinned',
+      window.scrollY > 0 && slot.getBoundingClientRect().bottom <= root.clientHeight);
   }
-  // Include the area below the screen so a jump to the top also undocks the bar.
-  new IntersectionObserver(([entry]) => {
-    document.documentElement.classList.toggle('benefits-pinned',
-      !entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
-  }, {rootMargin:'0px 0px 2000px'}).observe(slot);
+  window.addEventListener('scroll', syncDock, {passive:true});
+  window.addEventListener('resize', syncDock);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      slot.style.height = bar.offsetHeight + 'px';
+      syncDock();
+    });
+    observer.observe(bar);
+    observer.observe(document.querySelector('.studio'));
+  }
+  syncDock();
 
   // Leave the full width for the three labels as they pass the floating chat button.
+  if (!window.IntersectionObserver) return;
   let chatZone;
   function watchChatZone() {
     chatZone?.disconnect();
