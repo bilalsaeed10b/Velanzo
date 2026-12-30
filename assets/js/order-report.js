@@ -1,8 +1,8 @@
 // Shared by Admin and the order reporting tests. Money is PKR, including delivery.
 (function () {
   const next = {pending:['confirmed','cancelled'],confirmed:['shipped','returned','cancelled'],
-    shipped:['delivered','refused','returned'],delivered:['returned'],cancelled:[],returned:[],refused:[]};
-  const closed = o => ['cancelled','returned','refused'].includes(o.status);
+    shipped:['delivered','returned'],delivered:['returned'],cancelled:[],returned:[]};
+  const closed = o => ['cancelled','returned'].includes(o.status);
   const day = date => new Date(+new Date(date)+18000000).toISOString().slice(0,10);
   const time = date => new Date(date).toLocaleString('en-GB',{timeZone:'Asia/Karachi'});
   const range = days => ({period_start:day(Date.now()-(days-1)*86400000),period_end:day(Date.now())});
@@ -17,7 +17,7 @@
       outstanding:partial.reduce((n,o)=>n+(closed(o)?0:o.total-advance(o)),0), due:sum(o=>closed(o)&&o.paid),
       confirmed:count(o=>o.confirmed_at || ['confirmed','shipped','delivered'].includes(o.status)),
       delivered:count(o=>o.status==='delivered'),paid:count(o=>o.paid),
-      returns:count(o=>['returned','refused'].includes(o.status)),cancelled:count(o=>o.status==='cancelled')};
+      returns:count(o=>o.status==='returned'),cancelled:count(o=>o.status==='cancelled')};
   }
   function groups({orders,costs,meta}) {
     const items = new Map();
@@ -65,7 +65,7 @@
     root.insertAdjacentHTML('afterbegin',`
       <div class="adm-card adm-card--wide">
         <h3>Order outcomes · ${range.period_start} to ${range.period_end}</h3>
-        ${table(['Channel','Placed','Ever confirmed','Delivered','Cancelled','Refused / returned','Paid','Net received','Outstanding'],channelRows)}
+        ${table(['Channel','Placed','Ever confirmed','Delivered','Cancelled','Returned','Paid','Net received','Outstanding'],channelRows)}
         <p class="adm-hint">All orders placed in this period. Net received includes delivery and deducts recorded refunds. Refunds due ${money(totals(orders).due)}.</p>
         <p class="adm-hint">${health.cart_events} bag additions · ${health.retries} recovered tracking retries · Meta order updates ${health.meta_enabled ? health.sent+' sent, '+health.waiting+' awaiting delivery' : 'inactive'}</p>
         <details><summary>Meta order updates</summary>

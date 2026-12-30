@@ -1119,7 +1119,6 @@
         <td><select aria-label="Order status" class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}" ${!Ops.next[o.status]?.length ? 'disabled' : ''}>
           ${[o.status,...(Ops.next[o.status]||[])].map(s => '<option value="'+esc(s)+'">'+esc(s[0].toUpperCase()+s.slice(1))+'</option>').join('')}
         </select>
-          ${Ops.next[o.status]?.includes('returned') ? button(o,'returned','Mark returned') : ''}
         </td>
         <td><div class="adm-actions">
           <button class="adm-btn adm-btn--ghost" data-order-open="${o.id}">Details</button>
@@ -1175,16 +1174,15 @@
     $('[data-fee-check]',form).hidden = !verifyFee;
     form.elements.feeVerified.required = !!verifyFee;
     form.elements.feeVerified.checked = false;
-    note.required = ['cancelled','refused','returned','refund','unpaid'].includes(action);
+    note.required = ['cancelled','returned','refund','unpaid'].includes(action);
     note.value = error.textContent = '';
     note.placeholder = note.required ? 'Required' : 'Optional';
     $('[data-change-title]',dialog).textContent = o.order_number+' · '+action;
     const message = {
-      returned: 'Mark this order as returned only after receiving the parcel back. Enter the reason below. This cannot be undone here. Any refund must be handled separately.',
+      returned: 'Enter the reason for the return, such as a customer declining delivery. This cannot be undone here. Any refund must be handled separately.',
       refund: 'Record a completed full refund. No money will be transferred.',
       paid: 'Confirm the full amount has been collected.',
       unpaid: 'Correct an accidental payment entry. This does not record a refund.',
-      refused: 'The customer declined the parcel at delivery. Enter the reason below. This cannot be undone here.',
       confirmed: verifyFee ? 'Check your account for the delivery payment before confirming. Collect '+money(o.total-o.shipping_fee)+' at delivery.' : 'Confirm only after verifying the order with the customer.',
     };
     $('[data-change-info]',dialog).textContent = money(o.total)+' · '+(message[action] ||
@@ -1270,7 +1268,7 @@
       <div class="adm-tiles">
         ${tile('Net received', money(revenue), `${money(rev30)} last 30 days · ${money(unpaid)} unpaid`)}
         ${tile('Gross collected', money(totals.gross), money(totals.refunds)+' refunded')}
-        ${tile('Returns',byStatus.returned,byStatus.refused+' refused · '+money(totals.due)+' refund due')}
+        ${tile('Returns',byStatus.returned,money(totals.due)+' refund due')}
         ${tile('Orders placed', orders.length, `${orders.filter(since(7)).length} in last 7 days`)}
         ${tile('Pending orders', byStatus.pending, `${byStatus.confirmed + byStatus.shipped} confirmed or shipped · ${byStatus.delivered} delivered`)}
         ${tile('Avg. paid order', money(paidOrders.length ? Math.round(paidOrders.reduce((n,o)=>n+Number(o.total),0) / paidOrders.length) : 0), `${byStatus.cancelled} cancelled`)}

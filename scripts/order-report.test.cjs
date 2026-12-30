@@ -17,7 +17,8 @@ test('delivery advance counts once and leaves only the item balance on delivery'
 test('Confirmed orders can be returned directly without a false shipping event',()=>{
   assert.deepEqual(report.next.confirmed,['shipped','returned','cancelled']);
   assert.equal(report.next.pending.includes('returned'),false);
-  assert.equal(report.next.shipped.includes('refused'),true);
+  assert.deepEqual(report.next.shipped,['delivered','returned']);
+  assert.equal(report.next.refused,undefined);
 });
 
 test('money is separate from fulfillment and includes formerly archived orders',()=>{
