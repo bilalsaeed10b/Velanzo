@@ -691,6 +691,23 @@ ul { list-style: none; padding: 0; }
 .pdp__size-error { margin: -1rem 0 1rem; color: var(--sale); font-size: var(--fs-sm); }
 .pdp-buybar { display: none; }
 .pdp__actions .btn, .pdp-buybar .btn { flex: 1; padding-inline: .35rem; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-buy].buy-sheen { position: relative; overflow: hidden; }
+  [data-buy].buy-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 29%, rgb(255 255 255 / 10%) 43%,
+      rgb(255 255 255 / 29%) 50%, rgb(255 255 255 / 10%) 57%, transparent 71%);
+    animation: buy-sheen 900ms cubic-bezier(.32, 0, .28, 1) 450ms both;
+  }
+  body:has(dialog[open]) [data-buy].buy-sheen::after { animation-play-state: paused; }
+}
+@keyframes buy-sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
 .iconbtn--square { width: 54px; height: 54px; border: 1px solid var(--ink); border-radius: 0; flex-shrink: 0; }
 .accordion { border-top: 1px solid var(--line); }
 .accordion__item { border-bottom: 1px solid var(--line); }

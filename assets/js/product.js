@@ -364,7 +364,23 @@ window.LUNA.onReady(function () {
     window.LUNA.openDrawer('cart');
   }
   root.querySelectorAll('[data-add]').forEach((btn) => btn.addEventListener('click', () => purchase(false)));
-  root.querySelectorAll('[data-buy]').forEach((btn) => btn.addEventListener('click', () => purchase(true)));
+  const buyButtons = root.querySelectorAll('[data-buy]');
+  buyButtons.forEach((btn) => btn.addEventListener('click', () => purchase(true)));
+
+  // Each Buy Now button gets one sweep when visible, including the mobile bar.
+  if (buyButtons.length && 'IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio < 0.8) continue;
+        observer.unobserve(target);
+        const finish = () => target.classList.remove('buy-sheen');
+        target.addEventListener('animationend', finish, { once: true });
+        target.addEventListener('animationcancel', finish, { once: true });
+        target.classList.add('buy-sheen');
+      }
+    }, { threshold: 0.8 });
+    buyButtons.forEach(btn => observer.observe(btn));
+  }
 
   // Wishlist
   wishBtn.addEventListener('click', () => window.LUNA.onWish(wishBtn, p.id));
