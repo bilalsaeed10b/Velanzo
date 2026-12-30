@@ -367,7 +367,7 @@
     }).join('');
     foot.innerHTML = `
       ${window.VZSale.cart(Store.subtotal(), Store.cartCount(), formatPrice)}
-      <p style="color:var(--ink-2);font-size:var(--fs-sm);margin-bottom:1rem">Cash on delivery · Check before you pay<br>Free delivery in Karachi · PKR 200 elsewhere</p>
+      <p style="color:var(--ink-2);font-size:var(--fs-sm);margin-bottom:1rem">Cash on delivery · Check before you pay<br>PKR 200 delivery across Pakistan</p>
       ${document.querySelector('[data-checkout]') && !new URLSearchParams(location.search).has('buy')
         ? '<button class="btn btn--block btn--lg" data-close>Return to Checkout</button>'
         : '<a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>'}`;

@@ -7,13 +7,15 @@
   const day = date => new Date(+new Date(date)+18000000).toISOString().slice(0,10);
   const time = date => new Date(date).toLocaleString('en-GB',{timeZone:'Asia/Karachi'});
   const range = days => ({period_start:day(Date.now()-(days-1)*86400000),period_end:day(Date.now())});
+  const advance = o => o.delivery_advance && o.confirmed_at ? Number(o.shipping_fee) : 0;
   function totals(orders) {
     const sum = test => orders.reduce((n,o)=>n+(test(o)?Number(o.total):0),0);
     const count = test => orders.filter(test).length;
-    const gross = sum(o=>o.paid || o.refunded_at);
+    const partial = orders.filter(o=>!o.paid && !o.refunded_at);
+    const gross = sum(o=>o.paid || o.refunded_at) + partial.reduce((n,o)=>n+advance(o),0);
     const refunds = sum(o=>o.refunded_at);
     return {gross,refunds,net:gross-refunds,placed:orders.length,
-      outstanding:sum(o=>!closed(o)&&!o.paid), due:sum(o=>closed(o)&&o.paid),
+      outstanding:partial.reduce((n,o)=>n+(closed(o)?0:o.total-advance(o)),0), due:sum(o=>closed(o)&&o.paid),
       confirmed:count(o=>o.confirmed_at || ['confirmed','shipped','delivered'].includes(o.status)),
       delivered:count(o=>o.status==='delivered'),paid:count(o=>o.paid),
       returns:count(o=>['returned','refused'].includes(o.status)),cancelled:count(o=>o.status==='cancelled')};
@@ -121,7 +123,7 @@
       refresh();
     };
   }
-  const api={next,closed,canArchive,totals,groups,range,day,time,mount};
+  const api={advance,next,closed,canArchive,totals,groups,range,day,time,mount};
   if (typeof module!=='undefined') module.exports=api;
   else window.OrderReport=api;
 })();

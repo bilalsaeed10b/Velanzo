@@ -27,8 +27,7 @@ function checkout(custom) {
       <button class="btn" onclick="location.reload()">Try again</button></div>`;
     return;
   }
-  const SHIPPING_OUT_OF_CITY = 200; // display only - the server applies the real fee
-  const shippingFor = (city) => (/karachi/i.test(city || '') ? 0 : SHIPPING_OUT_OF_CITY);
+  const shipping = 200; // Server calculates the final amount.
 
   const trackLink = (o, e) => `track.html?o=${encodeURIComponent(o)}&e=${encodeURIComponent(e)}`;
 
@@ -111,17 +110,17 @@ function checkout(custom) {
 
   function renderTotals() {
     const sub = subtotal();
-    const city = currentCity();
-    const ship = city.length >= 2 ? shippingFor(city) : null;
     displayedSaving = saving();
     const promo = root.querySelector('[data-co-sale]');
     promo.style.display = displayedSaving ? 'flex' : 'none';
     promo.lastElementChild.textContent = '−' + formatPrice(displayedSaving);
-    const total = ship === null ? null : formatPrice(sub - displayedSaving + ship);
+    const balance = sub - displayedSaving;
+    const total = formatPrice(balance + shipping);
     root.querySelector('[data-co-subtotal]').textContent = formatPrice(sub);
-    root.querySelector('[data-co-shipping]').textContent = ship === null ? 'Select your city' : ship ? formatPrice(ship) : 'Free';
-    root.querySelector('[data-co-total]').textContent = total || '—';
-    if (!submitBtn.disabled) submitBtn.textContent = total ? `Place Order · ${total}` : 'Place Order';
+    root.querySelector('[data-co-shipping]').textContent = formatPrice(shipping);
+    root.querySelector('[data-co-balance]').textContent = formatPrice(balance);
+    root.querySelector('[data-co-total]').textContent = total;
+    if (!submitBtn.disabled) submitBtn.textContent = `Place Order · ${total}`;
   }
 
   function syncCity() {
@@ -276,11 +275,13 @@ function checkout(custom) {
 
 
       root.innerHTML = `<div class="co-done">
-        <h1 class="sec-title">Order Placed</h1>
-        <p style="color:var(--ink-2);margin-top:1rem">Thank you, ${esc(name)}. <strong>We will confirm your order by phone call or WhatsApp message.</strong> Please save your order number.</p>
+        <h1 class="sec-title">Order received</h1>
+        <p class="co-note">Thank you, ${esc(name)}. Your order is pending confirmation. Please save your order number.</p>
         <div class="co-num">${esc(result.order_number)}</div>
         ${result.discount ? `<p>You saved ${formatPrice(result.discount)} in the New Year Sale.</p>` : ''}
-        <p style="color:var(--ink-2)">Total: <b>${formatPrice(result.total)}</b>${result.shipping ? ` (incl. ${formatPrice(result.shipping)} shipping)` : ''} - Cash on Delivery</p>
+        <p>Total <b>${formatPrice(result.total)}</b> · Cash on delivery <b>${formatPrice(result.total - result.shipping)}</b></p>
+        <p class="co-note">We’ll confirm by phone or WhatsApp once we receive the ${formatPrice(result.shipping)} delivery fee. It’s included in your total.</p>
+        <p class="co-note"><a href="https://wa.me/923141385681?text=${encodeURIComponent('Please send delivery payment instructions for order ' + result.order_number)}" target="_blank" rel="noopener noreferrer">Get payment instructions on WhatsApp</a> · <a href="tel:+923141385681">Call us</a></p>
         <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check your order before you pay. Free 7-day returns.</p>
         <a class="btn btn--lg" style="margin-top:1.5rem" href="${trackLink(result.order_number, email)}">Track Your Order</a>
       </div>`;

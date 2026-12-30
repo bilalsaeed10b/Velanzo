@@ -94,6 +94,7 @@ for (const url of urls) {
     assert(product.image.includes(preview) && product.image.every((src) => /^https:\/\//.test(src)), file);
     assert(html.includes('data-snapshot') && html.includes('data-pdp'), file + ' empty product template');
     assert.equal(product.offers.shippingDetails.shippingRate.currency, product.offers.priceCurrency);
+    assert.equal(product.offers.shippingDetails.shippingRate.value, 200);
     assert.equal(product.offers.shippingDetails.shippingDestination.addressCountry, 'PK');
     assert(product.image.length && product.offers.availability && product.offers.price > 0, file);
     assert.equal(String(product.offers.price), one(/<meta property="product:price:amount" content="([^"]*)"/g), file);

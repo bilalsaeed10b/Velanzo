@@ -321,7 +321,7 @@
     }).join('');
     foot.innerHTML = `
       ${window.VZSale.cart(Store.subtotal(), Store.cartCount(), formatPrice)}
-      <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-bottom:1rem">Cash on Delivery · Check before payment and Free 7 day Returns<br>Free delivery in Karachi · PKR 200 elsewhere</p>
+      <p style="color:var(--ink-2);font-size:var(--fs-xs);margin-bottom:1rem">Cash on Delivery · Check before payment and Free 7 day Returns<br>PKR 200 delivery across Pakistan</p>
       <a class="btn btn--block btn--lg" href="checkout.html">Checkout</a>`;
   }
 

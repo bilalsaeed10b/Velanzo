@@ -936,7 +936,7 @@
   const customer = messageForm.elements;
   const saveMessage = $('[type=submit]', messageForm);
   const messageError = $('[data-message-error]', messageForm);
-  let requestId, manualShipping;
+  let requestId;
 
   function updateMessageTotal() {
     let sum = 0, units = 0;
@@ -1007,7 +1007,6 @@
   $('[data-new-message]').onclick = () => {
     messageForm.reset();
     lines.replaceChildren();
-    manualShipping = false;
     requestId = crypto.randomUUID();
     messageError.hidden = true;
     addLine();
@@ -1017,11 +1016,7 @@
   $('[data-dismiss]',messageForm).onclick = () => messageDialog.close();
   messageDialog.oncancel = e => { if (saveMessage.disabled) e.preventDefault(); };
   $('[data-add-line]').onclick = () => { addLine(); lines.lastElementChild.elements.article.focus(); };
-  messageForm.oninput = e => {
-    if (e.target === customer.shipping) manualShipping = true;
-    if (e.target === customer.city && !manualShipping) customer.shipping.value = /karachi/i.test(customer.city.value) ? 0 : 200;
-    updateMessageTotal();
-  };
+  messageForm.oninput = () => updateMessageTotal();
   messageForm.onsubmit = async e => {
     e.preventDefault();
     if (saveMessage.disabled) return;
@@ -1116,10 +1111,11 @@
         <td>${esc(o.city || '-')}</td>
         <td>${items.reduce((n, i) => n + i.qty, 0)}${designButton(o)}</td>
         <td>${money(o.total)}${o.new_year_discount ? '<br>New Year Sale -' + money(o.new_year_discount) : ''}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
-        <td>${o.refunded_at ? 'Refunded' : o.paid ? 'Paid' : 'Unpaid'}
+        <td>${o.refunded_at ? 'Refunded' : o.paid ? 'Paid' : Ops.advance(o) ? 'Delivery paid' : 'Unpaid'}
+          ${o.delivery_advance && !o.paid && !Ops.closed(o) ? '<br>'+(o.confirmed_at ? 'Collect '+money(o.total-o.shipping_fee)+' on delivery' : 'Awaiting '+money(o.shipping_fee)+' delivery fee') : ''}
           ${o.archived_at || o.refunded_at ? '' : o.paid
             ? (Ops.closed(o) ? button(o,'refund','Record refund') : '') + button(o,'unpaid','Correct payment')
-            : Ops.closed(o) ? '' : button(o,'paid','Mark paid')}</td>
+            : Ops.closed(o) || (o.delivery_advance && !o.confirmed_at) ? '' : button(o,'paid','Mark paid')}</td>
         <td><select aria-label="Order status" class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}" ${o.archived_at || !Ops.next[o.status]?.length ? 'disabled' : ''}>
           ${[o.status,...(Ops.next[o.status]||[])].map(s => '<option value="'+esc(s)+'">'+esc(s[0].toUpperCase()+s.slice(1))+'</option>').join('')}
         </select></td>
@@ -1174,6 +1170,10 @@
     const error = $('[role=alert]',form);
     const save = $('[type=submit]',form);
     const note = form.elements.reason;
+    const verifyFee = action === 'confirmed' && o.delivery_advance;
+    $('[data-fee-check]',form).hidden = !verifyFee;
+    form.elements.feeVerified.required = !!verifyFee;
+    form.elements.feeVerified.checked = false;
     note.required = ['cancelled','refused','returned','refund','unpaid','archive'].includes(action);
     note.value = error.textContent = '';
     note.placeholder = note.required ? 'Required' : 'Optional';
@@ -1184,7 +1184,7 @@
       unpaid: 'Correct an accidental payment entry. This does not record a refund.',
       archive: 'Hide from active orders. History and reporting will be retained.',
       restore: 'Return this record to the order list without changing its status.',
-      confirmed: 'Confirm only after verifying the order with the customer.',
+      confirmed: verifyFee ? 'Check your account for the delivery payment before confirming. Collect '+money(o.total-o.shipping_fee)+' at delivery.' : 'Confirm only after verifying the order with the customer.',
     };
     $('[data-change-info]',dialog).textContent = money(o.total)+' · '+(message[action] ||
       'Change '+o.status+' to '+action+'. Payment is separate. This step cannot be undone here.');
@@ -1195,7 +1195,7 @@
       if (save.disabled) return;
       save.disabled = $('[data-dismiss]',dialog).disabled = true;
       try {
-        const {error: failure} = await sb.rpc('manage_order',{p_id:o.id,p_revision:o.revision,p_action:action,p_reason:note.value.trim()});
+        const {error: failure} = await sb.rpc('manage_order',{p_id:o.id,p_revision:o.revision,p_action:verifyFee && form.elements.feeVerified.checked ? 'confirm_delivery_paid' : action,p_reason:note.value.trim()});
         if (failure) throw failure;
         dialog.close();
         state.ana = null;
@@ -1227,7 +1227,8 @@
     const paidOrders = orders.filter(o => o.paid);
     const revenue = totals.net;
     const rev30 = orders.reduce((n,o)=>n+
-      (o.collected_at && now-new Date(o.collected_at)<30*DAY ? o.total : 0) -
+      (Ops.advance(o) && now-new Date(o.confirmed_at)<30*DAY ? Ops.advance(o) : 0) +
+      (o.collected_at && now-new Date(o.collected_at)<30*DAY ? o.total-Ops.advance(o) : 0) -
       (o.refunded_at && now-new Date(o.refunded_at)<30*DAY ? o.total : 0),0);
     const unpaid = totals.outstanding;
     const byStatus = Object.fromEntries(STATUSES.map((s) => [s, orders.filter((o) => o.status === s).length]));
@@ -1271,7 +1272,7 @@
         ${tile('Returns',byStatus.returned,byStatus.refused+' refused · '+money(totals.due)+' refund due')}
         ${tile('Orders placed', orders.length, `${orders.filter(since(7)).length} in last 7 days`)}
         ${tile('Pending orders', byStatus.pending, `${byStatus.confirmed + byStatus.shipped} confirmed or shipped · ${byStatus.delivered} delivered`)}
-        ${tile('Avg. paid order', money(paidOrders.length ? Math.round(revenue / paidOrders.length) : 0), `${byStatus.cancelled} cancelled`)}
+        ${tile('Avg. paid order', money(paidOrders.length ? Math.round(paidOrders.reduce((n,o)=>n+Number(o.total),0) / paidOrders.length) : 0), `${byStatus.cancelled} cancelled`)}
         ${tile('New inquiries', newInq, `${quotes30} quotation requests in 30 days`)}
         ${tile('Products live', activeProducts, `${soldOut} sold out`)}
       </div>

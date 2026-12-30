@@ -97,7 +97,7 @@ window.LUNA.onReady(function () {
         </div>
 
         <h2 class="pdp__policies-title">Policies</h2>
-        <p class="pdp__assure">${I.truck}<span>Usually arrives <strong>2–4 working days</strong> after confirmation.<br>Free in Karachi · PKR 200 elsewhere in Pakistan</span></p>
+        <p class="pdp__assure">${I.truck}<span>Usually arrives <strong>2–4 working days</strong> after confirmation.<br>PKR 200 delivery across Pakistan</span></p>
         <p class="pdp__assure">${I.shield}Cash on delivery · Check before you pay</p>
         <p class="pdp__assure">${I.refresh}<a href="returns.html">7-day Free Returns</a></p>
         <p class="pdp__assure">${I.support}<a href="https://wa.me/923141385681?text=${encodeURIComponent('I have a question about ' + p.name + ' ' + location.origin + '/' + window.LUNA.productPath(p))}" target="_blank" rel="noopener noreferrer">Ask about this item on WhatsApp</a></p>

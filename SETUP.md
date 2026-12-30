@@ -86,7 +86,7 @@ Follow the steps at the top of [`supabase/schema9-email-alerts.sql`](supabase/sc
 ## 3i. Checkout: shipping + order emails (migration 10)
 
 **SQL Editor** -> run [`supabase/schema10-checkout.sql`](supabase/schema10-checkout.sql)
-(needs migrations 5, 7 and 9 first). Adds shipping (free in Karachi, PKR 200 elsewhere)
+(needs migrations 5, 7 and 9 first). Adds shipping (PKR 200 nationwide after the delivery update)
 and order confirmation emails. Payment is Cash on Delivery only.
 
 ## 4. Connect the website

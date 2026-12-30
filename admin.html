@@ -191,7 +191,7 @@
         <label>Phone<input name="phone" type="tel" required maxlength="40"></label>
         <label>Email (optional)<input name="email" type="email" maxlength="254"></label>
         <label>City<input name="city" required maxlength="100"></label>
-        <label>Shipping (PKR)<input name="shipping" required type="number" min="0" value="200"></label>
+        <label>Shipping (PKR)<input name="shipping" readonly required type="number" min="0" value="200"></label>
         <label class="span2">Delivery address<textarea name="address" required maxlength="500" rows="2"></textarea></label>
         <div class="span2" data-lines></div>
         <div class="span2"><button type="button" class="adm-btn adm-btn--ghost" data-add-line>+ Add another item</button></div>
@@ -294,6 +294,7 @@
     <form class="adm-editor adm-confirm__body" style="gap:1rem">
       <h3 data-change-title></h3>
       <p data-change-info></p>
+      <div hidden data-fee-check><label><input type="checkbox" name="feeVerified"> I verified receipt of the PKR 200 delivery fee.</label></div>
       <label>Reason or note<textarea name="reason" maxlength="300" rows="3"></textarea></label>
       <p class="adm-hint" role="alert"></p>
       <div class="adm-editor__foot">
@@ -309,8 +310,8 @@
   <script src="assets/js/supabase-config.js"></script>
   <script src="assets/js/catalog.js?v=gsm31"></script>
   <script src="assets/js/new-year.js?v=fabric27"></script>
-  <script src="assets/js/order-report.js?v=ops1"></script>
-  <script src="assets/js/admin.js?v=gsm31"></script>
+  <script src="assets/js/order-report.js?v=delivery32"></script>
+  <script src="assets/js/admin.js?v=delivery32"></script>
   <script src="assets/js/fx.js"></script>
 </body>
 </html>

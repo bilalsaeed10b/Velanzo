@@ -35,7 +35,7 @@
     const low = Math.min(...prices);
     const price = prices.length ? (Math.max(...prices) > low ? ' from ' : ' for ') + formatPrice(low) : '';
     const desc = prices.length
-      ? `Shop ${slug === 'sale' ? 'discounted menswear' : name}${price}. Free delivery in Karachi, cash on delivery across Pakistan and free 7-day returns.`
+      ? `Shop ${slug === 'sale' ? 'discounted menswear' : name}${price}. PKR 200 delivery nationwide, cash on delivery and free 7-day returns.`
       : intro + ' Cash on delivery across Pakistan.';
     const image = absolute(products[0]?.images[0] || 'assets/images/og-image.jpg');
     return { title, name, intro, desc, url, image, jsonld: {
@@ -90,8 +90,8 @@
         shippingDetails: {
           '@type': 'OfferShippingDetails',
           shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PK' },
-          description: 'Free delivery in Karachi, PKR 200 elsewhere in Pakistan.',
-          shippingRate: { '@type': 'MonetaryAmount', minValue: 0, maxValue: 200, currency: 'PKR' },
+          description: 'PKR 200 delivery across Pakistan.',
+          shippingRate: { '@type': 'MonetaryAmount', value: 200, currency: 'PKR' },
           shippingSettingsLink: site + 'shipping.html',
           deliveryTime: {
             '@type': 'ShippingDeliveryTime',

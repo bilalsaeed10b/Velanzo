@@ -4,6 +4,16 @@ const report=require('../assets/js/order-report.js');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
+test('delivery advance counts once and leaves only the item balance on delivery',()=>{
+  const o={delivery_advance:true,total:3099,shipping_fee:200,status:'pending'};
+  const amounts=()=>{const t=report.totals([o]);return [t.net,t.outstanding,t.paid]};
+  assert.deepEqual(amounts(),[0,3099,0]);
+  o.confirmed_at='2026-12-31'; o.status='confirmed';
+  assert.deepEqual(amounts(),[200,2899,0]);
+  o.paid=true;
+  assert.deepEqual(amounts(),[3099,0,1]);
+});
+
 test('money is separate from fulfillment and archiving',()=>{
   const paid={status:'delivered',paid:true,total:100,archived_at:'2026-12-12'};
   const returned={status:'returned',paid:true,total:200};

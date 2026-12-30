@@ -37,7 +37,9 @@
     .co-line img { width: 52px; height: 68px; object-fit: cover; }
     .co-line small { color: var(--ink-2); display: block; font-size: var(--fs-xs); }
     .co-total { font-weight: 700; padding-top: .8rem; margin: .8rem 0; border-top: 1px solid var(--line); }
-    .co-payment { margin-top: 1.5rem; }
+    .co-payment { margin: 1rem 0 .5rem; padding: 1rem; background: var(--bg-muted); border-left: 3px solid var(--ink); line-height: 1.5; }
+    .co-contact { display:flex; flex-wrap:wrap; gap:.25rem 1rem; font-weight:600; }
+    .co-contact a { padding:.45rem 0; }
     .co-terms { font-size: var(--fs-xs); text-align: center; }
     [data-co-submit] { margin-top: .8rem; padding-inline: .5rem; }
     [data-co-submit]:disabled { opacity: .6; cursor: wait; }
@@ -87,7 +89,7 @@
     <form class="co-grid" data-co-form novalidate hidden>
       <div>
         <h1 class="sec-title">Checkout</h1>
-        <p class="co-note">Pay in cash on delivery. We will confirm your order by phone call or WhatsApp message.</p>
+        <p class="co-note">PKR 200 delivery fee in advance to confirm your order. Pay the balance in cash after checking your parcel.</p>
         <div class="co-field">
           <label class="pdp__label" for="co-name">Full name</label>
           <input id="co-name" name="name" required maxlength="80" autocomplete="name" autocapitalize="words" placeholder="Your name" />
@@ -119,7 +121,7 @@
           <label class="pdp__label" for="co-other">Your city</label>
           <input id="co-other" name="city_other" maxlength="100" autocomplete="address-level2" placeholder="City name" />
         </div>
-        <p class="co-note">Delivery is free in Karachi and PKR 200 elsewhere in Pakistan. Orders usually arrive within 2–4 working days after confirmation.</p>
+        <p class="co-note">Delivery costs PKR 200 across Pakistan. Orders usually arrive within 2–4 working days after confirmation.</p>
       </div>
       <aside class="co-summary">
         <div class="co-head">
@@ -132,13 +134,23 @@
         <div class="co-sum-row"><span>Delivery</span><span data-co-shipping></span></div>
         <div class="co-total" aria-live="polite" aria-atomic="true"><span>Total</span><span data-co-total></span></div>
         <div class="co-payment">
-          <b>Cash on delivery</b>
-          <p class="co-note">Check your order before you pay. <a href="returns.html" target="_blank" rel="noopener">7-day exchanges and free returns</a>.</p>
+          <b>PKR 200 in advance to confirm</b>
+          <p class="co-note">To prevent fake orders, we collect the delivery fee before confirming your order. It’s included in your total. We’ll share payment instructions on WhatsApp after you place your order.</p>
+          <div class="co-sum-row"><strong>Cash on delivery</strong><strong data-co-balance></strong></div>
+          <p class="co-note">Open your parcel before paying the balance. <a href="returns.html" target="_blank" rel="noopener">7-day free returns</a>.</p>
+        </div>
+        <div class="co-note">
+          <strong>Want to check with us first?</strong>
+          <p>Talk to our team or find our shop in Sector 33-A, Korangi, Karachi.</p>
+          <div class="co-contact">
+            <a href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href="tel:+923141385681">Call us</a>
+            <a href="https://maps.app.goo.gl/Y8M1HvBZMixf6oNF9" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+          </div>
         </div>
         <p class="co-error" data-co-error role="alert" hidden></p>
         <button class="btn btn--block btn--lg" type="submit" data-co-submit>Place Order</button>
         <p class="co-note co-terms">By placing your order you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
-        <p class="co-note co-terms">Need help? <a href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></p>
       </aside>
     </form>
   </main>
@@ -159,10 +171,10 @@
   <script src="assets/js/analytics.js?v=ops1" defer></script>
   <script src="assets/js/new-year.js?v=fabric27" defer></script>
   <script src="assets/js/store.js?v=20261217b" defer></script>
-  <script src="assets/js/ui.js?v=gsm31" defer></script>
+  <script src="assets/js/ui.js?v=delivery32" defer></script>
   <script src="assets/js/footer.js?v=design1" defer></script>
   <script src="assets/js/inquiry.js" defer></script>
-  <script src="assets/js/checkout.js?v=newyear27b" defer></script>
+  <script src="assets/js/checkout.js?v=delivery32" defer></script>
   <script src="assets/js/fx.js" defer></script>
 </body>
 </html>
