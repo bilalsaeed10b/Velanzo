@@ -248,7 +248,7 @@ function checkout(custom) {
     const cookie = (n) => (document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')) || [])[1] || '';
     const eventId = custom?.design.key || ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
     window.LUNA.logShopping?.('checkout_submit');
-    const tracking = window.LUNA.excludeMetaConversions() || window.LUNA.attribution?.exclude_meta
+    const tracking = window.LUNA.excludeMeta?.() !== false || window.LUNA.attribution?.exclude_meta
       ? { ...window.LUNA.attribution, exclude_meta: true }
       : { ...window.LUNA.attribution, event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
     try {

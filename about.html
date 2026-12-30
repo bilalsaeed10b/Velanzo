@@ -32,33 +32,10 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
   <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
-  <!-- Meta Pixel Code -->
-  <script>
-  (function () {
-  const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-  const bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i.test(navigator.userAgent);
-  let staff = false;
-  try { staff = localStorage.getItem('vz:notrack') === '1'; } catch {}
-  if (local || staff || bot) return;
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1481007437569774');
-  fbq('track','PageView',{}, {eventID:crypto.randomUUID?.() || 'pv-'+Date.now()+'-'+Math.random()});
-  })();
-  </script>
-  <!-- End Meta Pixel Code -->
   <link rel="stylesheet" href="assets/css/new-year.css?v=fabric27" />
   <link rel="stylesheet" href="assets/css/product-tags.css?v=gsm31" />
 </head>
 <body>
-  <noscript><img height="1" width="1" style="display:none" alt=""
-  src="https://www.facebook.com/tr?id=1481007437569774&amp;ev=PageView&amp;noscript=1" /></noscript>
 
   <div data-slot="header"></div>
 
@@ -148,9 +125,10 @@
 
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/auth.js?v=afc4987" defer></script>
+  <script src="assets/js/meta.js?v=all37" defer></script>
   <script src="assets/js/catalog.js?v=gsm31" defer></script>
-  <script src="assets/js/data.js?v=afc4987" defer></script>
-  <script src="assets/js/analytics.js?v=ops1" defer></script>
+  <script src="assets/js/data.js?v=all37" defer></script>
+  <script src="assets/js/analytics.js?v=all37" defer></script>
   <script src="assets/js/new-year.js?v=fabric27" defer></script>
   <script src="assets/js/store.js?v=20261217b" defer></script>
   <script src="assets/js/ui.js?v=delivery32" defer></script>

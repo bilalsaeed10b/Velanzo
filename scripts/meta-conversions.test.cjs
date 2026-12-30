@@ -7,8 +7,9 @@ const admin = { id: '2f875952-22b6-44c4-85a5-a9ba0996e3f3' };
 const sessionKey = 'sb-shop-auth-token';
 const conversions = ['AddToCart', 'InitiateCheckout', 'Purchase'];
 
-function storefront() {
+function storefront(authReady = Promise.resolve(null)) {
   const pixel = [], storage = new Map();
+  const listeners = {}, scripts = [];
   const context = vm.createContext({
     URL, URLSearchParams, crypto: require('node:crypto').webcrypto,
     location: new URL('https://example.org/checkout.html'),
@@ -16,30 +17,37 @@ function storefront() {
     localStorage: { getItem: k => storage.get(k) ?? null, removeItem: k => storage.delete(k) },
     sessionStorage: { getItem: () => null, setItem() {} },
     document: { querySelector: () => null, addEventListener() {}, cookie: '_fbp=browser; _fbc=click' },
-    addEventListener() {}, scrollTo() {}, setTimeout: () => 1, clearTimeout() {},
+    addEventListener(name, fn) { listeners[name] = fn; }, scrollTo() {}, setTimeout: () => 1, clearTimeout() {},
     fetch: async () => ({ ok: true, text: async () => '' }),
-    fbq: (...args) => pixel.push(args),
     LUNA_SUPABASE: { url: 'https://shop.example.org', anonKey: 'test' },
-    LUNA: { authReady: Promise.resolve(null) },
+    LUNA: { authReady },
   });
   context.window = context;
+  context.document.createElement = () => ({});
+  context.document.head = { appendChild(script) {
+    scripts.push(script.src);
+    context.fbq.callMethod = (...args) => pixel.push(args);
+  } };
   const load = name => vm.runInContext(readFileSync(require.resolve('../assets/js/' + name + '.js'), 'utf8'), context);
+  load('meta');
   load('data');
   load('analytics');
-  return { context, L: context.LUNA, load, pixel, storage };
+  return { context, L: context.LUNA, load, pixel, storage, listeners, scripts };
 }
 
-test('early conversions wait for auth and follow account changes without an admin page visit', async () => {
-  const { L, pixel } = storefront();
+test('admin page, product and custom events never load the Pixel, even during session restore', async () => {
   const restore = Promise.withResolvers();
-  L.authReady = restore.promise;
-  const pending = conversions.map(name => L.track(name));
-  await L.track('ViewContent');
-  assert.deepEqual(pixel.map(p => p[1]), ['ViewContent']);
+  const { L, pixel, scripts } = storefront(restore.promise);
+  const pending = [...conversions, 'ViewContent', 'Lead', 'Contact'].map(name => L.track(name));
+  L.logShopping('select_size');
+  L.logShopping('buy_now');
+  assert.equal(scripts.length, 0);
   L.user = admin;
   restore.resolve(admin);
   await Promise.all(pending);
-  assert.equal(pixel.length, 1);
+  await L.track('AnyFutureEvent');
+  assert.equal(scripts.length, 0);
+  assert.equal(pixel.length, 0);
   for (const account of [null, { id: 'customer' }]) {
     L.user = account;
     for (const name of conversions) await L.track(name);
@@ -47,14 +55,17 @@ test('early conversions wait for auth and follow account changes without an admi
   }
 });
 
-test('another tab can sign in and sign out while a guest page stays open', async () => {
-  const { L, storage, pixel } = storefront();
+test('guest tracking starts once and signing in elsewhere revokes a loaded Pixel', async () => {
+  const { L, storage, pixel, listeners, scripts } = storefront();
+  L.logShopping('select_size');
+  await L.track('ViewContent');
+  assert.equal(scripts.length, 1);
+  assert.deepEqual(pixel.map(p => p[1]), ['1481007437569774', 'PageView', 'SelectSize', 'ViewContent']);
   storage.set(sessionKey, JSON.stringify({ user: admin }));
-  for (const name of conversions) await L.track(name);
-  assert.equal(pixel.length, 0);
-  storage.delete(sessionKey);
-  await L.track('AddToCart');
-  assert.equal(pixel.length, 1);
+  listeners.storage({ key: sessionKey });
+  L.logShopping('buy_now');
+  for (const name of [...conversions, 'ViewContent']) await L.track(name);
+  assert.deepEqual(pixel.slice(4), [['consent', 'revoke']]);
 });
 
 test('storefront sign-out clears the dashboard staff flag for future visits', async () => {
@@ -70,10 +81,10 @@ test('storefront sign-out clears the dashboard staff flag for future visits', as
   load('auth');
   await L.authReady;
   change('SIGNED_IN', { user: admin });
-  assert.equal(L.excludeMetaConversions(), true);
+  assert.equal(L.excludeMeta(), true);
   change('SIGNED_OUT', null);
   assert.equal(storage.has('vz:notrack'), false);
-  assert.equal(L.excludeMetaConversions(), false);
+  assert.equal(L.excludeMeta(), false);
 });
 
 // Exercise the real submit handler with a local form and a stubbed order RPC.
@@ -121,7 +132,7 @@ test('guest checkout still sends matching browser and server purchase IDs', asyn
   assert.equal(tracking.exclude_meta, undefined);
   assert.equal(tracking.fbp, 'browser');
   assert.equal(tracking.fbc, 'click');
-  assert.deepEqual(pixel.map(p => p[1]), ['InitiateCheckout', 'Purchase']);
+  assert.deepEqual(pixel.map(p => p[1]), ['1481007437569774', 'PageView', 'InitiateCheckout', 'Purchase']);
   assert.ok(tracking.event_id);
-  assert.equal(pixel[1][3].eventID, tracking.event_id);
+  assert.equal(pixel.at(-1)[3].eventID, tracking.event_id);
 });

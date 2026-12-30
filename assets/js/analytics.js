@@ -113,9 +113,7 @@
     if (queue.length<100) queue.push({ ...attribution, event, path: location.pathname, country, ...extra,eid,queued:Date.now() });
     persist();
     const custom={select_size:'SelectSize',buy_now:'BuyNow'}[event];
-    if (custom && window.fbq) {
-      try { window.fbq('trackCustom',custom,{content_ids:[extra?.product_id],size:extra?.size},{eventID:eid}); } catch {}
-    }
+    if (custom) window.LUNA.sendMeta?.('trackCustom',custom,{content_ids:[extra?.product_id],size:extra?.size},{eventID:eid});
     if (event === 'buy_now' || event === 'purchase') return flush();
     if (!timer) timer = setTimeout(flush, 1500);
   }
