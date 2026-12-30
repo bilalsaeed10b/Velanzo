@@ -15,6 +15,7 @@
   for (const [object, file, smallWidth, fullWidth] of [
     // BEGIN generated product photos
     ["product-images/products/0190fc30-247e-4997-8f93-cedd19db6fca.o.webp","0190fc30-247e-4997-8f93-cedd19db6fca",640,1080],
+    ["product-images/products/0575f15a-33e6-4c8c-9782-5b731c309731.o.jpg","a9b961887e0e642f615021486b89a00b",600,1013],
     ["product-images/products/19124d98-d5af-4e2f-a57c-5d15356cc790.o.webp","19124d98-d5af-4e2f-a57c-5d15356cc790",640,941],
     ["product-images/products/23a86ec8-bb3a-4080-b981-007a6f7ac1c8.o.webp","23a86ec8-bb3a-4080-b981-007a6f7ac1c8",640,1080],
     ["product-images/products/25a4fd4e-3d15-420d-b770-7a5695008a31.o.webp","25a4fd4e-3d15-420d-b770-7a5695008a31",640,1080],
@@ -22,11 +23,13 @@
     ["product-images/products/4109766b-f7b5-420f-99ef-160ebb70aae5.o.webp","4109766b-f7b5-420f-99ef-160ebb70aae5",640,1080],
     ["product-images/products/46bbf5a2-f577-4a58-b799-47eb37af3a0e.o.webp","46bbf5a2-f577-4a58-b799-47eb37af3a0e",640,1050],
     ["product-images/products/4ce08eaf-ffb7-4477-95ee-2d07e50a0459.o.webp","4ce08eaf-ffb7-4477-95ee-2d07e50a0459",450,760],
+    ["product-images/products/54bb0d56-a6a7-4ece-ab98-555605dd9a97.o.jpg","1e9fcf462555dff18e21876272ba589a",533,900],
     ["product-images/products/555e3b03-014e-4fe0-94f4-d22ea928fd0d.o.webp","555e3b03-014e-4fe0-94f4-d22ea928fd0d",640,1080],
     ["product-images/products/61d1ff36-3832-4613-af8f-eb3193707024.o.jpg","61d1ff36-3832-4613-af8f-eb3193707024",640,1080],
     ["product-images/products/63f9c076-96ec-463f-a4f4-407db2288642.o.webp","63f9c076-96ec-463f-a4f4-407db2288642",640,941],
     ["product-images/products/6f99096f-679d-4f65-abcf-24d54966dbe7.o.jpg","6f99096f-679d-4f65-abcf-24d54966dbe7",599,1012],
     ["product-images/products/73294e51-fa67-4f2e-a979-f3a6fe0c49e2.o.webp","73294e51-fa67-4f2e-a979-f3a6fe0c49e2",640,941],
+    ["product-images/products/78573210-f3d5-40cb-87f9-aefe577f88fa.o.jpg","f6c5f88bb109623f9c9899ce2c690802",533,900],
     ["product-images/products/79543cba-3037-4219-a86e-217148d3382b.o.webp","79543cba-3037-4219-a86e-217148d3382b",600,1013],
     ["product-images/products/7b3e0886-4db9-4aad-bc61-32476089a534.o.webp","7b3e0886-4db9-4aad-bc61-32476089a534",640,1003],
     ["product-images/products/7db538f6-337f-4d9c-a773-ab2b6f650252.o.webp","7db538f6-337f-4d9c-a773-ab2b6f650252",640,1080],
