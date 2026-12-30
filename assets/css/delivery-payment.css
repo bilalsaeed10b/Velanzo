@@ -1,0 +1,14 @@
+.delivery-payment {
+  max-width: 30rem;
+  margin: 1.25rem auto;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--line-2);
+  text-align: left;
+  font-size: .94rem;
+  line-height: 1.5;
+}
+.delivery-payment h2 {font-size: 1.15rem; letter-spacing: -.02em}
+.delivery-payment p {margin: .65rem 0; color: var(--ink-2)}
+.delivery-payment div {padding: .8rem 1rem; background: var(--bg-muted); overflow-wrap: anywhere}
+.delivery-payment b {font-size: 1.3rem; letter-spacing: .06em; user-select: all}
+.delivery-payment a {display: block; text-align: center; background: #151517; color: white; padding: .8rem; font-weight: 600}
