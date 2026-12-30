@@ -147,7 +147,10 @@
   });
 
   $('[data-logout]').addEventListener('click', async () => {
-    await sb.auth.signOut();
+    const { error } = await sb.auth.signOut();
+    if (!error) {
+      try { localStorage.removeItem('vz:notrack'); } catch {}
+    }
     show('login');
   });
 

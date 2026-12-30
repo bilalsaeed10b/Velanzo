@@ -28,7 +28,10 @@
       });
     }
     const sb = L.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        try { localStorage.removeItem('vz:notrack'); } catch {}
+      }
       L.user = session?.user || null;
       window.dispatchEvent(new CustomEvent('luna:auth', { detail: L.user }));
     });

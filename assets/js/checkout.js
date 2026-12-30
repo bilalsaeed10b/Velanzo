@@ -248,7 +248,9 @@ function checkout(custom) {
     const cookie = (n) => (document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')) || [])[1] || '';
     const eventId = custom?.design.key || ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
     window.LUNA.logShopping?.('checkout_submit');
-    const tracking = { ...window.LUNA.attribution, event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
+    const tracking = window.LUNA.excludeMetaConversions() || window.LUNA.attribution?.exclude_meta
+      ? { ...window.LUNA.attribution, exclude_meta: true }
+      : { ...window.LUNA.attribution, event_id: eventId, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href.split('?')[0] };
     try {
       const order = {
         p_name: name, p_email: email, p_phone: phone, p_address: address, p_city: city,
@@ -271,7 +273,7 @@ function checkout(custom) {
       window.LUNA.track('Purchase', {
         content_ids: bought.map((i) => i.id), contents: bought, content_type: 'product',
         num_items: bought.reduce((n, i) => n + i.quantity, 0), value: result.total, currency: 'PKR', order_id: result.order_number,
-      }, { eventID: eventId });
+      }, tracking.exclude_meta ? { exclude_meta: true } : { eventID: eventId });
 
 
       root.innerHTML = `<div class="co-done">

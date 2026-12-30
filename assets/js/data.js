@@ -82,6 +82,27 @@
   window.LUNA.api = api;
   window.LUNA.ready = Promise.all([domReady, dataReady]);
   window.LUNA.onReady = (fn) => window.LUNA.ready.then(fn);
-  // Meta Pixel events (no-op if the pixel is blocked)
-  window.LUNA.track = (event, data, opts) => { try { if (window.fbq) window.fbq('track', event, data || {}, opts || {}); } catch (e) {} };
+  // Match the storefront account, never the contact email entered at checkout.
+  // The saved session also covers early checkout renders and guest tabs where
+  // the SDK wasn't loaded when another tab signed in.
+  const excludedUserId = '2f875952-22b6-44c4-85a5-a9ba0996e3f3';
+  window.LUNA.excludeMetaConversions = () => {
+    if (window.LUNA.user?.id === excludedUserId) return true;
+    try {
+      const key = 'sb-' + new URL(cfg.url).hostname.split('.')[0] + '-auth-token';
+      return JSON.parse(localStorage.getItem(key))?.user?.id === excludedUserId;
+    } catch { return false; }
+  };
+
+  const conversions = new Set(['AddToCart', 'InitiateCheckout', 'Purchase']);
+  window.LUNA.track = async (event, data, opts) => {
+    try {
+      if (conversions.has(event)) {
+        if (opts?.exclude_meta || window.LUNA.excludeMetaConversions()) return;
+        await window.LUNA.authReady;
+        if (window.LUNA.excludeMetaConversions()) return;
+      }
+      window.fbq?.('track', event, data || {}, opts || {});
+    } catch {} // A blocked pixel must never interrupt shopping.
+  };
 })();
