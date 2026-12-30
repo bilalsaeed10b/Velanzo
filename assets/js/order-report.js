@@ -1,9 +1,8 @@
 // Shared by Admin and the order reporting tests. Money is PKR, including delivery.
 (function () {
-  const next = {pending:['confirmed','cancelled'],confirmed:['shipped','cancelled'],
+  const next = {pending:['confirmed','cancelled'],confirmed:['shipped','returned','cancelled'],
     shipped:['delivered','refused','returned'],delivered:['returned'],cancelled:[],returned:[],refused:[]};
   const closed = o => ['cancelled','returned','refused'].includes(o.status);
-  const canArchive = o => o.status==='delivered' ? o.paid : closed(o) && !o.paid;
   const day = date => new Date(+new Date(date)+18000000).toISOString().slice(0,10);
   const time = date => new Date(date).toLocaleString('en-GB',{timeZone:'Asia/Karachi'});
   const range = days => ({period_start:day(Date.now()-(days-1)*86400000),period_end:day(Date.now())});
@@ -67,7 +66,7 @@
       <div class="adm-card adm-card--wide">
         <h3>Order outcomes · ${range.period_start} to ${range.period_end}</h3>
         ${table(['Channel','Placed','Ever confirmed','Delivered','Cancelled','Refused / returned','Paid','Net received','Outstanding'],channelRows)}
-        <p class="adm-hint">Orders placed in this period, including archived records. Net received includes delivery and deducts recorded refunds. Refunds due ${money(totals(orders).due)}.</p>
+        <p class="adm-hint">All orders placed in this period. Net received includes delivery and deducts recorded refunds. Refunds due ${money(totals(orders).due)}.</p>
         <p class="adm-hint">${health.cart_events} bag additions · ${health.retries} recovered tracking retries · Meta order updates ${health.meta_enabled ? health.sent+' sent, '+health.waiting+' awaiting delivery' : 'inactive'}</p>
         <details><summary>Meta order updates</summary>
           <p class="adm-hint">Only enable after verifying which integration sends server events to Velanzo Website (1481007437569774). Save its Conversions API token as <code>velanzo_meta_outcomes_token</code> in Supabase Vault. Never paste it into an order note.</p>
@@ -123,7 +122,7 @@
       refresh();
     };
   }
-  const api={advance,next,closed,canArchive,totals,groups,range,day,time,mount};
+  const api={advance,next,closed,totals,groups,range,day,time,mount};
   if (typeof module!=='undefined') module.exports=api;
   else window.OrderReport=api;
 })();

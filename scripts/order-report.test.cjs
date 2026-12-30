@@ -14,17 +14,19 @@ test('delivery advance counts once and leaves only the item balance on delivery'
   assert.deepEqual(amounts(),[3099,0,1]);
 });
 
-test('money is separate from fulfillment and archiving',()=>{
+test('Confirmed orders can be returned directly without a false shipping event',()=>{
+  assert.deepEqual(report.next.confirmed,['shipped','returned','cancelled']);
+  assert.equal(report.next.pending.includes('returned'),false);
+  assert.equal(report.next.shipped.includes('refused'),true);
+});
+
+test('money is separate from fulfillment and includes formerly archived orders',()=>{
   const paid={status:'delivered',paid:true,total:100,archived_at:'2026-12-12'};
   const returned={status:'returned',paid:true,total:200};
   const refunded={status:'cancelled',paid:false,total:300,refunded_at:'2026-12-15'};
   const open={status:'confirmed',paid:false,total:400};
   const t=report.totals([paid,returned,refunded,open]);
   assert.deepEqual([t.gross,t.refunds,t.net,t.due,t.outstanding],[600,300,300,200,400]);
-  assert.equal(report.canArchive(returned),false);
-  assert.equal(report.canArchive(refunded),true);
-  assert.equal(report.canArchive(open),false);
-  assert.equal(report.canArchive({...paid,paid:false}),false);
   assert.equal(report.day('2026-12-28T19:05Z'),'2026-12-29');
 });
 

@@ -1093,8 +1093,8 @@
 
   function renderOrders() {
     const button = (o,action,text) => `<button type="button" class="adm-btn adm-btn--ghost" data-id="${o.id}" data-action="${action}">${text}</button>`;
-    const list = state.orders.filter(o => state.orderFilter==='archived' ? o.archived_at :
-      !o.archived_at && (!state.orderFilter || (state.orderFilter==='refunded' ? o.refunded_at : o.status===state.orderFilter)));
+    const list = state.orders.filter(o => !state.orderFilter ||
+      (state.orderFilter==='refunded' ? o.refunded_at : o.status===state.orderFilter));
     $('[data-order-count]').textContent = `(${list.length})`;
     if (!list.length) {
       $('[data-order-table]').innerHTML = '<tr><td class="adm-hint" style="padding:1.4rem">No orders yet.</td></tr>';
@@ -1113,17 +1113,16 @@
         <td>${money(o.total)}${o.new_year_discount ? '<br>New Year Sale -' + money(o.new_year_discount) : ''}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
         <td>${o.refunded_at ? 'Refunded' : o.paid ? 'Paid' : Ops.advance(o) ? 'Delivery paid' : 'Unpaid'}
           ${o.delivery_advance && !o.paid && !Ops.closed(o) ? '<br>'+(o.confirmed_at ? 'Collect '+money(o.total-o.shipping_fee)+' on delivery' : 'Awaiting '+money(o.shipping_fee)+' delivery fee') : ''}
-          ${o.archived_at || o.refunded_at ? '' : o.paid
+          ${o.refunded_at ? '' : o.paid
             ? (Ops.closed(o) ? button(o,'refund','Record refund') : '') + button(o,'unpaid','Correct payment')
             : Ops.closed(o) || (o.delivery_advance && !o.confirmed_at) ? '' : button(o,'paid','Mark paid')}</td>
-        <td><select aria-label="Order status" class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}" ${o.archived_at || !Ops.next[o.status]?.length ? 'disabled' : ''}>
+        <td><select aria-label="Order status" class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}" ${!Ops.next[o.status]?.length ? 'disabled' : ''}>
           ${[o.status,...(Ops.next[o.status]||[])].map(s => '<option value="'+esc(s)+'">'+esc(s[0].toUpperCase()+s.slice(1))+'</option>').join('')}
         </select>
-          ${!o.archived_at && Ops.next[o.status]?.includes('returned') ? button(o,'returned','Mark returned') : ''}
+          ${Ops.next[o.status]?.includes('returned') ? button(o,'returned','Mark returned') : ''}
         </td>
         <td><div class="adm-actions">
           <button class="adm-btn adm-btn--ghost" data-order-open="${o.id}">Details</button>
-          ${o.archived_at ? button(o,'restore','Restore') : Ops.canArchive(o) ? button(o,'archive','Archive') : ''}
         </div></td>
       </tr>
       <tr class="adm-order-detail" data-order-detail="${o.id}" hidden><td colspan="9"><div class="inner">
@@ -1176,7 +1175,7 @@
     $('[data-fee-check]',form).hidden = !verifyFee;
     form.elements.feeVerified.required = !!verifyFee;
     form.elements.feeVerified.checked = false;
-    note.required = ['cancelled','refused','returned','refund','unpaid','archive'].includes(action);
+    note.required = ['cancelled','refused','returned','refund','unpaid'].includes(action);
     note.value = error.textContent = '';
     note.placeholder = note.required ? 'Required' : 'Optional';
     $('[data-change-title]',dialog).textContent = o.order_number+' · '+action;
@@ -1185,8 +1184,7 @@
       refund: 'Record a completed full refund. No money will be transferred.',
       paid: 'Confirm the full amount has been collected.',
       unpaid: 'Correct an accidental payment entry. This does not record a refund.',
-      archive: 'Hide from active orders. History and reporting will be retained.',
-      restore: 'Return this record to the order list without changing its status.',
+      refused: 'The customer declined the parcel at delivery. Enter the reason below. This cannot be undone here.',
       confirmed: verifyFee ? 'Check your account for the delivery payment before confirming. Collect '+money(o.total-o.shipping_fee)+' at delivery.' : 'Confirm only after verifying the order with the customer.',
     };
     $('[data-change-info]',dialog).textContent = money(o.total)+' · '+(message[action] ||
