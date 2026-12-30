@@ -367,19 +367,20 @@ window.LUNA.onReady(function () {
   const buyButtons = root.querySelectorAll('[data-buy]');
   buyButtons.forEach((btn) => btn.addEventListener('click', () => purchase(true)));
 
-  // Each Buy Now button gets one sweep when visible, including the mobile bar.
+  // Replay when the button returns to view or a shopper picks their size.
   if (buyButtons.length && 'IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     const observer = new IntersectionObserver(entries => {
       for (const { target, intersectionRatio } of entries) {
-        if (intersectionRatio < 0.8) continue;
-        observer.unobserve(target);
-        const finish = () => target.classList.remove('buy-sheen');
-        target.addEventListener('animationend', finish, { once: true });
-        target.addEventListener('animationcancel', finish, { once: true });
-        target.classList.add('buy-sheen');
+        target.classList.toggle('buy-sheen', intersectionRatio >= 0.8);
       }
     }, { threshold: 0.8 });
     buyButtons.forEach(btn => observer.observe(btn));
+    sizeBtns.forEach(btn => btn.addEventListener('click', () => {
+      for (const buy of buyButtons) {
+        const sweep = buy.getAnimations?.({ subtree: true }).find(a => a.animationName === 'buy-sheen');
+        if (sweep && sweep.currentTime > 1800) sweep.currentTime = 0;
+      }
+    }));
   }
 
   // Wishlist

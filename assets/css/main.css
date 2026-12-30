@@ -698,15 +698,15 @@ ul { list-style: none; padding: 0; }
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(112deg, transparent 29%, rgb(255 255 255 / 10%) 43%,
-      rgb(255 255 255 / 29%) 50%, rgb(255 255 255 / 10%) 57%, transparent 71%);
-    animation: buy-sheen 900ms cubic-bezier(.32, 0, .28, 1) 450ms both;
+    background: linear-gradient(112deg, transparent 24%, currentColor 50%, transparent 76%);
+    opacity: .42;
+    animation: buy-sheen 5s ease-in-out 400ms 2 both;
   }
   body:has(dialog[open]) [data-buy].buy-sheen::after { animation-play-state: paused; }
 }
 @keyframes buy-sheen {
   from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
+  28%, to { transform: translateX(100%); }
 }
 .iconbtn--square { width: 54px; height: 54px; border: 1px solid var(--ink); border-radius: 0; flex-shrink: 0; }
 .accordion { border-top: 1px solid var(--line); }
