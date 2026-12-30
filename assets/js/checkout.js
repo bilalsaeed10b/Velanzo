@@ -117,7 +117,7 @@ function checkout(custom) {
     const balance = sub - displayedSaving;
     const total = formatPrice(balance + shipping);
     root.querySelector('[data-co-subtotal]').textContent = formatPrice(sub);
-    root.querySelector('[data-co-shipping]').textContent = formatPrice(shipping);
+    root.querySelector('[data-co-shipping]').textContent = '+' + formatPrice(shipping);
     root.querySelector('[data-co-balance]').textContent = formatPrice(balance);
     root.querySelector('[data-co-total]').textContent = total;
     if (!submitBtn.disabled) submitBtn.textContent = `Place Order · ${total}`;
@@ -282,7 +282,7 @@ function checkout(custom) {
         <div class="co-num">${esc(result.order_number)}</div>
         ${result.discount ? `<p>You saved ${formatPrice(result.discount)} in the New Year Sale.</p>` : ''}
         <p>Total <b>${formatPrice(result.total)}</b> · Cash on delivery <b>${formatPrice(result.total - result.shipping)}</b></p>
-        <p class="co-note">We’ll confirm by phone or WhatsApp once we receive the ${formatPrice(result.shipping)} delivery fee. It’s included in your total.</p>
+        <p class="co-note">We’ll confirm by phone or WhatsApp once we receive the ${formatPrice(result.shipping)} delivery fee. Pay only for your items when the parcel arrives.</p>
         <p class="co-note"><a href="https://wa.me/923141385681?text=${encodeURIComponent('Please send delivery payment instructions for order ' + result.order_number)}" target="_blank" rel="noopener noreferrer">Get payment instructions on WhatsApp</a> · <a href="tel:+923141385681">Call us</a></p>
         <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check your order before you pay. Free 7-day returns.</p>
         <a class="btn btn--lg" style="margin-top:1.5rem" href="${trackLink(result.order_number, email)}">Track Your Order</a>

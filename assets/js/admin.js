@@ -1113,7 +1113,7 @@
         <td>${esc(o.customer_name)}</td>
         <td>${esc(o.city || '-')}</td>
         <td>${items.reduce((n, i) => n + i.qty, 0)}${designButton(o)}</td>
-        <td>${money(o.total)}${o.new_year_discount ? '<br>New Year Sale -' + money(o.new_year_discount) : ''}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> +${money(o.shipping_fee)} ship</span>` : ''}</td>
+        <td>${money(o.total)}${o.new_year_discount ? '<br>New Year Sale -' + money(o.new_year_discount) : ''}<br><span class="adm-tag ${o.payment_method === 'card' ? 'adm-tag--new' : ''}">${o.payment_method === 'card' ? 'Card' : 'COD'}</span>${o.shipping_fee ? `<span class="adm-hint"> Includes ${money(o.shipping_fee)} delivery</span>` : ''}</td>
         <td>${o.refunded_at ? 'Refunded' : o.paid ? 'Paid' : Ops.advance(o) ? 'Delivery paid' : 'Unpaid'}
           ${o.delivery_advance && !o.paid && !Ops.closed(o) ? '<br>'+(o.confirmed_at ? 'Collect '+money(o.total-o.shipping_fee)+' on delivery' : 'Awaiting '+money(o.shipping_fee)+' delivery fee') : ''}
           ${o.refunded_at ? '' : o.paid
