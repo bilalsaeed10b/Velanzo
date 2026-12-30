@@ -178,6 +178,8 @@ input, select, textarea { font: inherit; }
 .adm-status--confirmed { border-color: #5aa0d8 !important; color: #21618c; }
 .adm-status--shipped { border-color: #9b7fd4 !important; color: #5e3fa8; }
 .adm-status--delivered { border-color: #58b368 !important; color: #1e7a2e; }
+.adm-status--returned { border-color: #d58a42 !important; color: #914400; }
+.adm-status + [data-action="returned"] { display: block; margin-top: .4rem; }
 .adm-status--cancelled { border-color: #d87a6a !important; color: #c0392b; }
 
 .adm-order-detail { background: #fafafa; }

@@ -1118,7 +1118,9 @@
             : Ops.closed(o) || (o.delivery_advance && !o.confirmed_at) ? '' : button(o,'paid','Mark paid')}</td>
         <td><select aria-label="Order status" class="adm-select adm-status adm-status--${o.status}" data-status="${o.id}" ${o.archived_at || !Ops.next[o.status]?.length ? 'disabled' : ''}>
           ${[o.status,...(Ops.next[o.status]||[])].map(s => '<option value="'+esc(s)+'">'+esc(s[0].toUpperCase()+s.slice(1))+'</option>').join('')}
-        </select></td>
+        </select>
+          ${!o.archived_at && Ops.next[o.status]?.includes('returned') ? button(o,'returned','Mark returned') : ''}
+        </td>
         <td><div class="adm-actions">
           <button class="adm-btn adm-btn--ghost" data-order-open="${o.id}">Details</button>
           ${o.archived_at ? button(o,'restore','Restore') : Ops.canArchive(o) ? button(o,'archive','Archive') : ''}
@@ -1179,6 +1181,7 @@
     note.placeholder = note.required ? 'Required' : 'Optional';
     $('[data-change-title]',dialog).textContent = o.order_number+' · '+action;
     const message = {
+      returned: 'Mark this order as returned only after receiving the parcel back. Enter the reason below. This cannot be undone here. Any refund must be handled separately.',
       refund: 'Record a completed full refund. No money will be transferred.',
       paid: 'Confirm the full amount has been collected.',
       unpaid: 'Correct an accidental payment entry. This does not record a refund.',
