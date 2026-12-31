@@ -261,7 +261,7 @@ function checkout(custom) {
       const place = (body) => window.LUNA.api(custom ? '/rest/v1/rpc/place_design_order' : '/rest/v1/rpc/place_order', { method: 'POST', body: JSON.stringify(body) });
       let result;
       try {
-        result = await place({ ...order, p_tracking: { ...tracking, sale_saving: displayedSaving } });
+        result = await place({ ...order, p_tracking: { ...tracking, whatsapp_payment: fd.get('whatsapp_payment') === 'yes', sale_saving: displayedSaving } });
       } catch (err) {
         // Database not yet updated for the Conversions API (schema13): place the order without it.
         if (custom || displayedSaving || !/p_tracking|PGRST202|Could not find the function/i.test(err.message || '')) throw err;
@@ -282,20 +282,12 @@ function checkout(custom) {
         <div class="co-num">${esc(result.order_number)}</div>
         ${result.discount ? `<p>You saved ${formatPrice(result.discount)} in the New Year Sale.</p>` : ''}
         <p>Total <b>${formatPrice(result.total)}</b> · Cash on delivery <b>${formatPrice(result.total - result.shipping)}</b></p>
-        <p class="co-note">We’ll confirm by phone or WhatsApp once we receive the delivery fee.</p>
-        <div data-wallet aria-live="polite"><p class="co-note">You can also check payment instructions under Track Your Order.</p></div>
-        <p class="co-note">Need help? <a href="https://wa.me/923141385681" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="tel:+923141385681">Call us</a></p>
+        <p class="co-note">We’ll confirm by phone or WhatsApp once we receive the ${formatPrice(result.shipping)} delivery fee. Pay only for your items when the parcel arrives.</p>
+        <p class="co-note"><a href="https://wa.me/923141385681?text=${encodeURIComponent('I have a question about order ' + result.order_number)}" target="_blank" rel="noopener noreferrer">Contact us on WhatsApp</a> · <a href="tel:+923141385681">Call us</a></p>
         <p style="color:var(--ink-2);font-size:var(--fs-sm)">Check your order before you pay. Free 7-day returns.</p>
         <a class="btn btn--lg" style="margin-top:1.5rem" href="${trackLink(result.order_number, email)}">Track Your Order</a>
       </div>`;
       window.scrollTo({ top: 0 });
-      // A failed lookup must never turn a successful checkout into a retry.
-      const slot = root.querySelector('[data-wallet]');
-      Promise.resolve().then(() => window.LUNA.api('/rest/v1/rpc/track_order', {
-        method: 'POST', body: JSON.stringify({p_order_number: result.order_number, p_email: email}),
-      })).then(order => window.showDeliveryPayment?.(slot, order)).catch(() => {
-        slot.textContent = 'Payment details unavailable. Track your order or contact us before paying.';
-      });
     } catch (err) {
       window.LUNA.logShopping?.('checkout_error');
       submitBtn.disabled = false;

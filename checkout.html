@@ -112,7 +112,7 @@
         <div class="co-total" aria-live="polite" aria-atomic="true"><span>Order total</span><span data-co-total></span></div>
         <div class="co-payment">
           <b>Pay PKR 200 for delivery in advance</b>
-          <p class="co-note">We collect the delivery fee before confirmation to prevent fake orders. You’ll see JazzCash instructions after placing your order.</p>
+          <p class="co-note">We add the delivery fee to your items and collect it before confirmation to prevent fake orders. We’ll confirm your order by phone or WhatsApp.</p>
           <div class="co-sum-row"><strong>Cash on delivery</strong><strong data-co-balance></strong></div>
           <p class="co-note">Open your parcel before paying the balance. <a href="returns.html" target="_blank" rel="noopener">7-day free returns</a>.</p>
         </div>
@@ -125,6 +125,7 @@
             <a href="https://maps.app.goo.gl/Y8M1HvBZMixf6oNF9" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
           </div>
         </div>
+        <label class="co-note" style="display:flex;align-items:baseline;gap:.6rem;margin:1rem 0"><input type="checkbox" name="whatsapp_payment" value="yes" style="flex:none;width:1rem;height:1rem;accent-color:var(--ink)"> Velanzo may send me payment instructions for this order on WhatsApp at the number I entered.</label>
         <p class="co-error" data-co-error role="alert" hidden></p>
         <button class="btn btn--block btn--lg" type="submit" data-co-submit>Place Order</button>
         <p class="co-note co-terms">By placing your order you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
@@ -152,9 +153,7 @@
   <script src="assets/js/ui.js?v=delivery32" defer></script>
   <script src="assets/js/footer.js?v=design1" defer></script>
   <script src="assets/js/inquiry.js" defer></script>
-  <link rel="stylesheet" href="assets/css/delivery-payment.css?v=1">
-  <script src="assets/js/delivery-payment.js?v=1" defer></script>
-  <script src="assets/js/checkout.js?v=wallet1" defer></script>
+  <script src="assets/js/checkout.js?v=wa39" defer></script>
   <script src="assets/js/fx.js" defer></script>
 </body>
 </html>

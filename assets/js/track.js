@@ -36,13 +36,11 @@ window.LUNA.onReady(function () {
         </div>
         ${steps}
         ${o.status === 'pending' ? '<p>We will confirm your order by phone call or WhatsApp message.</p>' : ''}
-        <div data-wallet></div>
         ${items}
         ${o.discount ? `<div class="tr-total" style="color:var(--ink);font-weight:600"><span>New Year Sale</span><span>−${formatPrice(o.discount)}</span></div>` : ''}
         ${o.shipping ? `<div class="tr-total" style="font-weight:400"><span>Delivery</span><span>+${formatPrice(o.shipping)}</span></div>` : ''}
         <div class="tr-total"><span>Order total</span><span>${formatPrice(o.total)}</span></div>
       </div>`;
-    window.showDeliveryPayment?.(resultEl.querySelector('[data-wallet]'), o);
   }
 
   async function lookup(order, email) {
