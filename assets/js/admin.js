@@ -519,7 +519,7 @@
       }
     });
     variants.forEach((v) => { v.main = Math.max(0, Math.min(mains.length - 1, v.main)); });
-    state.gallery = { mains, variants };
+    state.gallery = { mains, variants, realLife: [...(p?.real_life_images || [])] };
     state.uploadTarget = null;
     state.dragFrom = null;
     editorError('');
@@ -546,6 +546,7 @@
     form.position.value = p ? p.position : state.products.length;
     renderColorRows(colors);
     renderImages();
+    renderRealLife();
     dlg.showModal();
   }
 
@@ -748,7 +749,23 @@
     });
   }
 
+  function renderRealLife() {
+    const images = state.gallery.realLife;
+    const list = $('[data-real-life-list]');
+    list.innerHTML = images.map((url, i) => `
+      <div class="adm-img">
+        <img src="${esc(window.LUNA.thumb(url))}" alt="Real-life photo ${i + 1}">
+        <button type="button" data-life-remove="${i}" aria-label="Remove real-life photo ${i + 1}">✕</button>
+      </div>`).join('');
+    $$('[data-life-remove]', list).forEach(button => button.onclick = () => {
+      images.splice(Number(button.dataset.lifeRemove), 1);
+      renderRealLife();
+    });
+  }
+  $('[data-real-life-add]').onclick = () => pickFiles({ type: 'realLife' });
+
   function pickFiles(target) {
+    if (state.uploading) return toast('Please wait for the current upload.');
     state.uploadTarget = target;
     $('[data-image-input]').multiple = target.type !== 'back';
     $('[data-image-input]').click();
@@ -760,35 +777,48 @@
     const target = state.uploadTarget || { type: 'main' };
     state.uploadTarget = null;
     if (!files.length) return;
-    const status = $('[data-upload-status]');
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (file.size > 40 * 1024 * 1024) { toast(`${file.name}: over 40 MB, skipped`); continue; }
-      status.textContent = `Compressing & uploading ${i + 1}/${files.length}…`;
-      let url;
-      try {
-        url = file.type === 'image/gif' ? null : await uploadCompressed(file);
-      } catch (err) { toast(`${file.name}: ${err.message || 'upload failed'}`); continue; }
-      if (!url) { // GIF: keep animation, upload as-is
-        if (file.size > 5 * 1024 * 1024) { toast(`${file.name}: GIF over 5 MB, skipped`); continue; }
-        const path = `products/${crypto.randomUUID()}.gif`;
-        const { error } = await sb.storage.from('product-images').upload(path, file, { cacheControl: '31536000' });
-        if (error) { toast(`Upload failed: ${error.message}`); continue; }
-        url = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+    const gallery = state.gallery;
+    const status = $(target.type === 'realLife' ? '[data-life-status]' : '[data-upload-status]');
+    const saveButton = $('[data-editor-save]');
+    state.uploading = saveButton.disabled = true;
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.size > 40 * 1024 * 1024) { toast(`${file.name}: over 40 MB, skipped`); continue; }
+        status.textContent = `Compressing & uploading ${i + 1}/${files.length}…`;
+        let url;
+        try {
+          url = file.type === 'image/gif' ? null : await uploadCompressed(file);
+        } catch (err) { toast(`${file.name}: ${err.message || 'upload failed'}`); continue; }
+        if (!url) { // GIF: keep animation, upload as-is
+          if (file.size > 5 * 1024 * 1024) { toast(`${file.name}: GIF over 5 MB, skipped`); continue; }
+          const path = `products/${crypto.randomUUID()}.gif`;
+          const { error } = await sb.storage.from('product-images').upload(path, file, { cacheControl: '31536000' });
+          if (error) { toast(`Upload failed: ${error.message}`); continue; }
+          url = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        }
+        if (state.gallery !== gallery) break;
+        if (target.type === 'realLife') {
+          gallery.realLife.push(url);
+          renderRealLife();
+          continue;
+        }
+        // No color yet - the user picks it from the dropdown (no auto-assign).
+        if (target.type === 'back') target.photo.back = url;
+        else if (target.type === 'variant') gallery.variants.push({ url, colorId: '', main: target.main });
+        else gallery.mains.push({ url, colorId: '' });
+        renderImages();
       }
-      const data = { publicUrl: url };
-      // No color yet - the user picks it from the dropdown (no auto-assign).
-      if (target.type === 'back') target.photo.back = url;
-      else if (target.type === 'variant') state.gallery.variants.push({ url: data.publicUrl, colorId: '', main: target.main });
-      else state.gallery.mains.push({ url: data.publicUrl, colorId: '' });
-      renderImages();
+    } finally {
+      status.textContent = '';
+      state.uploading = saveButton.disabled = false;
     }
-    status.textContent = '';
   });
 
   /* save */
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (state.uploading) return;
     editorError('');
     const name = form.name.value.trim();
     const price = parseInt(form.price.value, 10);
@@ -826,6 +856,7 @@
       size_chart: sizeChartValue(),
       colors, // [{id, name, hex}]
       images: [...g.mains.map((m) => m.url), ...g.variants.map((v) => v.url)],
+      real_life_images: g.realLife,
       // mains store { color:<colorId> }; color images store { color:<colorId>, main:<slotIndex> }
       image_colors: [...g.mains.map((m) => ({ color: m.colorId, back:m.back })), ...g.variants.map((v) => ({ color: v.colorId, main: v.main, back:v.back }))],
       active: form.active.checked,

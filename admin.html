@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/tokens.css" />
   <link rel="stylesheet" href="assets/css/design.css?v=photo2" />
-  <link rel="stylesheet" href="assets/css/admin.css?v=status35" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=life41" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32.png" />
   <link rel="apple-touch-icon" href="assets/images/favicon/apple-touch-icon.png" />
@@ -270,7 +270,15 @@
           <span class="adm-hint" style="display:block;margin-bottom:.5rem">Use Add back under a front photo to pair the same colour for Custom Designs. Each row is a gallery slot (a main photo). Use the + on a row's right to add "color images" for that same slot. Pick each photo's color from the dropdown beneath it - a color already used by another photo is hidden, so a color maps to exactly one photo. In the store, the swatches shown are the colors of the slot you're viewing; picking one swaps that slot's photo. Drag a slot by its ⠿ handle to reorder.</span>
           <div class="adm-imgrows" data-image-list></div>
           <input type="file" data-image-input accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
-          <span class="adm-hint" data-upload-status></span>
+          <span class="adm-hint" data-upload-status role="status"></span>
+        </div>
+
+        <div class="span2">
+          <span class="adm-label">See it in Real Life</span>
+          <p class="adm-hint">Add photos of this garment as worn. They appear below the product details when you save, separate from the cover and color options.</p>
+          <div class="adm-real-life" data-real-life-list></div>
+          <button type="button" class="adm-addtile adm-addtile--main" data-real-life-add>+ Add real-life photos</button>
+          <span class="adm-hint" data-life-status role="status"></span>
         </div>
 
         <label class="adm-check"><input type="checkbox" name="active" checked /> Visible in store</label>
@@ -309,7 +317,7 @@
   <script src="assets/js/catalog.js?v=gsm31"></script>
   <script src="assets/js/new-year.js?v=fabric27"></script>
   <script src="assets/js/order-report.js?v=status35"></script>
-  <script src="assets/js/admin.js?v=fee38"></script>
+  <script src="assets/js/admin.js?v=life41"></script>
   <script src="assets/js/fx.js"></script>
 </body>
 </html>

@@ -115,14 +115,13 @@ window.LUNA.onReady(function () {
       <div><b>${formatPrice(p.price)}</b><small data-selection></small></div>
       ${purchaseButtons}
     </div>`}
-    <section class="section container reviews" id="reviews" data-reviews>
-      <div class="sec-head reviews__head">
-        <h2 class="sec-title">Customer Reviews</h2>
-        <button type="button" class="btn btn--outline reviews__write" data-review-open>Write a Review</button>
-      </div>
-      <div class="reviews__summary" data-review-summary></div>
-      <div class="reviews__list" data-review-list></div>
-    </section>
+    <div class="product-photos" data-product-photos hidden>
+      <section class="reviews" id="reviews" data-reviews hidden>
+        <div class="sec-head reviews__head"><h2 class="sec-title">Customer Reviews</h2></div>
+        <div class="reviews__summary" data-review-summary></div>
+        <div class="reviews__list" data-review-list></div>
+      </section>
+    </div>
 
     <section class="section container" data-outfit-section hidden>
       <div class="sec-head"><h2 class="sec-title">Complete the Look</h2></div>
@@ -443,19 +442,52 @@ window.LUNA.onReady(function () {
   const summaryEl = root.querySelector('[data-review-summary]');
   const listEl = root.querySelector('[data-review-list]');
   const ratingEl = root.querySelector('[data-rating]');
+  const panels = root.querySelector('[data-product-photos]');
+  const reviews = root.querySelector('[data-reviews]');
+  // Keep the first review reachable even before any photos have been published.
+  const writeReview = document.createElement('button');
+  writeReview.type = 'button';
+  writeReview.className = 'btn btn--outline reviews__write';
+  writeReview.dataset.reviewOpen = '';
+  writeReview.textContent = 'Write a Review';
+  root.querySelector('.pdp__details').append(writeReview);
+
+  function enlargePhoto(src, alt) {
+    const viewer = document.createElement('dialog');
+    viewer.className = 'photo-viewer';
+    viewer.setAttribute('aria-label', alt);
+    viewer.innerHTML = '<button type="button" aria-label="Close photo">×</button><img>';
+    const img = viewer.querySelector('img');
+    img.src = src;
+    img.alt = alt;
+    viewer.onclick = () => viewer.close();
+    viewer.onclose = () => viewer.remove();
+    document.body.append(viewer);
+    viewer.showModal();
+  }
 
   async function loadReviews() {
     let data;
     try {
       data = await window.LUNA.api('/rest/v1/rpc/product_reviews', { method: 'POST', body: JSON.stringify({ p_product_id: p.id }) });
     } catch (e) { data = null; }
-    const count = data ? data.count : 0;
-    if (!count) {
-      ratingEl.hidden = true;
-      summaryEl.innerHTML = '<p class="reviews__empty">No reviews yet. Be the first to share a rating and photo.</p>';
-      listEl.innerHTML = '';
-      return;
+    const gallery = window.LUNA.realLifeGallery(seo.name, data?.real_life_images);
+    if (gallery) {
+      panels.insertAdjacentHTML('afterbegin', gallery);
+      panels.querySelectorAll('[data-life-photo]').forEach(link => {
+        link.onclick = e => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          enlargePhoto(link.href, link.querySelector('img').alt);
+        };
+      });
     }
+    const hasPhotos = window.LUNA.hasPhotoReviews(data);
+    panels.hidden = !gallery && !hasPhotos;
+    if (!hasPhotos) return;
+    reviews.hidden = false;
+    reviews.querySelector('.reviews__head').append(writeReview);
+    const count = data.count;
     const avg = Number(data.average);
     ratingEl.hidden = false;
     ratingEl.innerHTML = `${stars(avg)}<span>${avg.toFixed(1)} (${count} review${count > 1 ? 's' : ''})</span>`;
@@ -477,16 +509,7 @@ window.LUNA.onReady(function () {
         img.src = 'data:image/jpeg;base64,' + data;
         await img.decode();
         button.hidden = false;
-        button.onclick = () => {
-          const viewer = document.createElement('dialog');
-          viewer.style.cssText = 'margin:auto;padding:0;border:0;max-width:96vw;background:#111';
-          viewer.innerHTML = '<button aria-label="Close photo" style="position:absolute;right:8px;top:8px;background:white;color:black;width:40px;height:40px;border-radius:50%;font-size:24px">×</button><img alt="Customer photo" style="max-width:95vw;max-height:88vh;display:block">';
-          viewer.querySelector('img').src = img.src;
-          viewer.onclick = () => viewer.close();
-          viewer.onclose = () => viewer.remove();
-          document.body.append(viewer);
-          viewer.showModal();
-        };
+        button.onclick = () => enlargePhoto(img.src, img.alt);
       } catch { /* Leave the text readable if a photo is unavailable. */ }
     };
     const showPhotos = article => article.querySelectorAll('[data-review-photo]').forEach(loadPhoto);
@@ -575,7 +598,7 @@ window.LUNA.onReady(function () {
       picker.disabled = sendReview.disabled = false;
     }
   };
-  root.querySelector('[data-review-open]').addEventListener('click', () => {
+  writeReview.addEventListener('click', () => {
     rform.hidden = false; rdlg.querySelector('[data-review-done]').hidden = true; rerr.hidden = true;
     rdlg.showModal();
   });

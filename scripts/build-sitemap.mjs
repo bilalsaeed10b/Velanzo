@@ -127,6 +127,7 @@ for (const category of listings) {
 // Match the live gallery geometry so stock refreshes do not move the main image.
 function productBody(p, meta, reviews) {
   const { name, category } = meta;
+  const gallery = catalog.realLifeGallery(name, rows.find(row => row.id === p.id)?.real_life_images);
   const cover = p.images[0];
   const related = products.filter((other) => other.id !== p.id && !other.soldOut)
     .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
@@ -159,13 +160,16 @@ function productBody(p, meta, reviews) {
         <noscript><p>Enable JavaScript to check current stock and order, or <a href="contact.html">contact the store</a>.</p></noscript>
       </div>
     </article>
-    ${reviews?.count ? `<section><h2>Customer reviews</h2>${reviews.reviews.map((r) => `<p>${esc(r.author)} · ${Number(r.rating)}/5 · ${esc(r.body)}</p>`).join('')}</section>` : ''}
+    ${gallery || reviews ? `<div class="product-photos">${gallery}
+      ${reviews ? `<section class="reviews"><h2 class="sec-title">Customer Reviews</h2>${reviews.reviews.map((r) => `<p>${esc(r.author)} · ${Number(r.rating)}/5 · ${esc(r.body)}</p>`).join('')}</section>` : ''}
+    </div>` : ''}
     ${related.length ? `<section><h2>You May Also Like</h2>${related.map((q) => `<a href="${productPath(q)}">${esc(titleCase(q.name))}</a>`).join(' · ')}</section>` : ''}
   `;
 }
 const template = read('product.html');
 for (const p of products) {
-  const reviews = reviewData.get(p.id);
+  const data = reviewData.get(p.id);
+  const reviews = catalog.hasPhotoReviews(data) ? data : null;
   const meta = productSEO(p, categories, reviews);
   const html = head(template, meta, p).replace('<main class="container" data-pdp></main>',
     () => `<main class="container" data-pdp>${productBody(p, meta, reviews)}</main>`);

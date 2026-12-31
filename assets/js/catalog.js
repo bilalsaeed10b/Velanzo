@@ -258,7 +258,24 @@
       (p.badge === 'new' ? '<span class="new-label">New</span>' : '') + '</span>';
   }
 
-  const catalog = { fabricFields, cardFabric, productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
+  function hasPhotoReviews(data) {
+    // product_reviews includes only approved photos from published reviews.
+    return !!data?.reviews?.some(review => review.photos?.length);
+  }
+
+  function realLifeGallery(name, images) {
+    if (!images?.length) return '';
+    return `<section class="real-life" aria-labelledby="real-life-title">
+      <div class="sec-head reviews__head"><h2 class="sec-title" id="real-life-title">See it in Real Life</h2></div>
+      <div class="real-life__grid">${images.map((url, i) => `
+        <a href="${esc(url)}" data-life-photo>
+          <img src="${esc(thumb(url))}" alt="${esc(name)} in real life, photo ${i + 1} of ${images.length}" loading="lazy" decoding="async">
+        </a>`).join('')}
+      </div>
+    </section>`;
+  }
+
+  const catalog = { hasPhotoReviews, realLifeGallery, fabricFields, cardFabric, productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
     collectionPath, catalogCategories, homeSelection, collectionItems, categoryLinks, fromRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else Object.assign(window.LUNA = window.LUNA || {}, catalog);
