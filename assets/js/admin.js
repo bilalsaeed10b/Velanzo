@@ -175,7 +175,7 @@
   async function loadAll() {
     state.ana = null;
     const [p, c, o] = await Promise.all([
-      sb.from('products').select('*').order('position').order('created_at', { ascending: false }),
+      sb.from('products').select('*').order('created_at', { ascending: false }).order('position').order('id'),
       sb.from('categories').select('*').order('position'),
       fetchOrders(),
     ]);

@@ -394,7 +394,7 @@ window.LUNA.onReady(function () {
     body.style.maxHeight = open ? body.scrollHeight + 'px' : 0;
   }));
 
-  // Rank the live catalog locally and avoid repeating products across sections.
+  // Preserve newest-first order within suggestions and viewing order for history.
   let recent = [];
   try {
     const ids = JSON.parse(localStorage.getItem('vz:recent') || '[]');
@@ -402,10 +402,6 @@ window.LUNA.onReady(function () {
     localStorage.setItem('vz:recent', JSON.stringify([p.id, ...recent].slice(0, 12)));
   } catch {}
   const bottom = (x) => /jeans|trousers|shorts|pants|joggers/i.test(x.category + ' ' + x.name);
-  const preferred = new Set([sel.color, ...recent.slice(0, 3).flatMap((id) => getProduct(id).colors.map((c) => c.name))].map(colorKey));
-  const score = (x) => 4 * Number(x.category === p.category) + Number(x.fit === p.fit)
-    + 2 * Number(x.hasColors && x.colors.some((c) => preferred.has(colorKey(c.name))))
-    + 1 / (1 + Math.abs(x.price - p.price));
   function showSuggestions(section, grid, items) {
     const container = root.querySelector(`[data-${grid}]`);
     const ids = items.map((item) => item.id).join(',');
@@ -417,10 +413,9 @@ window.LUNA.onReady(function () {
   function recommend() {
     const inBag = new Set(Store.cart.map((item) => item.id));
     const available = products.filter((x) => !x.soldOut && x.id !== p.id && !inBag.has(x.id));
-    const ranked = available.sort((a, b) => score(b) - score(a));
     const history = recent.map(getProduct).filter((x) => available.includes(x)).slice(0, 4);
-    const outfit = ranked.filter((x) => bottom(x) !== bottom(p) && !history.includes(x)).slice(0, 4);
-    const related = ranked.filter((x) => !outfit.includes(x) && !history.includes(x)).slice(0, 4);
+    const outfit = available.filter((x) => bottom(x) !== bottom(p) && !history.includes(x)).slice(0, 4);
+    const related = available.filter((x) => !outfit.includes(x) && !history.includes(x)).slice(0, 4);
     showSuggestions('outfit', 'outfit', outfit);
     showSuggestions('similar', 'related', related);
     showSuggestions('history', 'history', history);

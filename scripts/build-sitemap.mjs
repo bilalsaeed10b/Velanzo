@@ -26,7 +26,7 @@ async function get(route, args) {
 }
 
 const [rows, categoryRows, summary] = await Promise.all([
-  get('products?active=is.true&select=*&order=position.asc,created_at.desc'),
+  get('products?active=is.true&select=*&order=' + catalog.productOrder),
   get('categories?select=slug,name&order=position.asc'),
   get('rpc/review_summary', {}),
 ]);
@@ -129,8 +129,7 @@ function productBody(p, meta, reviews) {
   const { name, category } = meta;
   const gallery = catalog.realLifeGallery(name, rows.find(row => row.id === p.id)?.real_life_images);
   const cover = p.images[0];
-  const related = products.filter((other) => other.id !== p.id && !other.soldOut)
-    .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
+  const related = products.filter((other) => other.id !== p.id && !other.soldOut).slice(0, 4);
   const colours = p.hasColors ? p.colors.map((c) => c.name).join(', ') : '';
   return `
     <nav class="crumb container" aria-label="Breadcrumb" style="padding-inline:0">

@@ -92,17 +92,15 @@
       .map((c) => ({ slug: c.slug, label: categoryLabels[c.slug] || c.name }))];
   }
 
+  // PostgREST applies this order before any category filters or display limits.
+  const productOrder = 'created_at.desc,position.asc,id.asc';
   function homeSelection(products) {
     const available = products.filter((p) => !p.soldOut);
-    const arrivals = available.filter((p) => p.badge === 'new').slice(0, 8);
-    const featured = arrivals.length ? arrivals : available.slice(0, 8);
-    const sale = available.filter((p) => p.compareAt && !featured.includes(p)).slice(0, 8);
-    return { available, featured, sale, heading: arrivals.length ? 'New In' : 'Featured' };
+    return { featured: available.slice(0, 8), more: available.slice(8, 16) };
   }
 
   function collectionItems(products, slug) {
-    return products.filter((p) => slug === 'all' || (slug === 'sale' ? p.compareAt : p.category === slug))
-      .sort((a, b) => Number(a.soldOut) - Number(b.soldOut));
+    return products.filter((p) => slug === 'all' || (slug === 'sale' ? p.compareAt : p.category === slug));
   }
 
   function categoryLinks(categories, current) {
@@ -276,7 +274,7 @@
   }
 
   const catalog = { hasPhotoReviews, realLifeGallery, fabricFields, cardFabric, productDetails, offerTag, cardBadge, esc, formatPrice, productSlug, productPath, thumb, previewPhoto, srcset, gallerySizes, bagImage,
-    collectionPath, catalogCategories, homeSelection, collectionItems, categoryLinks, fromRow };
+    collectionPath, catalogCategories, productOrder, homeSelection, collectionItems, categoryLinks, fromRow };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else Object.assign(window.LUNA = window.LUNA || {}, catalog);
 })();

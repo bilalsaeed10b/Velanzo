@@ -35,9 +35,10 @@ window.LUNA.onReady(() => {
   const available = L.products.filter(p => !p.soldOut && p.images.length);
   if (!available.length) return;
 
+  const arrivals = L.homeSelection(available).featured;
   const filters = [
     ['all', 'All pieces', () => true],
-    ['new', 'New in', p => p.badge === 'new'],
+    ['new', 'New in', p => arrivals.includes(p)],
     ['hoodies', 'Hoodies', p => /hoodie/i.test(p.name)],
     ['sweatshirts', 'Sweatshirts', p => p.category === 'sweatshirt' && !/hoodie/i.test(p.name)],
     ...L.categories.filter(c => !['all','sweatshirt'].includes(c.slug))
@@ -46,7 +47,8 @@ window.LUNA.onReady(() => {
   const params = new URLSearchParams(location.search);
   const grid = document.querySelector('[data-grid]');
   const gridLink = document.querySelector('[data-rack-grid]');
-  const state = grid ? params : new URLSearchParams(history.state?.rackSelection);
+  const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  const state = grid ? params : new URLSearchParams(returning ? history.state?.rackSelection : '');
   const stage = $('stage');
   const pieces = new Map();
   let items, index, filter, color, hoverTimer;
@@ -62,7 +64,7 @@ window.LUNA.onReady(() => {
   const pad = n => String(n).padStart(2,'0');
   const wrap = n => (n % items.length + items.length) % items.length;
   const starting = filters.find(f => f[0] === state.get('rack')) || filters[0];
-  const saved = state.get('piece') || $('rack').dataset.featured;
+  const saved = state.get('piece');
 
   // Measure the hook inset on light catalogue backgrounds without changing
   // the source image. External photos can still render without canvas access.
@@ -172,7 +174,7 @@ window.LUNA.onReady(() => {
     });
   }
 
-  function choose(c) {
+  function choose(c, remember = true) {
     const p = items[index];
     color = c;
     $('colors').dataset.label = c?.name || '';
@@ -181,13 +183,15 @@ window.LUNA.onReady(() => {
     state.set('piece',p.id);
     if (c) state.set('color',c.id);
     else state.delete('color');
-    if (grid) history.replaceState(history.state,'','?'+state+location.hash);
-    else history.replaceState({...history.state, rackSelection: state.toString()},'');
+    if (remember) {
+      if (grid) history.replaceState(history.state,'','?'+state+location.hash);
+      else history.replaceState({...history.state, rackSelection: state.toString()},'');
+    }
     $('shop').href = L.productPath(p) + (c ? '?color='+encodeURIComponent(c.id) : '');
     layout();
   }
 
-  function select(i, preferred) {
+  function select(i, preferred, remember = true) {
     clearTimeout(hoverTimer);
     index = wrap(i);
     const p = items[index];
@@ -206,7 +210,7 @@ window.LUNA.onReady(() => {
       b.onclick = () => choose(c);
       return b;
     }));
-    choose(colors.find(c => c.id === preferred) || colors.find(c => c.id === p.mainGroups[0]?.mainColorId) || colors[0]);
+    choose(colors.find(c => c.id === preferred) || colors.find(c => c.id === p.mainGroups[0]?.mainColorId) || colors[0], remember);
   }
 
   function browse(f, initial=false) {
@@ -225,7 +229,7 @@ window.LUNA.onReady(() => {
         : L.collectionPath(slug);
     }
     const found = initial ? items.findIndex(p => p.id === saved) : -1;
-    select(found >= 0 ? found : Math.floor((items.length-1)/2), initial && state.get('color'));
+    select(found >= 0 ? found : 0, initial && state.get('color'), !initial);
   }
   for (const f of filters) {
     const b = document.createElement('button');
