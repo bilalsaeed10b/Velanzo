@@ -52,6 +52,7 @@
     ["product-images/products/b3f482e7-46ea-49f9-a4c9-116eedefac7c.o.webp","b3f482e7-46ea-49f9-a4c9-116eedefac7c",640,941],
     ["product-images/products/b93d9d77-5022-4b8e-b3c2-c6a553ca2832.o.webp","4ef1a2c9c53f296f2c41236f49a319a7",769,1230],
     ["product-images/products/bd95bb8d-8f98-4d0c-8f85-2d1d0b5990c0.o.jpg","bd95bb8d-8f98-4d0c-8f85-2d1d0b5990c0",600,1012],
+    ["product-images/products/c09c386b-1551-4759-b9a5-5cc3bb0fd09a.o.jpg","d6026e2a0e90b6f795b247177f9f6bd5",731,1199],
     ["product-images/products/c1e0f512-4a3a-4e45-8b7c-0f1607f08d98.o.webp","c1e0f512-4a3a-4e45-8b7c-0f1607f08d98",451,760],
     ["product-images/products/cf84907a-43b4-4bb3-b6ec-2cb9bb3f6df5.o.jpg","cf84907a-43b4-4bb3-b6ec-2cb9bb3f6df5",640,1080],
     ["product-images/products/d0e6dc76-4ce1-4d34-8137-0eec5f00abd1.o.jpg","d0e6dc76-4ce1-4d34-8137-0eec5f00abd1",600,1013],
